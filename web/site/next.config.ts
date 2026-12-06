@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // GitHub Pages serves a project site under /<repo-name>/. The deploy workflow
-// sets PAGES_BASE_PATH (e.g. "/SlugcatPlayground"); locally it is empty, so
+// sets PAGES_BASE_PATH (e.g. "/SlugcatInMyWebsite"); locally it is empty, so
 // `npm run dev` keeps working at http://localhost:3000/.
 const basePath = process.env.PAGES_BASE_PATH ?? "";
 

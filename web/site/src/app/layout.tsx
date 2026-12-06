@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 // The share image and icons come from the opengraph-image.png, icon.png and
 // favicon.ico files next to this one.
 export const metadata: Metadata = {
-  // Origin only: Next.js already prefixes the base path (/SlugcatPlayground)
+  // Origin only: Next.js already prefixes the base path (/SlugcatInMyWebsite)
   // to the file-based images, so the page URLs below are spelled out in full.
   metadataBase: new URL(new URL(SITE_URL).origin),
   title: SITE_TITLE,

@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1>Slugcat Playground</h1>
+        <h1>Slugcat In My Website</h1>
         <p>
           Rain World&apos;s Slugcats, living on a web page: Survivor, Monk, Hunter,
           Gourmand, Artificer, Spearmaster, Rivulet and Saint run, climb, jump and use
@@ -56,7 +56,7 @@ export default function Home() {
           Slugcat sprites are from Rain World and its More Slugcats expansion.
         </p>
         <p>
-          Source code: <a href="https://github.com/TristanPinzari/SlugcatPlayground">github.com/TristanPinzari/SlugcatPlayground</a>
+          Source code: <a href="https://github.com/TristanPinzari/SlugcatInMyWebsite">github.com/TristanPinzari/SlugcatInMyWebsite</a>
         </p>
       </footer>
     </main>
