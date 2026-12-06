@@ -1,6 +1,6 @@
-# Slugcat Playground
+# Slugcat In My Browser
 
-**Live: [tristanpinzari.github.io/SlugcatPlayground](https://tristanpinzari.github.io/SlugcatPlayground/)**
+**Live: [tristanpinzari.github.io/SlugcatInMyBrowser](https://tristanpinzari.github.io/SlugcatInMyBrowser/)**
 
 ![Eight Slugcats walking, climbing and jumping between the ledges of the playground page](slugcatsmessingaround.gif)
 
