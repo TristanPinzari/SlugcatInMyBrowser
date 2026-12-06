@@ -7,11 +7,16 @@ export default function Home() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1>Slugcat in my browser</h1>
+        <h1>Slugcat Playground</h1>
         <p>
-          A C# Slugcat simulation compiled to WebAssembly. Boxes with a border are
-          terrain. Drag a Slugcat to pick it up and throw it. The bottom of the window
-          is the floor: scroll and the Slugcats on it ride along.
+          Rain World&apos;s Slugcats, living on a web page: Survivor, Monk, Hunter,
+          Gourmand, Artificer, Spearmaster, Rivulet and Saint run, climb, jump and use
+          their abilities on the boxes below. It&apos;s a C# Slugcat simulation compiled
+          to WebAssembly, running right in your browser.
+        </p>
+        <p>
+          Boxes with a border are terrain. Drag a Slugcat to pick it up and throw it.
+          The bottom of the window is the floor: scroll and the Slugcats on it ride along.
         </p>
         <Playground />
       </header>
@@ -44,6 +49,16 @@ export default function Home() {
           Down here
         </div>
       </section>
+
+      <footer className={styles.footer}>
+        <p>
+          A fan project, not affiliated with or endorsed by the creators of Rain World.
+          Slugcat sprites are from Rain World and its More Slugcats expansion.
+        </p>
+        <p>
+          Source code: <a href="https://github.com/TristanPinzari/SlugcatPlayground">github.com/TristanPinzari/SlugcatPlayground</a>
+        </p>
+      </footer>
     </main>
   );
 }
