@@ -25,24 +25,24 @@ const ROUND_SLICE_HEIGHT = 8;
  * Appends a round element as thin horizontal slices whose outer corners lie on
  * its outline (the collision world only knows rectangles). Slices of one
  * element get ids derived from its id, so they stay stable frame to frame and
- * ride along together when the page scrolls.
+ * move together if the element moves. `left`/`top` are page pixels.
  */
-function pushRoundTerrain(out: number[], id: number, r: DOMRect): void {
+function pushRoundTerrain(out: number[], id: number, left: number, top: number, r: DOMRect): void {
   const rx = r.width / 2, ry = r.height / 2;
-  const cx = r.left + rx, cy = r.top + ry;
+  const cx = left + rx, cy = top + ry;
   const count = Math.ceil(r.height / ROUND_SLICE_HEIGHT);
   for (let k = 0; k < count; k++) {
-    const y0 = r.top + k * ROUND_SLICE_HEIGHT;
-    const y1 = Math.min(r.bottom, y0 + ROUND_SLICE_HEIGHT);
+    const y0 = top + k * ROUND_SLICE_HEIGHT;
+    const y1 = Math.min(top + r.height, y0 + ROUND_SLICE_HEIGHT);
     // Use the slice edge farther from the center, so the slice stays inside
     // the shape and its corners sit on the outline (tops step up the dome).
     const edgeY = Math.abs(y0 - cy) > Math.abs(y1 - cy) ? y0 : y1;
     const t = (edgeY - cy) / ry;
     const half = rx * Math.sqrt(Math.max(0, 1 - t * t));
     if (half < 1) continue;
-    const top = Math.round(y0);
-    out.push(1_000_000 + id * 1000 + k, Math.round(cx - half), top,
-      Math.max(1, Math.round(2 * half)), Math.max(1, Math.round(y1) - top));
+    const sliceTop = Math.round(y0);
+    out.push(1_000_000 + id * 1000 + k, Math.round(cx - half), sliceTop,
+      Math.max(1, Math.round(2 * half)), Math.max(1, Math.round(y1) - sliceTop));
   }
 }
 
@@ -112,6 +112,7 @@ export default function SlugcatLayer({ pets, collide = false, onReady }: Props) 
       const ctx = canvas.getContext("2d")!;
 
       api.Initialize(window.innerWidth, window.innerHeight);
+      api.SetViewport(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
       liveRef.current.clear();
       apiRef.current = api;
       setReady(true); // the reconcile effect below spawns the pets
@@ -131,7 +132,6 @@ export default function SlugcatLayer({ pets, collide = false, onReady }: Props) 
         dpr = window.devicePixelRatio || 1;
         canvas.width = Math.round(window.innerWidth * dpr);
         canvas.height = Math.round(window.innerHeight * dpr);
-        api.SetViewport(window.innerWidth, window.innerHeight);
       };
       resize();
       on("resize", resize);
@@ -166,8 +166,12 @@ export default function SlugcatLayer({ pets, collide = false, onReady }: Props) 
       const ids = new WeakMap<Element, number>();
       let nextId = 1;
       const terrain: number[] = [];
+      // Terrain is sent in page coordinates (viewport rect + scroll), which
+      // don't change when the page scrolls: scrolling moves the camera and
+      // the floor (the viewport bottom), never the ledges.
       const collectTerrain = () => {
         terrain.length = 0;
+        const sx = window.scrollX, sy = window.scrollY;
         const nodes = document.querySelectorAll(`[${TERRAIN_ATTRIBUTE}]`);
         // Front to back: elements later in the document paint on top.
         for (let k = nodes.length - 1; k >= 0; k--) {
@@ -177,8 +181,9 @@ export default function SlugcatLayer({ pets, collide = false, onReady }: Props) 
           let id = ids.get(node);
           if (id === undefined) ids.set(node, (id = nextId++));
           const shape = node.getAttribute(TERRAIN_ATTRIBUTE);
-          if (shape === "circle" || shape === "ellipse") pushRoundTerrain(terrain, id, r);
-          else terrain.push(id, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height));
+          const left = r.left + sx, top = r.top + sy;
+          if (shape === "circle" || shape === "ellipse") pushRoundTerrain(terrain, id, left, top, r);
+          else terrain.push(id, Math.round(left), Math.round(top), Math.round(r.width), Math.round(r.height));
         }
       };
 
@@ -188,6 +193,7 @@ export default function SlugcatLayer({ pets, collide = false, onReady }: Props) 
         last = time;
         collectTerrain();
         api.SetElements(terrain);
+        api.SetViewport(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
         api.SetPointer(pointerX, pointerY, (buttons & 1) !== 0, (buttons & 2) !== 0, pressed);
         pressed = false;
         renderFrame(ctx, api.Frame(elapsed, time / 1000), atlases, dpr);

@@ -213,6 +213,40 @@ namespace RainWorldDesktopPet.Core
             Slugcat.Release(mouse.Velocity / VisualSizeMultiplier);
         }
 
+        /// <summary>
+        /// Moves the whole Slugcat (body chunks and animated parts) by
+        /// <paramref name="delta"/> simulation units without changing its
+        /// velocity or contact state, so it is carried rather than pushed.
+        /// </summary>
+        public void Shift(Vec2 delta)
+        {
+            if (delta.LengthSquared < 0.000001) return;
+            for (int i = 0; i < Slugcat.BodyChunks.Length; i++)
+            {
+                BodyChunk chunk = Slugcat.BodyChunks[i];
+                chunk.Position += delta;
+                chunk.LastPosition += delta;
+                if (chunk.ContactFloor) chunk.SupportingSurfaceTop += delta.Y;
+            }
+            Graphics.ApplyMovingSurfaceDelta(delta);
+            lastVisibleCenter += delta;
+        }
+
+        /// <summary>Lowest point of the body (largest Y), in simulation units.</summary>
+        public double BodyBottom
+        {
+            get
+            {
+                double bottom = double.MinValue;
+                for (int i = 0; i < Slugcat.BodyChunks.Length; i++)
+                {
+                    BodyChunk chunk = Slugcat.BodyChunks[i];
+                    bottom = Math.Max(bottom, chunk.Position.Y + chunk.Radius);
+                }
+                return bottom;
+            }
+        }
+
         public void SetSize(SlugcatSize value)
         {
             // Reject invalid values at the setting boundary so every renderer,

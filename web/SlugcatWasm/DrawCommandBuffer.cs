@@ -35,21 +35,25 @@ namespace SlugcatWasm
         private readonly List<double> data = new List<double>(4096);
         private readonly WebSpriteCatalog catalog;
         private int petLengthIndex = -1;
+        private Vec2 viewOrigin;
 
         public DrawCommandBuffer(WebSpriteCatalog catalog)
         {
             this.catalog = catalog;
         }
 
-        public void BeginFrame(int petCount)
+        /// <param name="viewOrigin">Page position of the viewport's top-left: the
+        /// simulation is in page pixels, the canvas in viewport pixels.</param>
+        public void BeginFrame(int petCount, Vec2 viewOrigin)
         {
+            this.viewOrigin = viewOrigin;
             data.Clear();
             data.Add(petCount);
         }
 
         public void BeginPet(SlugcatPose pose)
         {
-            Vec2 offset = pose.CharacterRenderOffset;
+            Vec2 offset = pose.CharacterRenderOffset - viewOrigin;
             data.Add(pose.CharacterRenderScale);
             data.Add(offset.X);
             data.Add(offset.Y);

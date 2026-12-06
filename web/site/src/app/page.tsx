@@ -10,8 +10,8 @@ export default function Home() {
         <h1>Slugcat in my browser</h1>
         <p>
           A C# Slugcat simulation compiled to WebAssembly. Boxes with a border are
-          terrain. Drag the Slugcat to pick it up and throw it; scroll to see it ride
-          along.
+          terrain. Drag a Slugcat to pick it up and throw it. The bottom of the window
+          is the floor: scroll and the Slugcats on it ride along.
         </p>
         <Playground />
       </header>
@@ -36,7 +36,10 @@ export default function Home() {
       </section>
 
       <section className={styles.spacer}>
-        <p>Scroll down: the ledges above move, and a Slugcat standing on one moves with it.</p>
+        <p>
+          Ledges stay put while you scroll. Scrolling down drops the Slugcats on the floor
+          onto whatever ledge is below them; scrolling up scoops them back up.
+        </p>
         <div className={styles.card} data-slugcat-terrain style={{ marginTop: 300, marginLeft: "30%" }}>
           Down here
         </div>

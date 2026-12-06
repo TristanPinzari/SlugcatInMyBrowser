@@ -6,10 +6,13 @@ using RainWorldDesktopPet.Desktop;
 namespace SlugcatWasm
 {
     /// <summary>
-    /// The page as a "desktop": the viewport is the one monitor (its bottom edge
-    /// is the floor, its sides are walls) and every registered DOM element is a
-    /// "window" whose top is a ledge and whose sides are walls. All rectangles
-    /// are viewport CSS pixels, which play the role of desktop pixels.
+    /// The page as a "desktop", in page (document) CSS pixels, which play the
+    /// role of desktop pixels. Every registered DOM element is a "window" whose
+    /// top is a ledge and whose sides are walls; since page coordinates do not
+    /// change on scroll, that terrain stays still while the page scrolls.
+    /// The one "monitor" spans from the page top down to the bottom of the
+    /// visible area: its bottom edge (the viewport bottom) is the floor, which
+    /// follows the scroll, and its sides are the viewport's sides.
     /// </summary>
     internal sealed class WebEnvironment : IDesktopEnvironment
     {
@@ -19,17 +22,25 @@ namespace SlugcatWasm
 
         public WebEnvironment(int width, int height)
         {
-            SetViewport(width, height);
+            SetView(0.0, 0.0, width, height);
         }
 
-        public Rectangle ViewportBounds { get { return viewport.Bounds; } }
+        /// <summary>The floor (viewport bottom) in page pixels.</summary>
+        public int FloorY { get { return viewport.FloorY; } }
 
-        /// <returns>True if the size actually changed.</returns>
-        public bool SetViewport(int width, int height)
+        /// <param name="scrollX">Page x of the viewport's left edge.</param>
+        /// <param name="scrollY">Page y of the viewport's top edge.</param>
+        /// <returns>True if the monitor (and so the floor or walls) changed.</returns>
+        public bool SetView(double scrollX, double scrollY, int width, int height)
         {
-            Rectangle next = new Rectangle(0, 0, Math.Max(1, width), Math.Max(1, height));
+            width = Math.Max(1, width);
+            height = Math.Max(1, height);
+            int left = (int)Math.Round(scrollX);
+            int bottom = (int)Math.Round(scrollY) + height;
+            Rectangle next = Rectangle.FromLTRB(left, Math.Min(0, bottom - height),
+                left + width, bottom);
             if (viewport != null && viewport.Bounds == next) return false;
-            // WorkArea == Bounds: no taskbar, so the floor is the viewport bottom.
+            // WorkArea == Bounds: no taskbar, so the floor is the monitor bottom.
             viewport = new MonitorInfo("viewport", next, next, true);
             return true;
         }

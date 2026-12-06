@@ -2,12 +2,19 @@
 // public/slugcat/_framework (built by `npm run wasm`).
 import { asset } from "./paths";
 
-/** C# API in web/SlugcatWasm/SlugcatWeb.cs. Positions are viewport CSS pixels. */
+/**
+ * C# API in web/SlugcatWasm/SlugcatWeb.cs. Positions are viewport CSS pixels,
+ * except SetElements and GetPetState, which use page (document) pixels.
+ */
 export interface SlugcatApi {
   /** Parses a .simmatlas file; returns [atlasIndex, pngOffset, pngLength]. */
   RegisterAtlas(file: Uint8Array, name: string): ArrayLike<number>;
   Initialize(width: number, height: number): void;
-  SetViewport(width: number, height: number): void;
+  /**
+   * The visible part of the page: window.scrollX/Y and the viewport size.
+   * Call every frame after SetElements. The viewport bottom is the floor.
+   */
+  SetViewport(scrollX: number, scrollY: number, width: number, height: number): void;
   /** Spawns a Slugcat with its hips at (x, y); returns its id, or 0 if the cap is reached. */
   AddPet(slugcat: string, x: number, y: number, seed: number): number;
   /** How many Slugcats can be active at once ("maxSlugcats" in config.json). */
@@ -24,14 +31,14 @@ export interface SlugcatApi {
   CanUsePup(): boolean;
   /** Slugpup look on/off; ignored when CanUsePup() is false. */
   SetPup(id: number, pup: boolean): void;
-  /** Flat [id, x, y, width, height, ...], front to back. */
+  /** Flat [id, x, y, width, height, ...] in page pixels, front to back. */
   SetElements(data: number[]): void;
   SetPointer(x: number, y: number, left: boolean, right: boolean, pressedSinceLastFrame: boolean): void;
   PointerDown(x: number, y: number): boolean;
   PointerUp(): void;
   /** Advances the simulation; returns draw commands (see renderer.ts). */
   Frame(elapsedSeconds: number, nowSeconds: number): ArrayLike<number>;
-  /** [centerX, centerY, standingOnElementId, isGrabbed]; empty for an unknown id. */
+  /** [centerX, centerY (page px), standingOnElementId, isGrabbed]; empty for an unknown id. */
   GetPetState(id: number): ArrayLike<number>;
 }
 

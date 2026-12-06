@@ -4,6 +4,7 @@ using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
 using RainWorldDesktopPet.Core;
 using RainWorldDesktopPet.Creature;
+using RainWorldDesktopPet.Desktop;
 using RainWorldDesktopPet.Graphics;
 using RainWorldDesktopPet.Physics;
 using RainWorldDesktopPet.RainWorld;
@@ -11,12 +12,16 @@ using RainWorldDesktopPet.RainWorld;
 namespace SlugcatWasm
 {
     /// <summary>
-    /// JavaScript API (exports.SlugcatWasm.SlugcatWeb.*). Positions are viewport
-    /// CSS pixels. The page calls, in order:
+    /// JavaScript API (exports.SlugcatWasm.SlugcatWeb.*). The simulation lives
+    /// in page (document) CSS pixels, so terrain stays put while the page
+    /// scrolls; SetViewport tells it which part of the page is visible.
+    /// SetElements takes page pixels; pointer, spawn and draw positions are
+    /// viewport pixels (converted with the last SetViewport).
+    /// The page calls, in order:
     ///   RegisterAtlas(bytes) for each .simmatlas file (optional; without them
     ///     the Slugcat is drawn procedurally),
-    ///   Initialize(width, height), AddPet(...),
-    ///   then every animation frame: SetElements, SetPointer, Frame.
+    ///   Initialize(width, height), SetViewport, AddPet(...),
+    ///   then every animation frame: SetElements, SetViewport, SetPointer, Frame.
     /// </summary>
     [SupportedOSPlatform("browser")]
     public static partial class SlugcatWeb
@@ -46,6 +51,12 @@ namespace SlugcatWasm
         private static PetSimulation grabbed;
         private static bool needsFullRefresh;
         private static double refreshAccumulator;
+        /// <summary>Page position of the viewport's top-left corner (CSS px).</summary>
+        private static Vec2 viewOrigin;
+        /// <summary>Floor (viewport bottom) in simulation units, as last applied to the pets.</summary>
+        private static double floorY;
+        /// <summary>How far above the floor a body still counts as standing on it (simulation units).</summary>
+        private const double FloorRiderTolerance = 2.0;
         private static Vec2 pointer;
         private static bool pointerLeft;
         private static bool pointerRight;
@@ -70,6 +81,8 @@ namespace SlugcatWasm
             world = new DesktopCollisionWorld(environment);
             world.RefreshFromSnapshots(environment.Snapshot(), environment.GetMonitors());
             draw = new DrawCommandBuffer(catalog);
+            viewOrigin = Vec2.Zero;
+            floorY = DesktopWorldTransform.ToSimulationLength(environment.FloorY);
             pets.Clear();
             petsById.Clear();
             petCollisions.Clear();
@@ -77,15 +90,85 @@ namespace SlugcatWasm
             grabbed = null;
         }
 
+        /// <summary>
+        /// The visible part of the page: scroll position (window.scrollX/Y) and
+        /// viewport size, in CSS pixels. Call every frame, after SetElements.
+        /// The floor is the viewport bottom, so scrolling moves it: Slugcats
+        /// standing on it ride along (down until they land on a ledge), and a
+        /// rising floor scoops up any Slugcat it reaches. Both are pure
+        /// position shifts, so scrolling never launches anyone.
+        /// </summary>
         [JSExport]
-        public static void SetViewport(int width, int height)
+        public static void SetViewport(double scrollX, double scrollY, int width, int height)
         {
-            if (environment.SetViewport(width, height)) needsFullRefresh = true;
+            viewOrigin = new Vec2(scrollX, scrollY);
+            if (!environment.SetView(scrollX, scrollY, width, height)) return;
+            // Rebuild now (not at the next Frame) so the floor move below sees
+            // the current ledges, including ones that just came into view.
+            world.RefreshFromSnapshots(environment.Snapshot(), environment.GetMonitors());
+            MoveFloor(DesktopWorldTransform.ToSimulationLength(environment.FloorY));
+        }
+
+        private static void MoveFloor(double newFloor)
+        {
+            double oldFloor = floorY;
+            floorY = newFloor;
+            double drop = newFloor - oldFloor;
+            if (Math.Abs(drop) < 0.000001) return;
+            for (int i = 0; i < pets.Count; i++)
+            {
+                PetSimulation pet = pets[i];
+                if (pet.Slugcat.IsGrabbed) continue;
+                double bottom = pet.BodyBottom;
+                if (drop > 0.0 && bottom >= oldFloor - FloorRiderTolerance)
+                {
+                    // Riding the floor down: stop on the first ledge in the way.
+                    pet.Shift(new Vec2(0.0, Math.Max(0.0, DistanceToLedgeBelow(pet, drop))));
+                }
+                else if (bottom > newFloor)
+                {
+                    // The floor rose into it: scoop it up onto the floor.
+                    pet.Shift(new Vec2(0.0, newFloor - bottom));
+                }
+            }
         }
 
         /// <summary>
-        /// Spawns a Slugcat with its hips at (x, y). Returns its id (stable until
-        /// RemovePet), or 0 when maxSlugcats are already active.
+        /// How far the pet can move straight down (up to maxDrop) before one of
+        /// its body chunks lands on an element's top edge.
+        /// </summary>
+        private static double DistanceToLedgeBelow(PetSimulation pet, double maxDrop)
+        {
+            double best = maxDrop;
+            IList<DesktopSurface> surfaces = world.Surfaces;
+            BodyChunk[] chunks = pet.Slugcat.BodyChunks;
+            for (int c = 0; c < chunks.Length; c++)
+            {
+                BodyChunk chunk = chunks[c];
+                double bottom = chunk.Position.Y + chunk.Radius;
+                double reach = Math.Max(0.0, chunk.Radius - 1.0);
+                for (int s = 0; s < surfaces.Count; s++)
+                {
+                    DesktopSurface surface = surfaces[s];
+                    if (surface.Kind != DesktopSurfaceKind.WindowTop) continue;
+                    double gap = surface.Top - bottom;
+                    if (gap < 0.0 || gap >= best) continue;
+                    if (chunk.Position.X < surface.Left - reach ||
+                        chunk.Position.X > surface.Right + reach) continue;
+                    best = gap;
+                }
+            }
+            return best;
+        }
+
+        private static Vec2 ViewportToSimulation(double x, double y)
+        {
+            return DesktopWorldTransform.ToSimulation(new Vec2(x, y) + viewOrigin);
+        }
+
+        /// <summary>
+        /// Spawns a Slugcat with its hips at viewport point (x, y). Returns its id
+        /// (stable until RemovePet), or 0 when maxSlugcats are already active.
         /// </summary>
         /// <param name="slugcat">white, yellow, red, gourmand, artificer, spearmaster, rivulet, saint</param>
         /// <param name="seed">Personality/decision seed; vary it so pets act independently.</param>
@@ -94,7 +177,7 @@ namespace SlugcatWasm
         {
             if (pets.Count >= maximumPets) return 0;
             PetSimulation pet = new PetSimulation(world,
-                DesktopWorldTransform.ToSimulation(new Vec2(x, y)),
+                ViewportToSimulation(x, y),
                 ParseSlugcat(slugcat), seed, spawnCount++, catalog.IsEmpty ? null : catalog);
             pet.Mouse.ApplySample(pointer, false, false, false, false, SimulationConstants.LogicStepSeconds);
             int id = nextPetId++;
@@ -171,7 +254,8 @@ namespace SlugcatWasm
 
         /// <summary>
         /// The terrain elements, front to back, as flat [id, x, y, width, height, ...]
-        /// in viewport pixels. Ids must stay stable for the same element.
+        /// in page pixels (getBoundingClientRect plus scroll), so scrolling
+        /// leaves them unchanged. Ids must stay stable for the same element.
         /// </summary>
         [JSExport]
         public static void SetElements([JSMarshalAs<JSType.Array<JSType.Number>>] int[] data)
@@ -182,8 +266,9 @@ namespace SlugcatWasm
                 return;
             }
             if (movedIds.Count == 0) return;
-            // Same path as a dragged desktop window: translate the existing
-            // surfaces in place so a Slugcat standing on them rides along.
+            // An element really moved on the page (layout change, animation):
+            // same path as a dragged desktop window, translating the existing
+            // surfaces in place instead of rebuilding them.
             world.BeginLiveWindowTranslationBatch();
             for (int i = 0; i < movedIds.Count; i++)
             {
@@ -197,17 +282,17 @@ namespace SlugcatWasm
         [JSExport]
         public static void SetPointer(double x, double y, bool left, bool right, bool pressedSinceLastFrame)
         {
-            pointer = DesktopWorldTransform.ToSimulation(new Vec2(x, y));
+            pointer = ViewportToSimulation(x, y);
             pointerLeft = left;
             pointerRight = right;
             if (pressedSinceLastFrame) pointerPressedSinceFrame = true;
         }
 
-        /// <summary>True if (x, y) is on a Slugcat; that Slugcat is then held until PointerUp.</summary>
+        /// <summary>True if viewport point (x, y) is on a Slugcat; that Slugcat is then held until PointerUp.</summary>
         [JSExport]
         public static bool PointerDown(double x, double y)
         {
-            Vec2 screen = new Vec2(x, y);
+            Vec2 screen = new Vec2(x, y) + viewOrigin;
             for (int i = pets.Count - 1; i >= 0; i--)
             {
                 if (pets[i].HitTestSlugcat(screen) && pets[i].TryGrabSlugcat(screen))
@@ -252,7 +337,7 @@ namespace SlugcatWasm
             }
             pointerPressedSinceFrame = false;
 
-            draw.BeginFrame(pets.Count);
+            draw.BeginFrame(pets.Count, viewOrigin);
             for (int i = 0; i < pets.Count; i++)
             {
                 SlugcatPose pose = pets[i].BuildPose();
@@ -270,7 +355,7 @@ namespace SlugcatWasm
         }
 
         /// <summary>
-        /// Debug info: [centerX, centerY (viewport px), standing-on element id
+        /// Debug info: [centerX, centerY (page px), standing-on element id
         /// (0 = none, negative = viewport floor/edges), isGrabbed (0/1)].
         /// </summary>
         [JSExport]
