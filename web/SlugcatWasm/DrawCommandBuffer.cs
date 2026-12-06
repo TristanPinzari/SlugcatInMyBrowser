@@ -68,7 +68,7 @@ namespace SlugcatWasm
         public void DrawSprite(string element, Vec2 position, double rotation, double scaleX,
             double scaleY, double anchorX, double anchorY, Color tint, DmsSpriteSide side)
         {
-            // Same zero-scale rule as the desktop renderer (Futile allows it).
+            // Futile allows zero-scale sprites; they draw nothing.
             if (Math.Abs(scaleX) < 0.000001 || Math.Abs(scaleY) < 0.000001) return;
             WebSpriteCatalog.Entry entry;
             if (!catalog.TryGet(element, out entry)) return;

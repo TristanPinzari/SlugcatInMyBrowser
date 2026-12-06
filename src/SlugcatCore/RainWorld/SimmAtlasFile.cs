@@ -7,9 +7,9 @@ using System.Text;
 namespace RainWorldDesktopPet.RainWorld
 {
     /// <summary>
-    /// Reader for .simmatlas files written by IngestedAtlasStore (desktop).
-    /// Pixel decoding is left to the host (GDI+ on Windows, the browser's image
-    /// decoder on the web); this only parses the element list and locates the PNG.
+    /// Reader for .simmatlas files written by tools/Ingest. Pixel decoding is
+    /// left to the host (the browser's image decoder); this only parses the
+    /// element list and locates the PNG.
     ///
     /// Layout (little-endian, BinaryWriter):
     ///   char[8]  magic "SIMMATL1"

@@ -18,10 +18,10 @@ namespace RainWorldDesktopPet.Desktop
     }
 
     /// <summary>
-    /// Everything DesktopCollisionWorld needs from the host platform: the
-    /// screens (outer floors and walls) and the windows on them (ledges and
-    /// walls). The Windows app implements it with Win32 (WindowEnumerator); a
-    /// browser host implements it with the page viewport and DOM elements.
+    /// What DesktopCollisionWorld asks the host about: the screens (outer floors
+    /// and walls) and the current bounds of a "window" (a ledge with walls).
+    /// The browser host implements it with the page viewport and DOM elements;
+    /// the window list itself is passed to RefreshFromSnapshots.
     /// </summary>
     public interface IDesktopEnvironment
     {
@@ -31,10 +31,7 @@ namespace RainWorldDesktopPet.Desktop
         /// <summary>Monitor for a point when no monitor list is available.</summary>
         MonitorInfo FindNearestMonitor(Point point);
 
-        /// <summary>Windows in front-to-back order, excluding the pet's own overlay.</summary>
-        IList<DesktopWindowSnapshot> Enumerate(IntPtr overlayHandle);
-        bool LastEnumerationSucceeded { get; }
+        /// <summary>Current bounds of one window, for live translation while it moves.</summary>
         bool TryGetWindowBounds(IntPtr handle, out Rectangle bounds);
-        bool IsWindowAlive(IntPtr handle);
     }
 }

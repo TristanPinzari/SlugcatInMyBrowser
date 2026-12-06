@@ -10,40 +10,15 @@ using RainWorldDesktopPet.RainWorld;
 namespace RainWorldDesktopPet.Core
 {
     /// <summary>
-    /// Optional per-tick extension points for host features that are not part
-    /// of the shared simulation (desktop food and Push To Meow). Each method is
-    /// called at the exact point in the fixed tick where the feature used to run.
-    /// </summary>
-    public interface IPetTickHooks
-    {
-        /// <summary>Start of a fixed tick, before attention and AI.</summary>
-        void BeforeTick(PetSimulation simulation);
-
-        /// <summary>May replace the AI's input; only called while the pet is free and commanded to Move.</summary>
-        VirtualInput AdjustMoveInput(PetSimulation simulation, VirtualInput input);
-
-        /// <summary>Right after Slugcat.Step.</summary>
-        void AfterSlugcatStep(PetSimulation simulation);
-
-        /// <summary>Right before Graphics.Step.</summary>
-        void BeforeGraphicsStep(PetSimulation simulation);
-
-        /// <summary>End of a fixed tick.</summary>
-        void AfterTick(PetSimulation simulation);
-    }
-
-    /// <summary>
     /// One Slugcat's complete simulation: AI, movement, physics, offscreen
     /// recovery and pose. Platform-neutral; the host supplies elapsed time,
-    /// pointer samples (via Mouse) and the collision world. Shared by the
-    /// Windows GameLoop and the browser host so both run identical ticks.
+    /// pointer samples (via Mouse) and the collision world.
     /// </summary>
     public sealed class PetSimulation
     {
         private readonly FixedTimeStep fixedTimeStep = new FixedTimeStep(SimulationConstants.LogicStepSeconds);
         private readonly MouseTracker mouse = new MouseTracker();
         private readonly MouseAttentionState mouseAttention = new MouseAttentionState();
-        private readonly ParityDiagnostics parityDiagnostics = new ParityDiagnostics();
         private ISpriteCatalog atlas;
         private long simulationTick;
         private int simulationStepsLastFrame;
@@ -74,7 +49,6 @@ namespace RainWorldDesktopPet.Core
         public readonly Slugcat Slugcat;
         public readonly DesktopPetAI AI;
         public readonly SlugcatGraphics Graphics;
-        public IPetTickHooks Hooks { get; set; }
 
         /// <summary>Set by PetCollisionGroup.Add; null means this pet touches no other pets.</summary>
         public PetCollisionGroup CollisionGroup { get; internal set; }
@@ -83,9 +57,9 @@ namespace RainWorldDesktopPet.Core
         public MouseTracker Mouse { get { return mouse; } }
         public MouseAttentionState MouseAttention { get { return mouseAttention; } }
         public ISpriteCatalog Atlas { get { return atlas; } }
+        /// <summary>Fills the pose's extra debug fields (see SlugcatGraphics.BuildPose).</summary>
         public bool DebugEnabled { get; set; }
         public bool Paused { get; set; }
-        public bool CommandSelectionPending { get; set; }
         public double Interpolation { get { return fixedTimeStep.Alpha; } }
         public long SimulationTick { get { return simulationTick; } }
         public int SimulationStepsLastFrame { get { return simulationStepsLastFrame; } }
@@ -112,13 +86,11 @@ namespace RainWorldDesktopPet.Core
             ResolvePointerSpaces(mouse.Position, Slugcat.Center,
                 VisualSizeMultiplier, out worldPointer, out visualPointer);
             Vec2 visualPointerVelocity = mouse.Velocity / VisualSizeMultiplier;
-            IPetTickHooks hooks = Hooks;
 
             fixedTimeStep.AddElapsed(elapsed);
             int steps = 0;
             while (steps < 3 && fixedTimeStep.ConsumeStep())
             {
-                if (hooks != null) hooks.BeforeTick(this);
                 if (!Slugcat.State.Conscious || Slugcat.State.Dead ||
                     Slugcat.State.StunCounter > 0)
                 {
@@ -132,39 +104,24 @@ namespace RainWorldDesktopPet.Core
                 VirtualInput input = Slugcat.IsGrabbed
                     ? VirtualInput.Neutral
                     : AI.Step(Slugcat, World, mouse, mouseAttention);
-                if (hooks != null && !Slugcat.IsGrabbed && AI.Command == DesktopPetCommand.Move)
-                    input = hooks.AdjustMoveInput(this, input);
-                input = ApplyCommandSelectionGate(input, CommandSelectionPending);
                 Slugcat.Step(input, World, visualPointer, visualPointerVelocity);
                 PetCollisionGroup collisions = CollisionGroup;
                 if (collisions != null) collisions.ResolveFor(this);
-                if (hooks != null) hooks.AfterSlugcatStep(this);
                 RecoverFromDesktopEscape();
                 if (!Slugcat.State.Conscious || Slugcat.State.Dead ||
                     Slugcat.State.StunCounter > 0)
                     mouseAttention.Suppress(now, visualPointer, Graphics.Head.Position);
-                if (DebugEnabled)
-                    parityDiagnostics.ObserveSurfaceState(Slugcat, World, input, simulationTick);
-                if (hooks != null) hooks.BeforeGraphicsStep(this);
                 Graphics.Step(AI.Attention, AI.OriginalAttentionTarget,
                     AI.MouseAttentionActive && Slugcat.State.Conscious &&
                         !Slugcat.State.Dead && Slugcat.State.StunCounter < 1,
                     World);
-                if (hooks != null) hooks.AfterTick(this);
                 simulationTick++;
                 steps++;
             }
             // MainLoopProcess.RawUpdate zeroes myTimeStacker after the third
-            // catch-up Update, preventing a stalled desktop from spiralling.
+            // catch-up Update, preventing a stalled host from spiralling.
             if (steps == 3) fixedTimeStep.Reset();
             simulationStepsLastFrame = steps;
-        }
-
-        /// <summary>Discards accumulated time, e.g. after the host was suspended.</summary>
-        public void ResetFrameTiming()
-        {
-            fixedTimeStep.Reset();
-            simulationStepsLastFrame = 0;
         }
 
         /// <summary>Interpolated pose for rendering, plus collision/debug context.</summary>
@@ -229,7 +186,6 @@ namespace RainWorldDesktopPet.Core
                 pose.CurrentSurfaceRight = 0.0;
                 pose.CurrentSurfaceTop = 0.0;
             }
-            if (DebugEnabled) parityDiagnostics.Observe(pose);
             return pose;
         }
 
@@ -280,7 +236,7 @@ namespace RainWorldDesktopPet.Core
         }
 
         /// <summary>Brings tail and arm geometry in line with Slugcat.PupAppearance.</summary>
-        public void SynchronizePupGraphics()
+        private void SynchronizePupGraphics()
         {
             const double scale = 1.0;
             if (Slugcat.Appearance != null &&
@@ -306,18 +262,6 @@ namespace RainWorldDesktopPet.Core
             Graphics.SetGraphicsProfile(next.Graphics, atlas);
         }
 
-        public Vec2 ToRenderedScreen(Vec2 simulationPoint)
-        {
-            return DesktopWorldTransform.ToDesktop(Slugcat.Center +
-                (simulationPoint - Slugcat.Center) * VisualSizeMultiplier);
-        }
-
-        public double ToRenderedScreenLength(double simulationLength)
-        {
-            return DesktopWorldTransform.ToDesktopLength(simulationLength *
-                VisualSizeMultiplier);
-        }
-
         private Vec2 ScreenToCharacter(Vec2 screenPoint)
         {
             Vec2 worldPoint;
@@ -325,14 +269,6 @@ namespace RainWorldDesktopPet.Core
             ResolvePointerSpaces(DesktopWorldTransform.ToSimulation(screenPoint),
                 Slugcat.Center, VisualSizeMultiplier, out worldPoint, out characterPoint);
             return characterPoint;
-        }
-
-        public static VirtualInput ApplyCommandSelectionGate(
-            VirtualInput input, bool selectionPending)
-        {
-            // Keep AI, attention, voice, graphics, and physics on their normal
-            // fixed-step path. Only locomotion intent waits for the user choice.
-            return selectionPending ? VirtualInput.Neutral : input;
         }
 
         /// <summary>

@@ -1121,22 +1121,6 @@ namespace RainWorldDesktopPet.AI
                 context.EdgeDistance > 34.0;
         }
 
-        /// <summary>
-        /// Default rest between autonomous ability uses (explosive jump, tongue
-        /// shot, spear throw), in seconds, for characters without their own
-        /// entry in AbilityRestConfig (the ability-rest.json config file).
-        /// </summary>
-        public static double AbilityRestMinimumSeconds
-        {
-            get { return AbilityRestConfig.DefaultMinimumSeconds; }
-            set { AbilityRestConfig.SetDefault(value, Math.Max(value, AbilityRestConfig.DefaultMaximumSeconds)); }
-        }
-        public static double AbilityRestMaximumSeconds
-        {
-            get { return AbilityRestConfig.DefaultMaximumSeconds; }
-            set { AbilityRestConfig.SetDefault(Math.Min(value, AbilityRestConfig.DefaultMinimumSeconds), value); }
-        }
-
         /// <summary>True while the pet is still resting after its last ability use.</summary>
         public bool AbilityResting { get { return abilityRestTicks > 0; } }
 

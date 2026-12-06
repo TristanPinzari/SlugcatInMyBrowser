@@ -1,0 +1,25 @@
+<!--
+  One-time sprite extraction: reads the Slugcat atlases from a local Rain World
+  install and writes assets/ingested/*.simmatlas, which `npm run wasm` copies
+  into the web page. Run from the repo root (see README for the exact command):
+  dotnet run, with project tools/Ingest; optional rain-world and out options.
+
+  Windows-only (finds the game through Steam's registry entries).
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>SlugcatIngest</RootNamespace>
+    <AssemblyName>slugcat-ingest</AssemblyName>
+    <!-- CA1416: the Steam/registry lookup is Windows-only by design. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Shared with the simulation: element metadata and the .simmatlas reader. -->
+    <Compile Include="..\..\src\SlugcatCore\RainWorld\AtlasElement.cs" Link="Shared\AtlasElement.cs" />
+    <Compile Include="..\..\src\SlugcatCore\RainWorld\SimmAtlasFile.cs" Link="Shared\SimmAtlasFile.cs" />
+  </ItemGroup>
+</Project>

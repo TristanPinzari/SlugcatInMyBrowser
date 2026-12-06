@@ -10,11 +10,10 @@ namespace RainWorldDesktopPet.Core
     /// Each rest is a random value between the minimum and maximum seconds,
     /// scaled slightly by the pet's personality. 0/0 disables resting.
     ///
-    /// Hosts fill this from a config file: the desktop app reads
-    /// %LOCALAPPDATA%\SlugcatInMyMonitor\ability-rest.json, the web page
-    /// public/ability-rest.json. Format (every entry optional):
+    /// The web page fills this from the "abilityRest" section of
+    /// web/site/public/config.json (every entry optional):
     /// <code>
-    /// {
+    /// "abilityRest": {
     ///   "default":     { "minSeconds": 20, "maxSeconds": 45 },
     ///   "artificer":   { "minSeconds": 20, "maxSeconds": 45 },
     ///   "saint":       { "minSeconds": 30, "maxSeconds": 60 },

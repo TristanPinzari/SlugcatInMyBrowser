@@ -25,6 +25,9 @@ if (process.argv.includes("--if-missing") && existsSync(join(target, "_framework
 }
 
 console.log("[wasm] dotnet publish SlugcatWasm (Release)...");
+// dotnet publish never deletes old fingerprinted files from its output folder,
+// so start clean; otherwise every build's runtime piles up in public/slugcat.
+rmSync(publishDir, { recursive: true, force: true });
 execFileSync("dotnet", ["publish", project, "-c", "Release", "-o", publishDir, "-nologo", "-v", "q"], {
   stdio: "inherit",
 });
@@ -46,6 +49,6 @@ function rank(file) {
 }
 if (atlases.length === 0) {
   console.warn("[wasm] No ingested atlases found; the Slugcat will be drawn procedurally.");
-  console.warn("[wasm] Run tools/ingest-atlases.ps1 once, then `npm run wasm`.");
+  console.warn("[wasm] From the repo root run `dotnet run --project tools/Ingest` once, then `npm run wasm`.");
 }
 console.log(`[wasm] Done: runtime + ${atlases.length} atlas file(s) in public/slugcat/.`);

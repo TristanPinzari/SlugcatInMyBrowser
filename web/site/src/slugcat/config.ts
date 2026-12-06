@@ -2,8 +2,7 @@ import type { SlugcatApi } from "./runtime";
 import { DEFAULT_MAX_PETS } from "./runtime";
 
 /**
- * All page settings, in public/config.json (same format as the desktop app's
- * %LOCALAPPDATA%\SlugcatInMyMonitor\config.json). Every entry is optional:
+ * All page settings, in public/config.json. Every entry is optional:
  *
  *   {
  *     "maxSlugcats": 8,

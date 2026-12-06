@@ -1,10 +1,7 @@
 using System;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
-using System.Runtime.InteropServices;
 
-namespace RainWorldDesktopPet.RainWorld
+namespace SlugcatIngest
 {
     /// <summary>Decodes the texture formats used by Rain World's embedded player atlases.</summary>
     public static class DxtDecoder
@@ -13,7 +10,7 @@ namespace RainWorldDesktopPet.RainWorld
         public const int UnityTextureFormatDxt1 = 10;
         public const int UnityTextureFormatDxt5 = 12;
 
-        public static Bitmap DecodeTexture(UnityTexture2DInfo texture, byte[] data)
+        public static byte[] DecodeTexture(UnityTexture2DInfo texture, byte[] data)
         {
             if (texture == null) throw new ArgumentNullException("texture");
             if (data == null) throw new ArgumentNullException("data");
@@ -32,7 +29,7 @@ namespace RainWorldDesktopPet.RainWorld
             }
         }
 
-        public static Bitmap DecodeRgba32(int width, int height, byte[] data)
+        public static byte[] DecodeRgba32(int width, int height, byte[] data)
         {
             ValidateDimensions(width, height);
             int required;
@@ -43,10 +40,10 @@ namespace RainWorldDesktopPet.RainWorld
 
             byte[] rgba = new byte[required];
             Buffer.BlockCopy(data, 0, rgba, 0, required);
-            return CreateTopLeftBitmap(width, height, rgba);
+            return FlipToTopLeft(width, height, rgba);
         }
 
-        public static Bitmap DecodeDxt5(int width, int height, byte[] data)
+        public static byte[] DecodeDxt5(int width, int height, byte[] data)
         {
             ValidateDimensions(width, height);
             int blockWidth = (width + 3) / 4;
@@ -75,10 +72,10 @@ namespace RainWorldDesktopPet.RainWorld
                     source += 16;
                 }
             }
-            return CreateTopLeftBitmap(width, height, rgba);
+            return FlipToTopLeft(width, height, rgba);
         }
 
-        public static Bitmap DecodeDxt1(int width, int height, byte[] data)
+        public static byte[] DecodeDxt1(int width, int height, byte[] data)
         {
             ValidateDimensions(width, height);
             int blockWidth = (width + 3) / 4;
@@ -107,7 +104,7 @@ namespace RainWorldDesktopPet.RainWorld
                     source += 8;
                 }
             }
-            return CreateTopLeftBitmap(width, height, rgba);
+            return FlipToTopLeft(width, height, rgba);
         }
 
         private static void DecodeDxt1Block(byte[] source, int offset, byte[] rgba,
@@ -220,48 +217,16 @@ namespace RainWorldDesktopPet.RainWorld
             destination[offset + 3] = 255;
         }
 
-        private static Bitmap CreateTopLeftBitmap(int width, int height, byte[] unityRgba)
+        // Unity Texture2D raw rows use a bottom-left origin; atlas frame
+        // coordinates (TexturePacker) use top-left, so rows are flipped here.
+        // Output is tightly packed RGBA, 4 bytes per pixel, top row first.
+        private static byte[] FlipToTopLeft(int width, int height, byte[] unityRgba)
         {
-            // Unity Texture2D raw rows use a bottom-left origin. System.Drawing and
-            // TexturePacker frame coordinates use top-left, so rows are flipped here.
-            Bitmap bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
-            BitmapData bits = null;
-            try
-            {
-                bits = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly,
-                    PixelFormat.Format32bppArgb);
-                try
-                {
-                    byte[] row = new byte[width * 4];
-                    for (int outputY = 0; outputY < height; outputY++)
-                    {
-                        int sourceY = height - 1 - outputY;
-                        int sourceOffset = sourceY * width * 4;
-                        for (int x = 0; x < width; x++)
-                        {
-                            int sourcePixel = sourceOffset + x * 4;
-                            int destinationPixel = x * 4;
-                            row[destinationPixel] = unityRgba[sourcePixel + 2]; // B
-                            row[destinationPixel + 1] = unityRgba[sourcePixel + 1]; // G
-                            row[destinationPixel + 2] = unityRgba[sourcePixel]; // R
-                            row[destinationPixel + 3] = unityRgba[sourcePixel + 3]; // A
-                        }
-                        IntPtr rowAddress = IntPtr.Add(bits.Scan0, outputY * bits.Stride);
-                        Marshal.Copy(row, 0, rowAddress, row.Length);
-                    }
-                }
-                finally
-                {
-                    bitmap.UnlockBits(bits);
-                    bits = null;
-                }
-            }
-            catch
-            {
-                bitmap.Dispose();
-                throw;
-            }
-            return bitmap;
+            int rowBytes = width * 4;
+            byte[] result = new byte[rowBytes * height];
+            for (int outputY = 0; outputY < height; outputY++)
+                Buffer.BlockCopy(unityRgba, (height - 1 - outputY) * rowBytes, result, outputY * rowBytes, rowBytes);
+            return result;
         }
 
         private static void ValidateDimensions(int width, int height)

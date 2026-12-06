@@ -22,7 +22,7 @@ namespace SlugcatWasm
     public static partial class SlugcatWeb
     {
         private static readonly WebSpriteCatalog catalog = new WebSpriteCatalog();
-        /// <summary>"maxSlugcats" from public/config.json (default 8, like the desktop app).</summary>
+        /// <summary>"maxSlugcats" from public/config.json (default 8).</summary>
         private static int maximumPets = 8;
 
         /// <summary>How many Slugcats can be active at once (at least 1).</summary>
@@ -259,7 +259,7 @@ namespace SlugcatWasm
                 Slugcat slugcat = pets[i].Slugcat;
                 ISpriteCatalog atlas = catalog.IsEmpty ? null : catalog;
                 draw.BeginPet(pose);
-                // Same order as the desktop renderer: spears behind, body, then
+                // Draw order: spears behind, body, then
                 // Saint's tongue, spears in front and particles.
                 SlugcatSpriteComposer.ComposeSpears(slugcat, pose, pose.TimeStacker, false, atlas, draw);
                 SlugcatSpriteComposer.ComposeCharacter(pose, IsProfileAvailable(pose.SelectedSlugcat), draw);

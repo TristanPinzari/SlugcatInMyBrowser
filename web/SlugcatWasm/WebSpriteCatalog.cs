@@ -6,7 +6,7 @@ namespace SlugcatWasm
 {
     /// <summary>
     /// Atlas metadata registered from .simmatlas files. Same lookup rules as the
-    /// desktop RainWorldAtlasSet: later atlases override earlier ones, names are
+    /// original atlas loader: later atlases override earlier ones, names are
     /// case-insensitive, and "Foo" also finds "Foo.png".
     /// </summary>
     internal sealed class WebSpriteCatalog : ISpriteCatalog

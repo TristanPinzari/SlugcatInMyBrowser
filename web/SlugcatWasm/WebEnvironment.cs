@@ -84,14 +84,10 @@ namespace SlugcatWasm
         public IList<MonitorInfo> GetMonitors() { return new[] { viewport }; }
         public Rectangle GetVirtualBounds() { return viewport.Bounds; }
         public MonitorInfo FindNearestMonitor(Point point) { return viewport; }
-        public IList<DesktopWindowSnapshot> Enumerate(IntPtr overlayHandle) { return Snapshot(); }
-        public bool LastEnumerationSucceeded { get { return true; } }
 
         public bool TryGetWindowBounds(IntPtr handle, out Rectangle result)
         {
             return bounds.TryGetValue(handle.ToInt64(), out result);
         }
-
-        public bool IsWindowAlive(IntPtr handle) { return bounds.ContainsKey(handle.ToInt64()); }
     }
 }

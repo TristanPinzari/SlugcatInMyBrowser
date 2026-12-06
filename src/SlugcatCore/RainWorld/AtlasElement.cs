@@ -11,7 +11,7 @@ namespace RainWorldDesktopPet.RainWorld
         public bool Rotated;
 
         // Futile FSprite local rectangle after trim metadata is restored.
-        // Returned coordinates use the desktop renderer's Y-down convention.
+        // Returned coordinates are Y-down (screen convention), unlike Futile's Y-up.
         public RectangleF GetLocalRectangle(double anchorX, double anchorY)
         {
             return new RectangleF(

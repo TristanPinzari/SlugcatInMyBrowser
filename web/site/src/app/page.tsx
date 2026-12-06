@@ -9,9 +9,9 @@ export default function Home() {
       <header className={styles.header}>
         <h1>Slugcat in my browser</h1>
         <p>
-          The same C# simulation as the desktop app, compiled to WebAssembly. Boxes with
-          a border are terrain. Drag the Slugcat to pick it up and throw it; scroll to see
-          it ride along.
+          A C# Slugcat simulation compiled to WebAssembly. Boxes with a border are
+          terrain. Drag the Slugcat to pick it up and throw it; scroll to see it ride
+          along.
         </p>
         <Playground />
       </header>

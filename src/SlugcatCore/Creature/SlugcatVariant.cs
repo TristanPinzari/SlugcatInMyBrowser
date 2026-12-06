@@ -209,7 +209,7 @@ namespace RainWorldDesktopPet.Creature
         public static readonly SlugcatProfile Gourmand = Build(SlugcatId.Gourmand,
             "Gourmand", SlugcatGraphicsProfiles.Gourmand,
             new SlugcatMovementProfile(1.0, 1.35, 2.0, 0.8, 0.86, 4.0, 3.0, 4.0, 2.5),
-            "Roll / exhaustion / crafting", delegate(Slugcat s) { return new GourmandAbilityController(s); });
+            "Roll / exhaustion", delegate(Slugcat s) { return new GourmandAbilityController(s); });
 
         public static readonly SlugcatProfile Artificer = Build(SlugcatId.Artificer,
             "Artificer", SlugcatGraphicsProfiles.Artificer,

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Threading;
 using RainWorldDesktopPet.Core;
 using RainWorldDesktopPet.Desktop;
 using RainWorldDesktopPet.Graphics;
@@ -17,13 +16,6 @@ namespace RainWorldDesktopPet.Physics
 
     public sealed class DesktopCollisionWorld
     {
-        private sealed class PendingRefresh
-        {
-            public IList<DesktopWindowSnapshot> Windows;
-            public IList<MonitorInfo> Monitors;
-            public bool EnumerationSucceeded;
-        }
-
         private sealed class CachedWindow
         {
             public long Id;
@@ -58,9 +50,6 @@ namespace RainWorldDesktopPet.Physics
         private IList<MonitorInfo> monitors;
         private long snapshotVersion;
         private DesktopCollisionSnapshot currentSnapshot;
-        private readonly object refreshSync = new object();
-        private PendingRefresh pendingRefresh;
-        private int refreshInFlight;
 
         public DesktopCollisionWorld(IDesktopEnvironment environment)
         {
@@ -148,88 +137,18 @@ namespace RainWorldDesktopPet.Physics
             return LiveWindowTranslationResult.Applied;
         }
 
-        public void Refresh(IntPtr overlayHandle)
-        {
-            IList<DesktopWindowSnapshot> windows = environment.Enumerate(overlayHandle);
-            RefreshFromSnapshots(windows, environment.LastEnumerationSucceeded, true);
-        }
-
-        // EnumWindows, DWM queries and monitor topology reads can occasionally
-        // wait on another desktop process. Keep that work outside the fixed/UI
-        // loop and publish one immutable input snapshot at a time.
-        public void RequestRefresh(IntPtr overlayHandle)
-        {
-            if (Interlocked.CompareExchange(ref refreshInFlight, 1, 0) != 0) return;
-            try
-            {
-                ThreadPool.QueueUserWorkItem(delegate
-                {
-                    PendingRefresh result = new PendingRefresh();
-                    try
-                    {
-                        result.Windows = environment.Enumerate(overlayHandle);
-                        result.EnumerationSucceeded = environment.LastEnumerationSucceeded;
-                        result.Monitors = environment.GetMonitors();
-                    }
-                    catch
-                    {
-                        result.Windows = new DesktopWindowSnapshot[0];
-                        result.EnumerationSucceeded = false;
-                        result.Monitors = null;
-                    }
-                    lock (refreshSync) pendingRefresh = result;
-                });
-            }
-            catch
-            {
-                Interlocked.Exchange(ref refreshInFlight, 0);
-                throw;
-            }
-        }
-
-        public bool TryApplyPendingRefresh()
-        {
-            PendingRefresh result;
-            lock (refreshSync)
-            {
-                result = pendingRefresh;
-                if (result == null) return false;
-                pendingRefresh = null;
-            }
-            // Missing windows expire through the normal grace count. Avoiding
-            // IsWindow/DWM revalidation here is what keeps application calls
-            // completely off the simulation thread.
-            try
-            {
-                RefreshFromSnapshots(result.Windows, result.EnumerationSucceeded,
-                    false, result.Monitors);
-                return true;
-            }
-            finally
-            {
-                Interlocked.Exchange(ref refreshInFlight, 0);
-            }
-        }
-
         public void RefreshFromSnapshots(IList<DesktopWindowSnapshot> windows)
         {
-            RefreshFromSnapshots(windows, true, false, null);
+            RefreshFromSnapshots(windows, null);
         }
 
+        /// <summary>
+        /// Rebuilds the terrain from the current windows (front to back) and
+        /// monitors. Windows missing from the list expire after a short grace
+        /// period instead of vanishing on a single missed update.
+        /// </summary>
+        /// <param name="monitorTopology">Monitors to use; null asks the environment.</param>
         public void RefreshFromSnapshots(IList<DesktopWindowSnapshot> windows,
-            IList<MonitorInfo> monitorTopology)
-        {
-            RefreshFromSnapshots(windows, true, false, monitorTopology);
-        }
-
-        public void RefreshFromSnapshots(IList<DesktopWindowSnapshot> windows,
-            bool enumerationSucceeded, bool validateRealHandles)
-        {
-            RefreshFromSnapshots(windows, enumerationSucceeded, validateRealHandles, null);
-        }
-
-        private void RefreshFromSnapshots(IList<DesktopWindowSnapshot> windows,
-            bool enumerationSucceeded, bool validateRealHandles,
             IList<MonitorInfo> monitorTopology)
         {
             surfaces.Clear();
@@ -272,20 +191,16 @@ namespace RainWorldDesktopPet.Physics
                 cached.ObservedThisRefresh = true;
             }
 
-            if (enumerationSucceeded)
+            List<long> expired = new List<long>();
+            foreach (KeyValuePair<long, CachedWindow> pair in cachedWindows)
             {
-                List<long> expired = new List<long>();
-                foreach (KeyValuePair<long, CachedWindow> pair in cachedWindows)
-                {
-                    CachedWindow cached = pair.Value;
-                    if (cached.ObservedThisRefresh) continue;
-                    bool alive = !validateRealHandles || environment.IsWindowAlive(cached.Handle);
-                    cached.MissingRefreshes++;
-                    if (!alive || cached.MissingRefreshes > SimulationConstants.MissingWindowRefreshGrace)
-                        expired.Add(pair.Key);
-                }
-                for (int i = 0; i < expired.Count; i++) cachedWindows.Remove(expired[i]);
+                CachedWindow cached = pair.Value;
+                if (cached.ObservedThisRefresh) continue;
+                cached.MissingRefreshes++;
+                if (cached.MissingRefreshes > SimulationConstants.MissingWindowRefreshGrace)
+                    expired.Add(pair.Key);
             }
+            for (int i = 0; i < expired.Count; i++) cachedWindows.Remove(expired[i]);
 
             List<CachedWindow> orderedWindows = new List<CachedWindow>(cachedWindows.Values);
             orderedWindows.Sort(delegate(CachedWindow left, CachedWindow right)

@@ -19,8 +19,7 @@ namespace RainWorldDesktopPet.Graphics
 
     /// <summary>
     /// Which head/face sprite to show and where the arms attach, derived purely
-    /// from a SlugcatPose (PlayerGraphics.DrawSprites logic). Moved out of the
-    /// GDI+ SpriteRenderer so every renderer (desktop, web) shares it.
+    /// from a SlugcatPose (PlayerGraphics.DrawSprites logic).
     /// </summary>
     public static class SlugcatSpriteMath
     {

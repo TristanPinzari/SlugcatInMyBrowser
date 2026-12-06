@@ -4,8 +4,7 @@ namespace RainWorldDesktopPet.Desktop
 {
     /// <summary>
     /// Smoothed pointer position/velocity plus click detection, in simulation
-    /// units. The host feeds it raw samples: the Windows app reads the cursor
-    /// with Win32 (Win32MouseInput.Sample), a browser feeds pointer events.
+    /// units. The host feeds it raw samples (the browser host: pointer events).
     /// </summary>
     public sealed class MouseTracker
     {

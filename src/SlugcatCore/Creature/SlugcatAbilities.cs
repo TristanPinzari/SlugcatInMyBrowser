@@ -1254,36 +1254,6 @@ namespace RainWorldDesktopPet.Creature
         }
     }
 
-    public interface IGourmandEdible
-    {
-        string FoodId { get; }
-    }
-
-    public interface IGourmandCraftingRecipe
-    {
-        string ResultId { get; }
-        bool Matches(IGourmandEdible first, IGourmandEdible second);
-    }
-
-    public sealed class GourmandCraftingFramework
-    {
-        private readonly List<IGourmandCraftingRecipe> recipes =
-            new List<IGourmandCraftingRecipe>();
-
-        public IList<IGourmandCraftingRecipe> Recipes { get { return recipes.AsReadOnly(); } }
-        public void Register(IGourmandCraftingRecipe recipe)
-        {
-            if (recipe != null && !recipes.Contains(recipe)) recipes.Add(recipe);
-        }
-
-        public IGourmandCraftingRecipe Find(IGourmandEdible first, IGourmandEdible second)
-        {
-            for (int i = 0; i < recipes.Count; i++)
-                if (recipes[i].Matches(first, second)) return recipes[i];
-            return null;
-        }
-    }
-
     public sealed class GourmandAbilityController : DefaultAbilityController
     {
         private bool exhausted;
@@ -1295,19 +1265,14 @@ namespace RainWorldDesktopPet.Creature
         private int allowRoll;
         private int exitBellySlideCounter;
 
-        public GourmandAbilityController(Slugcat owner) : base(owner)
-        {
-            Crafting = new GourmandCraftingFramework();
-        }
-
-        public readonly GourmandCraftingFramework Crafting;
+        public GourmandAbilityController(Slugcat owner) : base(owner) { }
         public bool Exhausted { get { return exhausted; } }
         public bool Rolling { get { return Owner.Movement.Rolling; } }
         public bool Sliding { get { return Owner.Movement.Sliding; } }
         public int RollCounter { get { return Owner.State.RollCounter; } }
         public int AllowRoll { get { return Owner.State.AllowRoll; } }
         public int ConsistentDownDiagonal { get { return Owner.State.ConsistentDownDiagonal; } }
-        public override string Name { get { return "Roll / exhaustion / crafting"; } }
+        public override string Name { get { return "Roll / exhaustion"; } }
         public override string DebugState
         {
             get { return string.Format("roll:{0} exhausted:{1} aerobic:{2:0.00}",

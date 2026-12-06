@@ -10,27 +10,6 @@ namespace RainWorldDesktopPet.Graphics
 {
     public sealed class SlugcatPose
     {
-        public bool HasCustomDmsPartColor(string part)
-        {
-            if (string.IsNullOrWhiteSpace(part)) return false;
-            switch (part.ToUpperInvariant())
-            {
-                case "BODY": return HasCustomBodyColor;
-                case "FACE": return HasCustomFaceColor;
-                case "HEAD": return HasCustomHeadColor;
-                case "ARMS": return HasCustomArmsColor;
-                case "HIPS": return HasCustomHipsColor;
-                case "LEGS": return HasCustomLegsColor;
-                case "TAIL": return HasCustomTailColor;
-                case "FACESCAR": return HasCustomFaceScarColor;
-                case "GILLS": return HasCustomGillsColor;
-                case "TAILSPECKLES": return HasCustomTailSpecklesColor;
-                case "ASCENSION": return HasCustomAscensionColor;
-                case "PIXEL": return HasCustomPixelColor;
-                default: return false;
-            }
-        }
-
         public long SimulationTick;
         public double TimeStacker;
         public double LogicTicksPerSecond;
@@ -38,8 +17,6 @@ namespace RainWorldDesktopPet.Graphics
         public double AccumulatorSeconds;
         public double SimulationTimeSeconds;
         public int SimulationStepsLastFrame;
-        public double RenderFramesPerSecond;
-        public double MonitorRefreshRate;
         public Vec2[] ChunkLast = new Vec2[2];
         public Vec2[] ChunkCurrent = new Vec2[2];
         public Vec2[] ChunkRender = new Vec2[2];
@@ -149,7 +126,7 @@ namespace RainWorldDesktopPet.Graphics
         public SlugcatId SelectedSlugcat;
         public SlugcatSkin CurrentSkin;
         // Mirrors PlayerGraphics.RenderAsPup for the sprite-selection branch.
-        // The desktop app has no PlayerState.forceFullGrown equivalent, so its
+        // There is no PlayerState.forceFullGrown equivalent here, so the
         // graphics-only Slugpup setting maps directly to this state.
         public bool RenderAsPup;
         public string OriginalSlugcatId = "White";
@@ -217,8 +194,6 @@ namespace RainWorldDesktopPet.Graphics
         public Vec2[] TailMeshVertices = new Vec2[15];
         public Vec2 HeadDirection;
         public RectangleF GraphicsBounds;
-        public Rectangle OverlayBounds;
-        public readonly List<SpritePlacement> SpritePlacements = new List<SpritePlacement>();
 
         public void UpdateGraphicsBounds()
         {
@@ -302,16 +277,5 @@ namespace RainWorldDesktopPet.Graphics
                 bottom = Math.Max(bottom, point.Y);
             }
         }
-    }
-
-    public sealed class SpritePlacement
-    {
-        public string Name;
-        public Vec2 PhysicsSource;
-        public Vec2 InterpolatedPosition;
-        public Vec2 Anchor;
-        public RectangleF LocalRectangle;
-        public Vec2 OverlayPosition;
-        public Vec2 FinalScreenPosition;
     }
 }

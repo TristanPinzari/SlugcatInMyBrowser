@@ -40,9 +40,9 @@ namespace RainWorldDesktopPet.Graphics
     /// <summary>
     /// Decides what to draw for one Slugcat pose: sprite names, order, transforms
     /// and tints, following PlayerGraphics.DrawSprites (with the Dress My Slugcat
-    /// node order). Renderer-independent: the desktop draws through GDI+/Direct2D,
-    /// the browser through canvas 2D. Spears and ability effects are drawn by the
-    /// host renderer around this call.
+    /// node order). Renderer-independent: the sink records the calls and the
+    /// browser replays them on a canvas. Call ComposeSpears (behind),
+    /// ComposeCharacter, then ComposeAbilityObjects (in front).
     /// </summary>
     public static class SlugcatSpriteComposer
     {
@@ -305,7 +305,7 @@ namespace RainWorldDesktopPet.Graphics
                     effect.Kind == AbilityEffectKind.FlashingSmoke ||
                     effect.Kind == AbilityEffectKind.Explosion)
                 {
-                    // Shader effects: drawn by the host (Direct3D on the desktop).
+                    // Shader effects (smoke, flashes, shockwaves): not drawn yet.
                     continue;
                 }
                 else if (effect.Kind == AbilityEffectKind.SootMark)
@@ -369,7 +369,7 @@ namespace RainWorldDesktopPet.Graphics
             // Spear.Umbilical.DrawSprites: Color.Lerp(fogColor,
             // Color.Lerp(red, threadCol, .1 + .9 * Pow(f, .25 + life)),
             // Min(life, previousLife)). There is no water-shininess term on
-            // the desktop, so its source factor remains zero.
+            // this host, so its source factor remains zero.
             Color threadGradient = LerpColor(Color.FromArgb(255, 255, 0, 0),
                 OriginalUmbilicalThread, 0.1 + 0.9 * Math.Pow(fraction,
                     0.25 + Math.Max(0.0, life)));

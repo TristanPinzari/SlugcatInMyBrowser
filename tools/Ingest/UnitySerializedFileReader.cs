@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace RainWorldDesktopPet.RainWorld
+namespace SlugcatIngest
 {
     public sealed class UnitySerializedObjectInfo
     {

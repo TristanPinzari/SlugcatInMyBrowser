@@ -20,10 +20,10 @@ let tailCanvas: OffscreenCanvas | null = null;
 let tailContext: OffscreenCanvasRenderingContext2D | null = null;
 
 /**
- * Draws the tail triangles the way the desktop renderer (and Rain World)
- * does: rasterized at 1 pixel per character-space unit with hard edges, then
- * scaled up by the caller's transform with smoothing off, so the tail gets
- * the same chunky pixels as the sprites instead of smooth vector edges.
+ * Draws the tail triangles the way Rain World does: rasterized at 1 pixel per
+ * character-space unit with hard edges, then scaled up by the caller's
+ * transform with smoothing off, so the tail gets the same chunky pixels as the
+ * sprites instead of smooth vector edges.
  * `coords` holds `count` triangles as x1,y1,x2,y2,x3,y3 starting at `start`.
  */
 function drawPixelTail(

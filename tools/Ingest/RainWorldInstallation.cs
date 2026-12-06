@@ -3,7 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace RainWorldDesktopPet.RainWorld
+namespace SlugcatIngest
 {
     public sealed class RainWorldInstallation
     {
