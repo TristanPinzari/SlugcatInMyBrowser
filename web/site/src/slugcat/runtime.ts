@@ -1,5 +1,6 @@
 // Loads the .NET WebAssembly runtime and the C# simulation from
 // public/slugcat/_framework (built by `npm run wasm`).
+import { asset } from "./paths";
 
 /** C# API in web/SlugcatWasm/SlugcatWeb.cs. Positions are viewport CSS pixels. */
 export interface SlugcatApi {
@@ -37,7 +38,7 @@ export interface SlugcatApi {
 /** Slugcat cap until public/config.json says otherwise ("maxSlugcats"). */
 export const DEFAULT_MAX_PETS = 8;
 
-const FRAMEWORK_URL = "/slugcat/_framework/dotnet.js";
+const FRAMEWORK_URL = asset("/slugcat/_framework/dotnet.js");
 
 interface DotnetModule {
   dotnet: {

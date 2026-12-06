@@ -32,7 +32,12 @@ const newPet = (copy?: PetConfig): PetConfig => ({
 
 /** The pet list (one row per Slugcat) plus the overlay; terrain cards are in page.tsx. */
 export default function Playground() {
-  const [pets, setPets] = useState<PetConfig[]>(() => [newPet()]);
+  // Start with one of each character, all Normal size.
+  const [pets, setPets] = useState<PetConfig[]>(() =>
+    CHARACTERS.map(([slugcat]) =>
+      newPet({ key: "", slugcat, size: "Normal", pup: false }),
+    ),
+  );
   const [pupAvailable, setPupAvailable] = useState(false);
   const [maxPets, setMaxPets] = useState(DEFAULT_MAX_PETS);
   const [collide, setCollide] = useState(false);

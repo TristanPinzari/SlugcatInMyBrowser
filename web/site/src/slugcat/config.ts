@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 import type { SlugcatApi } from "./runtime";
 import { DEFAULT_MAX_PETS } from "./runtime";
 
@@ -14,7 +15,7 @@ import { DEFAULT_MAX_PETS } from "./runtime";
  *
  * Reload the page after editing it.
  */
-const CONFIG_URL = "/config.json";
+const CONFIG_URL = asset("/config.json");
 
 export interface SlugcatConfig {
   /** How many Slugcats can be active at once. */

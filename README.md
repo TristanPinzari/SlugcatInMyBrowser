@@ -1,5 +1,9 @@
 # Slugcat Playground
 
+**Live: [tristanpinzari.github.io/SlugcatPlayground](https://tristanpinzari.github.io/SlugcatPlayground/)**
+
+![Eight Slugcats walking, climbing and jumping between the ledges of the playground page](slugcatsmessingaround.gif)
+
 Rain World's Slugcats living on a web page. A C# simulation (AI, movement,
 physics, procedural animation) is compiled to WebAssembly and drawn on a canvas
 over a Next.js page. Page elements marked as terrain become ledges and walls the
@@ -11,8 +15,8 @@ project, not affiliated with Videocult or Akupara Games.
 
 ## Requirements
 
-- Windows with a purchased, locally installed copy of **Rain World** (for the
-  sprites; nothing from the game is committed to this repository)
+- Windows with a purchased, locally installed copy of **Rain World**, only to
+  (re-)extract the sprites; the extracted ones are committed in assets/ingested
 - [.NET 9 SDK](https://dotnet.microsoft.com/download)
 - Node.js 20 or later
 
@@ -82,6 +86,21 @@ import SlugcatLayer from "@/slugcat/SlugcatLayer";
 
 Problems in the file are reported in the browser console and fall back to defaults.
 
+## Deploying to GitHub Pages
+
+`.github/workflows/deploy.yml` builds and publishes the site on every push to
+`main`, at `https://<user>.github.io/<repo>/`.
+
+1. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Commit the extracted sprites in `assets/ingested/` (the build server has no
+   Rain World install to extract them from) and push.
+
+Note that this makes Rain World's sprites public, in the repository and on the
+site.
+
+To try the exact Pages build locally: `$env:PAGES_BASE_PATH="/<repo>"; npm run build`
+in `web/site` produces `web/site/out/`, which expects to be served under `/<repo>/`.
+
 ## Layout
 
 | Path | What |
@@ -90,7 +109,7 @@ Problems in the file are reported in the browser console and fall back to defaul
 | `web/SlugcatWasm` | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API |
 | `web/site` | Next.js app: loads the runtime, measures terrain, replays draw commands on a canvas |
 | `tools/Ingest` | One-time sprite extraction from Rain World's `resources.assets` |
-| `assets/ingested` | Extracted sprites (`*.simmatlas`), git-ignored |
+| `assets/ingested` | Extracted sprites (`*.simmatlas`), committed for the Pages build |
 
 Rain World and related names and assets belong to their respective owners. Only
 use sprites extracted from a copy of the game you own.

@@ -1,6 +1,7 @@
+import { asset } from "./paths";
 import type { SlugcatApi } from "./runtime";
 
-const ATLAS_BASE = "/slugcat/atlas/";
+const ATLAS_BASE = asset("/slugcat/atlas/");
 
 /**
  * Atlas images by atlas index (the index the C# side uses in SPRITE commands),
