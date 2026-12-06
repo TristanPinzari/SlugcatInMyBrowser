@@ -6,4 +6,4 @@ export const SITE_NAME = "Slugcat In My Website";
 export const SITE_TITLE = "Slugcat In My Website: Rain World Slugcats living on a web page";
 export const SITE_DESCRIPTION =
   "An interactive Rain World fan project: Survivor, Monk, Hunter, Gourmand, Artificer, " +
-  "Spearmaster, Rivulet and Saint run, climb and jump around a web page. Pick them up and throw them.";
+  "Spearmaster, Rivulet, Saint and Inv run, climb and jump around a web page. Pick them up and throw them.";

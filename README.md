@@ -87,7 +87,7 @@ outside the folder and point `data-config` at them.
 
 | Attribute | Meaning |
 |---|---|
-| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`. Default: one Survivor |
+| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`. Default: one Survivor |
 | `data-size` | Default size: `small`, `normal` (default), `large` |
 | `data-collide` | Slugcats bump into each other |
 | `data-config` | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson)) |
@@ -167,7 +167,7 @@ that the loader skips, and you can add your own.
     cautious ones like Monk).
   - Every field is optional: character entries fill gaps from `default`.
 - Character keys: `default`, `survivor`, `monk`, `hunter`, `gourmand`,
-  `artificer`, `spearmaster`, `rivulet`, `saint`.
+  `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`.
 
 Problems in the file are reported in the browser console and fall back to defaults.
 

@@ -10,7 +10,7 @@ export default function Home() {
         <h1>Slugcat In My Website</h1>
         <p>
           Rain World&apos;s Slugcats, living on a web page: Survivor, Monk, Hunter,
-          Gourmand, Artificer, Spearmaster, Rivulet and Saint run, climb, jump and use
+          Gourmand, Artificer, Spearmaster, Rivulet, Saint and Inv run, climb, jump and use
           their abilities on the boxes below. It&apos;s a C# Slugcat simulation compiled
           to WebAssembly, running right in your browser.
         </p>

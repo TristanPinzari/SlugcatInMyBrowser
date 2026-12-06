@@ -8,11 +8,11 @@ import { DEFAULT_MAX_PETS, loadSlugcatRuntime, type SlugcatApi } from "./runtime
 
 export type SlugcatId =
   | "white" | "yellow" | "red" | "gourmand"
-  | "artificer" | "spearmaster" | "rivulet" | "saint";
+  | "artificer" | "spearmaster" | "rivulet" | "saint" | "inv";
 export type SlugcatSize = "Small" | "Normal" | "Large";
 
 export const SLUGCAT_IDS: readonly SlugcatId[] =
-  ["white", "yellow", "red", "gourmand", "artificer", "spearmaster", "rivulet", "saint"];
+  ["white", "yellow", "red", "gourmand", "artificer", "spearmaster", "rivulet", "saint", "inv"];
 export const SLUGCAT_SIZES: readonly SlugcatSize[] = ["Small", "Normal", "Large"];
 
 // The in-game names of the three base-game Slugcats, accepted as well.

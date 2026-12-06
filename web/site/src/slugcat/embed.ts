@@ -8,7 +8,7 @@
 //   data-slugcats  Slugcats to start with, separated by spaces or commas. Each is
 //                  name[:size][:pup], e.g. "saint", "artificer:large", "white:small:pup".
 //                  Names: survivor (white), monk (yellow), hunter (red), gourmand,
-//                  artificer, spearmaster, rivulet, saint. Default: one Survivor.
+//                  artificer, spearmaster, rivulet, saint, inv. Default: one Survivor.
 //   data-size      Default size: small, normal (default) or large.
 //   data-collide   Slugcats bump into each other ("true"/"false"; present = true).
 //   data-config    URL of the settings file (maxSlugcats, abilityRest, dropOff).

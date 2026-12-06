@@ -303,6 +303,13 @@ namespace RainWorldDesktopPet.AI
             0.58, 0.66, 0.30, 0.40, 0.88, 0.68, 0.72, 0.28, 0.38, 0.88, 0.76, 0.76, 0.35, 0.46);
         private static readonly CharacterAIProfile RivuletAI = new CharacterAIProfile(
             0.94, 0.80, 0.88, 0.86, 0.55, 0.78, 0.18, 0.86, 0.22, 0.38, 0.24, 0.72, 0.62, 0.40);
+        // Inv is player-only in the game, so this is a characterization, not
+        // ported data: Downpour's chaotic joke Slugcat. Reckless and fearless
+        // (the boldest and most impulsive of all), restless and playful, with
+        // little patience or observation, and keen on the pointer. It has no
+        // ability, so specialUse is unused.
+        private static readonly CharacterAIProfile InvAI = new CharacterAIProfile(
+            0.88, 0.64, 0.84, 0.90, 0.40, 0.92, 0.16, 0.96, 0.22, 0.24, 0.28, 0.66, 0.74, 0.30);
         private static readonly CharacterAIProfile SaintAI = new CharacterAIProfile(
             0.34, 0.72, 0.32, 0.22, 0.90, 0.62, 0.88, 0.18, 0.64, 0.94, 0.72, 0.86, 0.18, 0.82);
 
@@ -579,6 +586,7 @@ namespace RainWorldDesktopPet.AI
                 case SlugcatId.SpearMaster: return SpearMasterAI;
                 case SlugcatId.Rivulet: return RivuletAI;
                 case SlugcatId.Saint: return SaintAI;
+                case SlugcatId.Inv: return InvAI;
                 default: return WhiteAI;
             }
         }
