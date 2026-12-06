@@ -1,6 +1,5 @@
-// Loads the .NET WebAssembly runtime and the C# simulation from
-// public/slugcat/_framework (built by `npm run wasm`).
-import { asset } from "./paths";
+// Loads the .NET WebAssembly runtime and the C# simulation from the slugcat
+// folder's _framework/ (built by `npm run wasm`).
 
 /**
  * C# API in web/SlugcatWasm/SlugcatWeb.cs. Positions are viewport CSS pixels,
@@ -45,8 +44,6 @@ export interface SlugcatApi {
 /** Slugcat cap until public/config.json says otherwise ("maxSlugcats"). */
 export const DEFAULT_MAX_PETS = 8;
 
-const FRAMEWORK_URL = asset("/slugcat/_framework/dotnet.js");
-
 interface DotnetModule {
   dotnet: {
     create(): Promise<{
@@ -58,12 +55,16 @@ interface DotnetModule {
 
 let loading: Promise<SlugcatApi> | null = null;
 
-/** Starts the runtime once per page; later calls share the same instance. */
-export function loadSlugcatRuntime(): Promise<SlugcatApi> {
+/**
+ * Starts the runtime once per page; later calls share the same instance.
+ * @param baseUrl The slugcat folder (holding _framework/), ending in "/".
+ */
+export function loadSlugcatRuntime(baseUrl: string): Promise<SlugcatApi> {
   if (!loading) {
     loading = (async () => {
-      // webpackIgnore: load the file from /public at runtime instead of bundling it.
-      const { dotnet } = (await import(/* webpackIgnore: true */ FRAMEWORK_URL)) as DotnetModule;
+      const frameworkUrl = new URL("_framework/dotnet.js", baseUrl).href;
+      // webpackIgnore: load the file at runtime instead of bundling it.
+      const { dotnet } = (await import(/* webpackIgnore: true */ frameworkUrl)) as DotnetModule;
       const runtime = await dotnet.create();
       const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
       return exports.SlugcatWasm.SlugcatWeb;

@@ -1,9 +1,9 @@
-import { asset } from "./paths";
 import type { SlugcatApi } from "./runtime";
 import { DEFAULT_MAX_PETS } from "./runtime";
 
 /**
- * All page settings, in public/config.json. Every entry is optional:
+ * Optional settings file (public/config.json on this site; data-config on the
+ * script tag elsewhere). Every entry is optional:
  *
  *   {
  *     "maxSlugcats": 8,
@@ -15,7 +15,6 @@ import { DEFAULT_MAX_PETS } from "./runtime";
  *
  * Reload the page after editing it.
  */
-const CONFIG_URL = asset("/config.json");
 
 export interface SlugcatConfig {
   /** How many Slugcats can be active at once. */
@@ -23,13 +22,14 @@ export interface SlugcatConfig {
 }
 
 /**
- * Loads public/config.json into the simulation and returns the settings the
- * page itself needs. A missing file keeps the defaults; problems are logged to
- * the console, never fatal.
+ * Loads the config file into the simulation and returns the settings the
+ * page itself needs. No URL or a missing file keeps the defaults; problems are
+ * logged to the console, never fatal.
  */
-export async function loadConfig(api: SlugcatApi): Promise<SlugcatConfig> {
+export async function loadConfig(api: SlugcatApi, url: string | null): Promise<SlugcatConfig> {
   const result: SlugcatConfig = { maxSlugcats: DEFAULT_MAX_PETS };
-  const response = await fetch(CONFIG_URL, { cache: "no-store" }).catch(() => null);
+  if (!url) return apply(api, result);
+  const response = await fetch(url, { cache: "no-store" }).catch(() => null);
   if (!response?.ok) return apply(api, result);
   let config: unknown;
   try {

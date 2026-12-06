@@ -39,7 +39,7 @@ Open http://localhost:3000.
 
 | You changed | Do this |
 |---|---|
-| `web/site/src` (TypeScript, React, CSS) | Nothing; `npm run dev` hot-reloads it |
+| `web/site/src` (TypeScript, React, CSS) | Nothing; `npm run dev` hot-reloads it (`npm run embed` rebuilds `slugcat.js`) |
 | `web/site/public/config.json` | Reload the page |
 | C# in `src/SlugcatCore` or `web/SlugcatWasm` | `npm run wasm` in `web/site`, then fully reload the page |
 | The Rain World install | `dotnet run --project tools/Ingest`, then `npm run wasm` |
@@ -47,23 +47,77 @@ Open http://localhost:3000.
 The .NET runtime loads once per page, so C# changes need a full reload (Ctrl+R);
 hot reload alone keeps the old simulation running.
 
-## Using it on a page
+## Adding Slugcats to your own site
+
+Works on any site: plain HTML, React, Vue, WordPress and so on.
+
+1. **Get the `slugcat/` folder.** `npm run wasm` in `web/site` builds it into
+   `web/site/public/slugcat/`: `slugcat.js`, the .NET runtime (`_framework/`)
+   and the sprites (`atlas/`).
+2. **Put it where your site serves static files**: next to your `index.html`,
+   or in `public/` (Next.js, Vite, Astro) or `static/` (SvelteKit, Hugo).
+3. **Add the script once**, in a layout shared by every page:
+
+   ```html
+   <script src="/slugcat/slugcat.js" data-slugcats="survivor saint:large rivulet:small:pup" defer></script>
+   ```
+
+4. **Mark what they can walk on** with an attribute on any element:
+
+   ```html
+   <nav data-slugcat-terrain>…</nav>
+   <img data-slugcat-terrain="circle" src="avatar.png">
+   ```
+
+The script draws a full-window canvas on top of the page; clicks pass through
+it, except on a Slugcat, which you can pick up and throw. It finds
+`_framework/` and `atlas/` next to itself, so the folder works at any path.
+
+### Script options
+
+| Attribute | Meaning |
+|---|---|
+| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`. Default: one Survivor |
+| `data-size` | Default size: `small`, `normal` (default), `large` |
+| `data-collide` | Slugcats bump into each other |
+| `data-config` | URL of a `config.json` (see [Settings](#settings-websitepublicconfigjson)) |
+| `data-z-index` | z-index of the canvas (default 1000) |
+
+### Terrain
+
+- `data-slugcat-terrain`: the element's top is a ledge and its sides are walls.
+- `data-slugcat-terrain="circle"` (or `"ellipse"`): they walk over the round outline.
+- The bottom of the window is the floor. Ledges stay put while the page scrolls.
+- Elements are re-measured every frame, so terrain added later (or by a
+  single-page app's navigation) works automatically.
+
+### From code
+
+The script exposes `window.Slugcats`:
+
+```js
+const key = Slugcats.add("artificer", { size: "Large", pup: false }); // null at the cap
+Slugcats.update(key, { slugcat: "saint" });
+Slugcats.remove(key);
+Slugcats.removeAll();
+Slugcats.list();             // [{ key, slugcat, size, pup }, ...]
+Slugcats.setCollide(true);
+await Slugcats.ready;        // { pupAvailable, maxSlugcats }
+Slugcats.destroy();          // remove the overlay
+```
+
+### In this repo's React code
+
+The demo page uses the same engine through a React component:
 
 ```tsx
 import SlugcatLayer from "@/slugcat/SlugcatLayer";
 
-<div data-slugcat-terrain>A ledge</div>
-<div data-slugcat-terrain="circle" style={{ borderRadius: "50%" }}>Round</div>
-
 <SlugcatLayer pets={[{ key: "a", slugcat: "saint", size: "Large", pup: false }]} collide />
 ```
 
-- `data-slugcat-terrain`: the element's top is a ledge and its sides are walls.
-  Use `"circle"` or `"ellipse"` for round elements.
-- Characters: `white`, `yellow`, `red`, `gourmand`, `artificer`, `spearmaster`,
-  `rivulet`, `saint`. Sizes: `Small`, `Normal`, `Large`. `pup` gives the Slugpup
-  look.
-- Drag a Slugcat to pick it up and throw it.
+The sprites are Rain World's: keep it to personal, non-commercial sites, and
+credit the game and this project.
 
 ## Settings: `web/site/public/config.json`
 
@@ -107,7 +161,8 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 |---|---|
 | `src/SlugcatCore` | The simulation: AI, movement, physics, collision, pose, draw order |
 | `web/SlugcatWasm` | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API |
-| `web/site` | Next.js app: loads the runtime, measures terrain, replays draw commands on a canvas |
+| `web/site` | Next.js demo site |
+| `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper) |
 | `tools/Ingest` | One-time sprite extraction from Rain World's `resources.assets` |
 | `assets/ingested` | Extracted sprites (`*.simmatlas`), committed for the Pages build |
 

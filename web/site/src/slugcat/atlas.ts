@@ -1,7 +1,4 @@
-import { asset } from "./paths";
 import type { SlugcatApi } from "./runtime";
-
-const ATLAS_BASE = asset("/slugcat/atlas/");
 
 /**
  * Atlas images by atlas index (the index the C# side uses in SPRITE commands),
@@ -17,17 +14,18 @@ export class AtlasImages {
   }
 
   /**
-   * Fetches every atlas listed in atlas/index.json, registers its metadata with
+   * Fetches every atlas listed in <baseUrl>atlas/index.json, registers its metadata with
    * the simulation and decodes its PNG. Missing atlases are not an error: the
    * simulation then draws the procedural fallback body.
    */
-  static async load(api: SlugcatApi): Promise<AtlasImages> {
+  static async load(api: SlugcatApi, baseUrl: string): Promise<AtlasImages> {
     const atlases = new AtlasImages();
-    const index = await fetch(ATLAS_BASE + "index.json").catch(() => null);
+    const atlasBase = new URL("atlas/", baseUrl);
+    const index = await fetch(new URL("index.json", atlasBase)).catch(() => null);
     if (!index?.ok) return atlases;
     const files = (await index.json()) as string[];
     for (const file of files) {
-      const response = await fetch(ATLAS_BASE + file);
+      const response = await fetch(new URL(file, atlasBase));
       if (!response.ok) continue;
       const bytes = new Uint8Array(await response.arrayBuffer());
       const [atlasIndex, pngOffset, pngLength] = Array.from(api.RegisterAtlas(bytes, file));
