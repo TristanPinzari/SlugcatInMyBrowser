@@ -1382,6 +1382,8 @@ namespace RainWorldDesktopPet.AI
                 slugcat.PrimarySupportingSurfaceId);
             context.SaferDirection = leftEdge >= rightEdge ? -1 : 1;
             context.EdgeDistance = slugcat.State.Facing < 0 ? leftEdge : rightEdge;
+            context.NearestEdgeDirection = leftEdge < rightEdge ? -1 : 1;
+            context.NearestEdgeDistance = Math.Min(leftEdge, rightEdge);
 
             // EdgeDistance is intentionally populated first. This avoids the old
             // bug where autonomous hops were permanently disabled by a default 0.
@@ -1406,6 +1408,7 @@ namespace RainWorldDesktopPet.AI
             context.BehaviorAgeSeconds = behaviorTicks * SimulationConstants.LogicStepSeconds;
             context.JumpReady = jumpCooldownTicks == 0;
             context.DropReady = dropCooldownTicks == 0;
+            context.DropEagerness = DropOffConfig.GetEagerness(aiSlugcatId);
             context.RestReady = restCooldownTicks == 0 ||
                 Behavior == DesktopBehavior.Sit || Behavior == DesktopBehavior.Sleep;
             context.PersonalityEnergy = personalityEnergy;
@@ -1662,8 +1665,16 @@ namespace RainWorldDesktopPet.AI
                 jumpHoldTicks = MathUtil.Clamp(jumpHoldTicks, 2, 8);
             }
 
-            if (next == DesktopBehavior.DropDown)
-                dropCooldownTicks = SecondsToTicks(SampleCentered(5.0, 11.0));
+            // The rest between hops (dropCooldownTicks) starts when the Slugcat
+            // actually drops (ProduceInput), not here: an eager one may first
+            // walk to an edge, and must stay allowed to hop until it gets there.
+        }
+
+        private void StartDropCooldown()
+        {
+            double minimum, maximum, eagerness;
+            DropOffConfig.Get(aiSlugcatId, out minimum, out maximum, out eagerness);
+            dropCooldownTicks = SecondsToTicks(SampleCentered(minimum, maximum));
         }
 
         private void AssignIntentTiming(DesktopBehavior behavior)
@@ -2093,6 +2104,14 @@ namespace RainWorldDesktopPet.AI
                          slugcat.BodyChunks[1].ContactLeft ? -1 : lastWallDirection);
                     return new VirtualInput(wallDirection, -1, false, false);
                 case DesktopBehavior.DropDown:
+                    if (context.Grounded && context.OnWindow && dropCooldownTicks == 0)
+                    {
+                        // Not at an edge yet (an eager Slugcat chose to hop from
+                        // further in): walk to the nearer edge first.
+                        if (context.EdgeDistance >= DropOffConfig.EdgeReach)
+                            return new VirtualInput(context.NearestEdgeDirection, uprightY, false, false);
+                        StartDropCooldown();
+                    }
                     return new VirtualInput(slugcat.State.Facing, 1, false, false,
                         VirtualPosture.None, true);
                 case DesktopBehavior.BalanceNearEdge:

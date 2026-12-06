@@ -52,8 +52,8 @@ hot reload alone keeps the old simulation running.
 Works on any site: plain HTML, React, Vue, WordPress and so on.
 
 1. **Get the `slugcat/` folder.** `npm run wasm` in `web/site` builds it into
-   `web/site/public/slugcat/`: `slugcat.js`, the .NET runtime (`_framework/`)
-   and the sprites (`atlas/`).
+   `web/site/public/slugcat/`: `slugcat.js`, the .NET runtime (`_framework/`),
+   the sprites (`atlas/`) and the settings (`config.json`).
 2. **Put it where your site serves static files**: next to your `index.html`,
    or in `public/` (Next.js, Vite, Astro) or `static/` (SvelteKit, Hugo).
 3. **Add the script once**, in a layout shared by every page:
@@ -69,9 +69,19 @@ Works on any site: plain HTML, React, Vue, WordPress and so on.
    <img data-slugcat-terrain="circle" src="avatar.png">
    ```
 
+5. **Optional: change the settings** in `slugcat/config.json`: the Slugcat cap,
+   how often they use their abilities, and how readily each character hops off
+   ledges (see [Settings](#settings-configjson)). Just reload the page after
+   editing; nothing needs rebuilding.
+
 The script draws a full-window canvas on top of the page; clicks pass through
 it, except on a Slugcat, which you can pick up and throw. It finds
-`_framework/` and `atlas/` next to itself, so the folder works at any path.
+`_framework/`, `atlas/` and `config.json` next to itself, so the folder works
+at any path.
+
+When you update to a newer `slugcat/` folder, its `config.json` has the
+default values again: copy your edited one back over it, or keep your settings
+outside the folder and point `data-config` at them.
 
 ### Script options
 
@@ -80,7 +90,7 @@ it, except on a Slugcat, which you can pick up and throw. It finds
 | `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`. Default: one Survivor |
 | `data-size` | Default size: `small`, `normal` (default), `large` |
 | `data-collide` | Slugcats bump into each other |
-| `data-config` | URL of a `config.json` (see [Settings](#settings-websitepublicconfigjson)) |
+| `data-config` | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson)) |
 | `data-z-index` | z-index of the canvas (default 1000) |
 
 ### Terrain
@@ -119,7 +129,13 @@ import SlugcatLayer from "@/slugcat/SlugcatLayer";
 The sprites are Rain World's: keep it to personal, non-commercial sites, and
 credit the game and this project.
 
-## Settings: `web/site/public/config.json`
+## Settings (`config.json`)
+
+On your own site, this is `slugcat/config.json` (or whatever `data-config`
+points to). On this repo's demo site, it's `web/site/public/config.json`.
+Either way, reload the page after editing it. The file explains each setting
+in `"// ..."` keys: JSON has no comments, so keys starting with `//` are notes
+that the loader skips, and you can add your own.
 
 ```json
 {
@@ -129,6 +145,11 @@ credit the game and this project.
     "artificer":   { "minSeconds": 20, "maxSeconds": 45 },
     "saint":       { "minSeconds": 20, "maxSeconds": 45 },
     "spearmaster": { "minSeconds": 20, "maxSeconds": 45 }
+  },
+  "dropOff": {
+    "default": { "minSeconds": 5, "maxSeconds": 11, "eagerness": 1 },
+    "monk":    { "eagerness": 0.5 },
+    "rivulet": { "eagerness": 2 }
   }
 }
 ```
@@ -137,6 +158,16 @@ credit the game and this project.
 - `abilityRest`: after an explosive jump, tongue shot or spear throw, a Slugcat
   waits a random time in this range before using its ability again. `0`/`0`
   disables the rest.
+- `dropOff`: how readily a Slugcat hops off the edge of the element it's on.
+  - `minSeconds`/`maxSeconds`: the wait between hops (default 5–11).
+  - `eagerness`: `1` is the default, `0` means never. Higher values make hopping
+    more tempting and also let less confident Slugcats do it, and above `1` a
+    Slugcat in the middle of an element sometimes walks to the nearer edge just
+    to hop off (bold characters like Artificer and Rivulet already hop more than
+    cautious ones like Monk).
+  - Every field is optional: character entries fill gaps from `default`.
+- Character keys: `default`, `survivor`, `monk`, `hunter`, `gourmand`,
+  `artificer`, `spearmaster`, `rivulet`, `saint`.
 
 Problems in the file are reported in the browser console and fall back to defaults.
 

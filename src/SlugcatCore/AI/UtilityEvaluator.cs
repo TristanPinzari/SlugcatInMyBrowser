@@ -33,6 +33,12 @@ namespace RainWorldDesktopPet.AI
         public bool MouseAttentionActive;
         public bool JumpReady;
         public bool DropReady;
+        /// <summary>DropOffConfig eagerness for this character (1 = built-in).</summary>
+        public double DropEagerness = 1.0;
+        /// <summary>Distance to the nearer edge of the supporting element, either side.</summary>
+        public double NearestEdgeDistance;
+        /// <summary>-1 or 1: the side of the nearer edge.</summary>
+        public int NearestEdgeDirection = 1;
         public bool RestReady = true;
         public bool TransitionAvailable;
 
@@ -240,12 +246,25 @@ namespace RainWorldDesktopPet.AI
                     break;
 
                 case DesktopBehavior.DropDown:
-                    score = context.Grounded && context.OnWindow && context.DropReady &&
-                            context.EdgeDistance < 24.0 && context.Confidence > 0.40
-                        ? 0.72 + context.Curiosity * 0.16 + context.Boredom * 0.15 +
-                            context.Confidence * 0.20
-                        : 0.0;
+                {
+                    // DropOffConfig eagerness: scales the pull, and lowers (or
+                    // raises) the confidence needed to hop off at all.
+                    score = 0.0;
+                    if (!context.Grounded || !context.OnWindow || !context.DropReady ||
+                        context.DropEagerness <= 0.0 ||
+                        context.Confidence <= DropOffConfig.BaseConfidenceThreshold / context.DropEagerness)
+                        break;
+                    double urge = 0.72 + context.Curiosity * 0.16 + context.Boredom * 0.15 +
+                        context.Confidence * 0.20;
+                    if (context.EdgeDistance < DropOffConfig.EdgeReach)
+                        score = urge * context.DropEagerness; // at an edge, facing it: hop now
+                    else if (context.DropEagerness > 1.0)
+                        // Eager Slugcats away from an edge walk to the nearer one
+                        // first; the pull grows with eagerness above 1, so the
+                        // built-in behavior (1) never does this.
+                        score = urge * (context.DropEagerness - 1.0) * DropOffConfig.SeekEdgeWeight;
                     break;
+                }
 
                 case DesktopBehavior.BalanceNearEdge:
                     score = context.Grounded && context.EdgeDistance < 34.0

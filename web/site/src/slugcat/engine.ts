@@ -205,9 +205,16 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     runtime.SetPetCollision(collide);
     api = runtime;
     maxSlugcats = config.maxSlugcats;
+    // Slugcats added before the config loaded were checked against the
+    // default cap; drop the newest ones beyond the configured cap.
+    if (desired.size > maxSlugcats) {
+      const extra = [...desired.keys()].slice(maxSlugcats);
+      for (const key of extra) desired.delete(key);
+      console.warn(`Slugcats: only ${maxSlugcats} allowed ("maxSlugcats" in the config); skipped ${extra.length}.`);
+    }
     reconcile();
     // Debug handle for the browser console, e.g. slugcatDebug.states()
-    // -> { key: [centerX, centerY, standingOnElementId, isGrabbed], ... }
+    // -> { key: [centerX, centerY, standingOnElementId, isGrabbed, aiBehavior], ... }
     (window as unknown as { slugcatDebug: unknown }).slugcatDebug = {
       api: runtime,
       states: () => Object.fromEntries(

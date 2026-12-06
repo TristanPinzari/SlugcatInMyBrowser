@@ -11,11 +11,12 @@
 //                  artificer, spearmaster, rivulet, saint. Default: one Survivor.
 //   data-size      Default size: small, normal (default) or large.
 //   data-collide   Slugcats bump into each other ("true"/"false"; present = true).
-//   data-config    URL of a config.json (maxSlugcats, abilityRest).
+//   data-config    URL of the settings file (maxSlugcats, abilityRest, dropOff).
+//                  Default: config.json next to slugcat.js.
 //   data-z-index   z-index of the overlay canvas (default 1000).
 //
-// The script finds its runtime and sprites next to itself (_framework/, atlas/),
-// and exposes window.Slugcats (add, update, remove, removeAll, list, setCollide,
+// The script finds its runtime, sprites and settings next to itself
+// (_framework/, atlas/, config.json), and exposes window.Slugcats (add, update, remove, removeAll, list, setCollide,
 // ready, destroy) for controlling it from code.
 import {
   parseSlugcatId,
@@ -48,7 +49,9 @@ function start(): void {
 
   const controller = startSlugcats({
     baseUrl,
-    configUrl: data.config ? new URL(data.config, window.location.href).href : null,
+    configUrl: data.config
+      ? new URL(data.config, window.location.href).href
+      : new URL("config.json", baseUrl).href,
     collide: flag(data.collide),
     zIndex: Number.isFinite(zIndex) ? zIndex : undefined,
     onStatus: (message) => {

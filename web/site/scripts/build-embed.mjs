@@ -1,11 +1,13 @@
 // Bundles the standalone script (src/slugcat/embed.ts) into
 // public/slugcat/slugcat.js, next to the runtime and atlases that
-// build-wasm.mjs puts there. The whole public/slugcat/ folder is then what
-// another site copies to get Slugcats (see the README).
+// build-wasm.mjs puts there, and adds an editable config.json with the
+// default settings (from src/slugcat/default-config.json). The whole
+// public/slugcat/ folder is then what another site copies to get Slugcats
+// (see the README).
 //
 //   node scripts/build-embed.mjs
 import { build } from "esbuild";
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,4 +34,5 @@ await build({
   },
   logLevel: "warning",
 });
-console.log("[embed] Built public/slugcat/slugcat.js");
+copyFileSync(join(site, "src", "slugcat", "default-config.json"), join(target, "config.json"));
+console.log("[embed] Built public/slugcat/slugcat.js and config.json");

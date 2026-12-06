@@ -197,6 +197,17 @@ namespace SlugcatWasm
             return AbilityRestConfig.TrySet(key, minSeconds, maxSeconds);
         }
 
+        /// <summary>
+        /// One drop-off config entry ("default" or a character name): the rest
+        /// between deliberate hops off a ledge, and how eager the character is
+        /// to hop (1 = built-in, 0 = never). Returns false for an unknown key.
+        /// </summary>
+        [JSExport]
+        public static bool SetDropOff(string key, double minSeconds, double maxSeconds, double eagerness)
+        {
+            return DropOffConfig.TrySet(key, minSeconds, maxSeconds, eagerness);
+        }
+
         /// <summary>Whether Slugcats bump into each other (off by default).</summary>
         [JSExport]
         public static void SetPetCollision(bool enabled)
@@ -356,7 +367,8 @@ namespace SlugcatWasm
 
         /// <summary>
         /// Debug info: [centerX, centerY (page px), standing-on element id
-        /// (0 = none, negative = viewport floor/edges), isGrabbed (0/1)].
+        /// (0 = none, negative = viewport floor/edges), isGrabbed (0/1),
+        /// current AI behavior (DesktopBehavior enum value, e.g. 12 = DropDown)].
         /// </summary>
         [JSExport]
         [return: JSMarshalAs<JSType.Array<JSType.Number>>]
@@ -369,7 +381,7 @@ namespace SlugcatWasm
             long surface = slugcat.BodyChunks[1].SupportingSurfaceId != 0
                 ? slugcat.BodyChunks[1].SupportingSurfaceId
                 : slugcat.BodyChunks[0].SupportingSurfaceId;
-            return new[] { center.X, center.Y, surface, slugcat.IsGrabbed ? 1.0 : 0.0 };
+            return new[] { center.X, center.Y, surface, slugcat.IsGrabbed ? 1.0 : 0.0, (double)pet.AI.Behavior };
         }
 
         private static bool IsProfileAvailable(SlugcatId id)

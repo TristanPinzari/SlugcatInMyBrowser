@@ -1,0 +1,32 @@
+{
+  "// about": "Slugcat settings. Change a value and reload the page; nothing needs rebuilding. Keys starting with // (like this one) are notes and are ignored.",
+  "// characters": "Character names: survivor, monk, hunter, gourmand, artificer, spearmaster, rivulet, saint. 'default' is used for any character without its own line.",
+
+  "// maxSlugcats": "How many Slugcats can be on the page at once. Extra ones are skipped (Slugcats.add returns null). A whole number, 1 or more. Default 8.",
+  "maxSlugcats": 8,
+
+  "abilityRest": {
+    "// what": "After a Slugcat uses its ability on its own (Artificer's explosive jump, Saint's tongue, Spearmaster's spear throw), it rests before choosing to use it again.",
+    "// minSeconds / maxSeconds": "Each rest is a random number of seconds between these two, nudged a little shorter or longer by the Slugcat's personality. Set both to 0 to let it use the ability as often as it likes. Default 20 to 45.",
+    "default": { "minSeconds": 20, "maxSeconds": 45 },
+    "artificer": { "minSeconds": 20, "maxSeconds": 45 },
+    "saint": { "minSeconds": 20, "maxSeconds": 45 },
+    "spearmaster": { "minSeconds": 20, "maxSeconds": 45 }
+  },
+
+  "dropOff": {
+    "// what": "How readily a Slugcat hops off the edge of the element it's standing on, on purpose. Jumping between elements, falling, using abilities and being thrown are separate and not affected.",
+    "// minSeconds / maxSeconds": "After a hop, it waits a random number of seconds between these two before it will consider another. Default 5 to 11.",
+    "// eagerness": "1 = normal. 0 = never hops off on purpose. Higher = hopping is more tempting compared with its other options, less confident Slugcats will do it too, and above 1 a Slugcat in the middle of an element will sometimes walk to the nearer edge just to hop off (2 is noticeably keener, 4 hops off a lot). Any number 0 or more, decimals allowed.",
+    "// per character": "A character's line only needs the fields it changes; the rest come from 'default'. Even at the same eagerness, bold characters (Artificer, Rivulet, Hunter) hop more than cautious ones (Monk), and each Slugcat's random personality adds some variety.",
+    "default": { "minSeconds": 5, "maxSeconds": 11, "eagerness": 1 },
+    "survivor": { "eagerness": 2 },
+    "monk": { "eagerness": 2 },
+    "hunter": { "eagerness": 2 },
+    "gourmand": { "eagerness": 2 },
+    "artificer": { "eagerness": 2 },
+    "spearmaster": { "eagerness": 2 },
+    "rivulet": { "eagerness": 2 },
+    "saint": { "eagerness": 2 }
+  }
+}

@@ -23,6 +23,8 @@ export interface SlugcatApi {
   SetPetCollision(enabled: boolean): void;
   /** One ability-rest entry ("default" or a character); false for an unknown key. */
   SetAbilityRest(key: string, minSeconds: number, maxSeconds: number): boolean;
+  /** One drop-off entry ("default" or a character); false for an unknown key. */
+  SetDropOff(key: string, minSeconds: number, maxSeconds: number, eagerness: number): boolean;
   SetSlugcat(id: number, slugcat: string): void;
   /** "Small" | "Normal" | "Large" */
   SetSize(id: number, size: string): void;
@@ -37,7 +39,7 @@ export interface SlugcatApi {
   PointerUp(): void;
   /** Advances the simulation; returns draw commands (see renderer.ts). */
   Frame(elapsedSeconds: number, nowSeconds: number): ArrayLike<number>;
-  /** [centerX, centerY (page px), standingOnElementId, isGrabbed]; empty for an unknown id. */
+  /** [centerX, centerY (page px), standingOnElementId, isGrabbed, aiBehavior]; empty for an unknown id. */
   GetPetState(id: number): ArrayLike<number>;
 }
 
