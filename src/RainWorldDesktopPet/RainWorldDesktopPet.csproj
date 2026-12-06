@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5366F87C-7531-4776-A723-1B43D0E48987}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>RainWorldDesktopPet</RootNamespace>
+    <AssemblyName>SlugcatInMyMonitor</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkProfile></TargetFrameworkProfile>
+    <FileAlignment>512</FileAlignment>
+    <ApplicationIcon>..\..\docs\media\icon.ico</ApplicationIcon>
+    <StartupObject>RainWorldDesktopPet.Program</StartupObject>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <IgnoreDefaultInstalledAssemblyTables>true</IgnoreDefaultInstalledAssemblyTables>
+    <NoStdLib>true</NoStdLib>
+    <TargetFrameworkRootPath>$(MSBuildProjectDirectory)\..\..\.tools\net48-reference\build\</TargetFrameworkRootPath>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>..\..\artifacts\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>..\..\artifacts\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="mscorlib">
+      <HintPath>..\..\.tools\net48-reference\build\.NETFramework\v4.8\mscorlib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml" />
+    <Reference Include="netstandard">
+      <HintPath>..\..\.tools\net48-reference\build\.NETFramework\v4.8\Facades\netstandard.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Fmod5Sharp">
+      <HintPath>..\..\.tools\audio-codecs\Fmod5Sharp\lib\netstandard2.0\Fmod5Sharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="NVorbis">
+      <HintPath>..\..\.tools\audio-codecs\legacy\NVorbis\lib\netstandard2.0\NVorbis.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="NAudio.Core">
+      <HintPath>..\..\.tools\audio-codecs\NAudio.Core\lib\netstandard2.0\NAudio.Core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="OggVorbisEncoder">
+      <HintPath>..\..\.tools\audio-codecs\OggVorbisEncoder\lib\net461\OggVorbisEncoder.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51">
+      <HintPath>..\..\.tools\audio-codecs\System.ValueTuple\lib\net47\System.ValueTuple.dll</HintPath>
+      <SpecificVersion>true</SpecificVersion>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Audio\RainWorldAudioEngine.cs" />
+    <Compile Include="Audio\PushToMeowController.cs" />
+    <Compile Include="Audio\PushToMeowLibrary.cs" />
+    <Compile Include="Audio\RainWorldSoundBank.cs" />
+    <Compile Include="Audio\RainWorldSoundCatalog.cs" />
+    <Compile Include="Audio\SoundEvent.cs" />
+    <Compile Include="Audio\WaveOutVoice.cs" />
+    <Compile Include="Audio\WavPcmReader.cs" />
+    <Compile Include="AI\AttentionSystem.cs" />
+    <Compile Include="AI\DesktopPetAI.cs" />
+    <Compile Include="AI\UtilityEvaluator.cs" />
+    <Compile Include="Core\FixedTimeStep.cs" />
+    <Compile Include="Core\AudioMuteSettings.cs" />
+    <Compile Include="Core\AudioVolumeSettings.cs" />
+    <Compile Include="Core\DesktopFoodManager.cs" />
+    <Compile Include="Core\GameLoop.cs" />
+    <Compile Include="Core\InvUnlockSettings.cs" />
+    <Compile Include="Core\DesktopWorldTransform.cs" />
+    <Compile Include="Core\DesktopRecovery.cs" />
+    <Compile Include="Core\MathUtil.cs" />
+    <Compile Include="Core\SimulationConstants.cs" />
+    <Compile Include="Core\SlugcatSize.cs" />
+    <Compile Include="Core\SlugcatSessionStore.cs" />
+    <Compile Include="Core\UiLocalization.cs" />
+    <Compile Include="Core\Vec2.cs" />
+    <Compile Include="Creature\Slugcat.cs" />
+    <Compile Include="Creature\SlugcatAbilities.cs" />
+    <Compile Include="Creature\SlugcatMovement.cs" />
+    <Compile Include="Creature\OriginalSlugcatMovement.cs" />
+    <Compile Include="Creature\SlugcatState.cs" />
+    <Compile Include="Creature\SlugcatVariant.cs" />
+    <Compile Include="Creature\VirtualInput.cs" />
+    <Compile Include="Desktop\DesktopSurface.cs" />
+    <Compile Include="Desktop\MonitorManager.cs" />
+    <Compile Include="Desktop\MouseTracker.cs" />
+    <Compile Include="Desktop\MouseAttentionState.cs" />
+    <Compile Include="Desktop\LowLevelMouseInputHook.cs" />
+    <Compile Include="Desktop\SecretWordInputHook.cs" />
+    <Compile Include="Desktop\MouseHookHitSnapshot.cs" />
+    <Compile Include="Desktop\NativeMethods.cs" />
+    <Compile Include="Desktop\WindowEnumerator.cs" />
+    <Compile Include="Graphics\BodyPart.cs" />
+    <Compile Include="Graphics\CompositionBatchPlanner.cs" />
+    <Compile Include="Graphics\DirectCompositionHost.cs" />
+    <Compile Include="Graphics\FoodRenderPalette.cs" />
+    <Compile Include="Graphics\Limb.cs" />
+    <Compile Include="Graphics\ProceduralTail.cs" />
+    <Compile Include="Graphics\ParityDiagnostics.cs" />
+    <Compile Include="Graphics\RenderSpace.cs" />
+    <Compile Include="Graphics\SlugcatGraphics.cs" />
+    <Compile Include="Graphics\SlugcatGraphicsExtension.cs" />
+    <Compile Include="Graphics\SlugcatPose.cs" />
+    <Compile Include="Graphics\SlugcatVisualProfile.cs" />
+    <Compile Include="Graphics\SpriteCanvas.cs" />
+    <Compile Include="Graphics\SpriteRenderer.cs" />
+    <Compile Include="Physics\BodyChunk.cs" />
+    <Compile Include="Physics\BodyChunkConnection.cs" />
+    <Compile Include="Physics\DesktopCollisionSnapshot.cs" />
+    <Compile Include="Physics\DesktopCollisionWorld.cs" />
+    <Compile Include="Physics\DesktopFood.cs" />
+    <Compile Include="Physics\DesktopSpear.cs" />
+    <Compile Include="Physics\DesktopRope.cs" />
+    <Compile Include="Physics\TerrainImpactData.cs" />
+    <Compile Include="Physics\TailSegment.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RainWorld\AtlasElement.cs" />
+    <Compile Include="RainWorld\DxtDecoder.cs" />
+    <Compile Include="RainWorld\DmsSpriteCatalog.cs" />
+    <Compile Include="RainWorld\EmbeddedUnityAtlasProvider.cs" />
+    <Compile Include="RainWorld\RainWorldAssetLoader.cs" />
+    <Compile Include="RainWorld\RainWorldAtlasLoader.cs" />
+    <Compile Include="RainWorld\RainWorldInstallation.cs" />
+    <Compile Include="RainWorld\RainWorldLocator.cs" />
+    <Compile Include="RainWorld\UnitySerializedFileReader.cs" />
+    <Compile Include="RainWorld\UnityFsBundleReader.cs" />
+    <Compile Include="UI\LayeredOverlayWindow.cs" />
+    <Compile Include="UI\RadialCommandMenu.cs" />
+    <Compile Include="UI\SettingsWindow.cs" />
+    <Compile Include="UI\SkinEditorWindow.cs" />
+    <Compile Include="Workshop\DmsSkinCatalog.cs" />
+    <Compile Include="Workshop\WorkshopCatalog.cs" />
+    <Compile Include="Workshop\WorkshopLog.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md">
+      <Link>THIRD-PARTY-NOTICES.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="..\..\.tools\audio-codecs\Microsoft.Bcl.AsyncInterfaces\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll">
+      <Link>Microsoft.Bcl.AsyncInterfaces.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Buffers\lib\net461\System.Buffers.dll">
+      <Link>System.Buffers.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Memory\lib\net461\System.Memory.dll">
+      <Link>System.Memory.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Numerics.Vectors\lib\net46\System.Numerics.Vectors.dll">
+      <Link>System.Numerics.Vectors.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Runtime.CompilerServices.Unsafe\lib\net461\System.Runtime.CompilerServices.Unsafe.dll">
+      <Link>System.Runtime.CompilerServices.Unsafe.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Text.Encodings.Web\lib\net461\System.Text.Encodings.Web.dll">
+      <Link>System.Text.Encodings.Web.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Text.Json\lib\net461\System.Text.Json.dll">
+      <Link>System.Text.Json.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.Threading.Tasks.Extensions\lib\net461\System.Threading.Tasks.Extensions.dll">
+      <Link>System.Threading.Tasks.Extensions.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\.tools\audio-codecs\System.ValueTuple\lib\net47\System.ValueTuple.dll">
+      <Link>System.ValueTuple.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

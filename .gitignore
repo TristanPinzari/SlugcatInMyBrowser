@@ -1,0 +1,66 @@
+# Third-party DMS fixtures are kept local until redistribution terms are confirmed.
+.local-test-assets/
+assets/skins/
+*.simmskin
+
+# Portable development tools downloaded for local use.
+.tools/
+.local-tools/
+
+# Local compatibility/research output. Keep proprietary binaries and decompiler
+# products outside the tracked source tree.
+.decomp/
+.decompiled/
+research-private/
+*.il
+*.ildasm
+Assembly-CSharp.dll
+Assembly-CSharp-firstpass.dll
+HOOKS-Assembly-CSharp.dll
+RainWorld_Data/
+resources.assets
+resources.assets.resS
+
+# Detailed local behavior/parity research notes. Keep these available locally,
+# but do not publish them from the repository.
+docs/DownpourOriginalAbilityAudit.md
+docs/OriginalParity.md
+docs/RainWorldBehaviorMap.md
+docs/SlugcatAbilityParity.md
+docs/SlugcatGraphicsProfiles.md
+
+# Native C# build output and local runtime configuration.
+bin/
+obj/
+artifacts/
+packages/
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+settings.local.ini
+
+# Test runner and coverage output.
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Local diagnostics and crash dumps.
+*.log
+*.dmp
+*.mdmp
+
+# Operating-system metadata.
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary and merge-backup files.
+*.tmp
+*.bak
+*.orig
+*.rej
+*~
