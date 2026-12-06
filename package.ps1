@@ -29,6 +29,7 @@ $releaseRoot = Join-Path $repoRoot 'artifacts\Release'
 $releaseFiles = @(
     'SlugcatInMyMonitor.exe',
     'SlugcatInMyMonitor.exe.config',
+    'SlugcatCore.dll',
     'SlugcatInMyMonitor.DirectComposition.dll',
     'Fmod5Sharp.dll',
     'NVorbis.dll',
@@ -48,7 +49,6 @@ $releaseFiles = @(
 )
 $repositoryFiles = @(
     'README.md',
-    'README.ko.md',
     'LICENSE'
 )
 
