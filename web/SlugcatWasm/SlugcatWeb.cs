@@ -368,7 +368,8 @@ namespace SlugcatWasm
         /// <summary>
         /// Debug info: [centerX, centerY (page px), standing-on element id
         /// (0 = none, negative = viewport floor/edges), isGrabbed (0/1),
-        /// current AI behavior (DesktopBehavior enum value, e.g. 12 = DropDown)].
+        /// current AI behavior (DesktopBehavior enum value, e.g. 12 = DropDown),
+        /// opacity (0..1; below 1 while Watcher is vanishing)].
         /// </summary>
         [JSExport]
         [return: JSMarshalAs<JSType.Array<JSType.Number>>]
@@ -381,7 +382,9 @@ namespace SlugcatWasm
             long surface = slugcat.BodyChunks[1].SupportingSurfaceId != 0
                 ? slugcat.BodyChunks[1].SupportingSurfaceId
                 : slugcat.BodyChunks[0].SupportingSurfaceId;
-            return new[] { center.X, center.Y, surface, slugcat.IsGrabbed ? 1.0 : 0.0, (double)pet.AI.Behavior };
+            WatcherAbilityController watcher = slugcat.AbilityController as WatcherAbilityController;
+            return new[] { center.X, center.Y, surface, slugcat.IsGrabbed ? 1.0 : 0.0,
+                (double)pet.AI.Behavior, watcher != null ? watcher.Opacity : 1.0 };
         }
 
         private static bool IsProfileAvailable(SlugcatId id)

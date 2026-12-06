@@ -123,6 +123,8 @@ namespace RainWorldDesktopPet.Graphics
         public double LandingCompression;
         public Vec2 CharacterOrigin;
         public double CharacterRenderScale = SimulationConstants.CharacterRenderScale;
+        /// <summary>Whole-character opacity, 0..1 (Watcher's vanish); renderers multiply every color's alpha by it.</summary>
+        public double Opacity = 1.0;
         public SlugcatId SelectedSlugcat;
         public SlugcatSkin CurrentSkin;
         // Mirrors PlayerGraphics.RenderAsPup for the sprite-selection branch.

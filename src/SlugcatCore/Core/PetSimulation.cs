@@ -131,6 +131,8 @@ namespace RainWorldDesktopPet.Core
                 simulationTick, DebugEnabled);
             pose.CharacterRenderScale = SimulationConstants.CharacterRenderScale *
                 VisualSizeMultiplier;
+            WatcherAbilityController watcher = Slugcat.AbilityController as WatcherAbilityController;
+            pose.Opacity = watcher != null ? watcher.Opacity : 1.0;
             pose.UpdateGraphicsBounds();
             pose.LogicTicksPerSecond = SimulationConstants.LogicTicksPerSecond;
             pose.LogicStepSeconds = fixedTimeStep.StepSeconds;

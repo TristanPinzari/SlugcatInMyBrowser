@@ -231,6 +231,114 @@ namespace RainWorldDesktopPet.Creature
         public virtual void Reset() { }
     }
 
+    /// <summary>
+    /// Watcher's vanish: fades almost fully out (except its eyes, which the
+    /// renderer keeps opaque), stays hidden for a while, then
+    /// fades back in. Purely visual: the Slugcat keeps moving and can still be
+    /// picked up, and being picked up makes it reappear. The AI decides when
+    /// (DesktopPetAI.UpdateWatcherVanish); the renderer applies Opacity.
+    /// </summary>
+    public sealed class WatcherAbilityController : DefaultAbilityController
+    {
+        /// <summary>Opacity while hidden: a faint shimmer, so it can still be found.</summary>
+        public const double HiddenOpacity = 0.06;
+        private const int FadeTicks = 24; // 0.6 s at 40 Hz
+
+        private enum Phase { Visible, FadingOut, Hidden, FadingIn }
+
+        private Phase phase = Phase.Visible;
+        private int phaseTicks;
+        private int hiddenDurationTicks;
+
+        public WatcherAbilityController(Slugcat owner) : base(owner) { }
+
+        public override string Name { get { return "Vanish"; } }
+        public override string DebugState { get { return phase.ToString(); } }
+
+        /// <summary>1 = fully visible, HiddenOpacity = vanished.</summary>
+        public double Opacity
+        {
+            get
+            {
+                double t = Math.Min(1.0, phaseTicks / (double)FadeTicks);
+                switch (phase)
+                {
+                    case Phase.FadingOut: return MathUtil.Lerp(1.0, HiddenOpacity, t);
+                    case Phase.Hidden: return HiddenOpacity;
+                    case Phase.FadingIn: return MathUtil.Lerp(HiddenOpacity, 1.0, t);
+                    default: return 1.0;
+                }
+            }
+        }
+
+        public bool IsVisible { get { return phase == Phase.Visible; } }
+
+        /// <summary>Starts vanishing for about <paramref name="hiddenTicks"/> ticks; false if already hidden.</summary>
+        public bool TryVanish(int hiddenTicks)
+        {
+            if (phase != Phase.Visible) return false;
+            hiddenDurationTicks = Math.Max(1, hiddenTicks);
+            SetPhase(Phase.FadingOut);
+            return true;
+        }
+
+        public override void UpdateAfterMovement(VirtualInput input, DesktopCollisionWorld world)
+        {
+            Advance();
+        }
+
+        /// <summary>
+        /// Slugcat.Step skips ability updates while a Slugcat is held; it calls
+        /// this instead, so the fade keeps going and being caught reveals it.
+        /// </summary>
+        public void UpdateWhileGrabbed()
+        {
+            Advance();
+        }
+
+        private void Advance()
+        {
+            phaseTicks++;
+            // Being caught gives it away.
+            if (Owner.IsGrabbed && (phase == Phase.FadingOut || phase == Phase.Hidden))
+            {
+                SetPhase(Phase.FadingIn);
+                return;
+            }
+            switch (phase)
+            {
+                case Phase.FadingOut:
+                    if (phaseTicks >= FadeTicks) SetPhase(Phase.Hidden);
+                    break;
+                case Phase.Hidden:
+                    if (phaseTicks >= hiddenDurationTicks) SetPhase(Phase.FadingIn);
+                    break;
+                case Phase.FadingIn:
+                    if (phaseTicks >= FadeTicks) SetPhase(Phase.Visible);
+                    break;
+            }
+        }
+
+        public override void Reset()
+        {
+            SetPhase(Phase.Visible);
+        }
+
+        private void SetPhase(Phase next)
+        {
+            // Fading back in from part-way through a fade-out starts from the
+            // current opacity instead of jumping.
+            if (next == Phase.FadingIn && phase == Phase.FadingOut)
+            {
+                phase = next;
+                phaseTicks = FadeTicks - Math.Min(FadeTicks, phaseTicks);
+                return;
+            }
+            phase = next;
+            phaseTicks = 0;
+        }
+    }
+
     public sealed class ArtificerAbilityController : DefaultAbilityController
     {
         /// <summary>

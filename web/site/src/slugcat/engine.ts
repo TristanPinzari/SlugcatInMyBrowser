@@ -8,11 +8,11 @@ import { DEFAULT_MAX_PETS, loadSlugcatRuntime, type SlugcatApi } from "./runtime
 
 export type SlugcatId =
   | "white" | "yellow" | "red" | "gourmand"
-  | "artificer" | "spearmaster" | "rivulet" | "saint" | "inv";
+  | "artificer" | "spearmaster" | "rivulet" | "saint" | "inv" | "watcher";
 export type SlugcatSize = "Small" | "Normal" | "Large";
 
 export const SLUGCAT_IDS: readonly SlugcatId[] =
-  ["white", "yellow", "red", "gourmand", "artificer", "spearmaster", "rivulet", "saint", "inv"];
+  ["white", "yellow", "red", "gourmand", "artificer", "spearmaster", "rivulet", "saint", "inv", "watcher"];
 export const SLUGCAT_SIZES: readonly SlugcatSize[] = ["Small", "Normal", "Large"];
 
 // The in-game names of the three base-game Slugcats, accepted as well.
@@ -214,7 +214,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     }
     reconcile();
     // Debug handle for the browser console, e.g. slugcatDebug.states()
-    // -> { key: [centerX, centerY, standingOnElementId, isGrabbed, aiBehavior], ... }
+    // -> { key: [centerX, centerY, standingOnElementId, isGrabbed, aiBehavior, opacity], ... }
     (window as unknown as { slugcatDebug: unknown }).slugcatDebug = {
       api: runtime,
       states: () => Object.fromEntries(

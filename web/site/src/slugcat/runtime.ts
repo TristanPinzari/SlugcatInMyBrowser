@@ -39,7 +39,7 @@ export interface SlugcatApi {
   PointerUp(): void;
   /** Advances the simulation; returns draw commands (see renderer.ts). */
   Frame(elapsedSeconds: number, nowSeconds: number): ArrayLike<number>;
-  /** [centerX, centerY (page px), standingOnElementId, isGrabbed, aiBehavior]; empty for an unknown id. */
+  /** [centerX, centerY (page px), standingOnElementId, isGrabbed, aiBehavior, opacity]; empty for an unknown id. */
   GetPetState(id: number): ArrayLike<number>;
 }
 

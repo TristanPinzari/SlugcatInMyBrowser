@@ -89,7 +89,8 @@ namespace RainWorldDesktopPet.Creature
         SpearMaster,
         Rivulet,
         Saint,
-        Inv
+        Inv,
+        Watcher
     }
 
     public sealed class SlugcatMovementProfile
@@ -239,6 +240,15 @@ namespace RainWorldDesktopPet.Creature
                 4.0, 3.0, 4.0, 2.5),
             "None", delegate(Slugcat s) { return new DefaultAbilityController(s); });
 
+        // The Watcher DLC's Slugcat, approximated without its files: Survivor's
+        // movement and sprites, a dark color, and a vanishing ability
+        // (WatcherAbilityController) standing in for its camouflage.
+        public static readonly SlugcatProfile Watcher = Build(SlugcatId.Watcher,
+            "Watcher", SlugcatGraphicsProfiles.Watcher,
+            new SlugcatMovementProfile(1.0, 1.0, 1.0, 1.0, 1.0,
+                4.0, 3.0, 4.0, 2.5),
+            "Vanish", delegate(Slugcat s) { return new WatcherAbilityController(s); });
+
         private static readonly IList<SlugcatProfile> standard = Array.AsReadOnly(
             new SlugcatProfile[] {
             White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint
@@ -246,7 +256,7 @@ namespace RainWorldDesktopPet.Creature
 
         private static readonly IList<SlugcatProfile> all = Array.AsReadOnly(
             new SlugcatProfile[] {
-            White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint, Inv
+            White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint, Inv, Watcher
         });
 
         public static IList<SlugcatProfile> All { get { return all; } }
@@ -308,6 +318,7 @@ namespace RainWorldDesktopPet.Creature
                 case SlugcatId.Rivulet: return "Rivulet";
                 case SlugcatId.Saint: return "Saint";
                 case SlugcatId.Inv: return "Inv";
+                case SlugcatId.Watcher: return "Watcher";
                 default: return Get(id).DisplayName;
             }
         }

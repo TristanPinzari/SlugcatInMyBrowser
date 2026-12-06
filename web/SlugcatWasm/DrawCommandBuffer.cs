@@ -36,6 +36,8 @@ namespace SlugcatWasm
         private readonly WebSpriteCatalog catalog;
         private int petLengthIndex = -1;
         private Vec2 viewOrigin;
+        private double opacity = 1.0;
+        private Color eyeColor;
 
         public DrawCommandBuffer(WebSpriteCatalog catalog)
         {
@@ -54,6 +56,8 @@ namespace SlugcatWasm
         public void BeginPet(SlugcatPose pose)
         {
             Vec2 offset = pose.CharacterRenderOffset - viewOrigin;
+            opacity = Math.Max(0.0, Math.Min(1.0, pose.Opacity));
+            eyeColor = pose.VisualEyeColor;
             data.Add(pose.CharacterRenderScale);
             data.Add(offset.X);
             data.Add(offset.Y);
@@ -65,6 +69,25 @@ namespace SlugcatWasm
         {
             data[petLengthIndex] = data.Count - petLengthIndex - 1;
             petLengthIndex = -1;
+            opacity = 1.0;
+        }
+
+        /// <summary>
+        /// The eyes (face sprites, or the procedural fallback's eye dots) are
+        /// not faded: a vanished Watcher still shows its eyes.
+        /// </summary>
+        private static bool IsFace(string element)
+        {
+            return element.StartsWith("Face", StringComparison.Ordinal) ||
+                element.StartsWith("PFace", StringComparison.Ordinal);
+        }
+
+        /// <summary>The color as ARGB, with its alpha scaled by the current pet's opacity.</summary>
+        private int Argb(Color color, bool keepOpaque = false)
+        {
+            if (opacity >= 1.0 || keepOpaque) return color.ToArgb();
+            int alpha = (int)Math.Round(color.A * opacity);
+            return Color.FromArgb(alpha, color.R, color.G, color.B).ToArgb();
         }
 
         public double[] ToArray() { return data.ToArray(); }
@@ -91,7 +114,7 @@ namespace SlugcatWasm
             data.Add(scaleY);
             data.Add(local.X);
             data.Add(local.Y);
-            data.Add(tint.ToArgb());
+            data.Add(Argb(tint, IsFace(element)));
         }
 
         public void DrawTail(SlugcatPose pose, Color color)
@@ -100,7 +123,7 @@ namespace SlugcatWasm
             int[,] triangles = SlugcatSpriteComposer.TailTriangles;
             int count = triangles.GetLength(0);
             data.Add(OpTriangles);
-            data.Add(color.ToArgb());
+            data.Add(Argb(color));
             data.Add(count);
             for (int i = 0; i < count; i++)
             {
@@ -116,14 +139,14 @@ namespace SlugcatWasm
         public void FillPolygon(Color color, Vec2[] points)
         {
             data.Add(OpPolygon);
-            data.Add(color.ToArgb());
+            data.Add(Argb(color));
             AddPoints(points);
         }
 
         public void DrawPolyline(Color color, double width, Vec2[] points)
         {
             data.Add(OpPolyline);
-            data.Add(color.ToArgb());
+            data.Add(Argb(color));
             data.Add(width);
             AddPoints(points);
         }
@@ -131,7 +154,7 @@ namespace SlugcatWasm
         public void FillCircle(Vec2 center, double radius, Color color)
         {
             data.Add(OpCircle);
-            data.Add(color.ToArgb());
+            data.Add(Argb(color, color.ToArgb() == eyeColor.ToArgb()));
             data.Add(center.X);
             data.Add(center.Y);
             data.Add(radius);

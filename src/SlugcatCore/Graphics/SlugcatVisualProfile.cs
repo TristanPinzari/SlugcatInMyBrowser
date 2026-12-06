@@ -103,7 +103,7 @@ namespace RainWorldDesktopPet.Graphics
             missingElement = null;
             if (Id == SlugcatId.White || Id == SlugcatId.Yellow ||
                 Id == SlugcatId.Red || Id == SlugcatId.Gourmand ||
-                Id == SlugcatId.Inv) return true;
+                Id == SlugcatId.Inv || Id == SlugcatId.Watcher) return true;
             if (atlas == null)
             {
                 missingElement = "local Downpour atlas";
@@ -245,9 +245,17 @@ namespace RainWorldDesktopPet.Graphics
             "BodyA", "HipsA", "HeadA", 1.0, 1.0, 1.0, 1.0, DefaultTail, 12, 0,
             SlugcatGraphicsExtensionKind.None, new string[0], new string[0]);
 
+        // In the Watcher DLC its color follows the room; here it is a fixed
+        // shade darker than Inv, with white eyes (like Spearmaster) that stay
+        // visible while it vanishes, on the standard sprites.
+        public static readonly SlugcatGraphicsProfile Watcher = new SlugcatGraphicsProfile(
+            SlugcatId.Watcher, "Watcher", "White", Color.FromArgb(12, 16, 34), Color.White,
+            "BodyA", "HipsA", "HeadA", 1.0, 1.0, 1.0, 1.0, DefaultTail, 12, 0,
+            SlugcatGraphicsExtensionKind.None, new string[] { "Vanish" }, new string[0]);
+
         private static readonly IList<SlugcatGraphicsProfile> all = Array.AsReadOnly(
             new SlugcatGraphicsProfile[] {
-            White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint, Inv
+            White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint, Inv, Watcher
         });
 
         public static IList<SlugcatGraphicsProfile> All { get { return all; } }
@@ -335,10 +343,12 @@ namespace RainWorldDesktopPet.Graphics
             SlugcatSkin.Saint, SlugcatGraphicsProfiles.Saint, false, false);
         public static readonly SlugcatVisualProfile Inv = new SlugcatVisualProfile(
             SlugcatSkin.Default, SlugcatGraphicsProfiles.Inv, false, false);
+        public static readonly SlugcatVisualProfile Watcher = new SlugcatVisualProfile(
+            SlugcatSkin.Default, SlugcatGraphicsProfiles.Watcher, false, false);
 
         private static readonly SlugcatVisualProfile[] all =
         {
-            Default, Artificer, Spearmaster, Rivulet, Saint, Inv
+            Default, Artificer, Spearmaster, Rivulet, Saint, Inv, Watcher
         };
 
         public static IList<SlugcatVisualProfile> All { get { return all; } }

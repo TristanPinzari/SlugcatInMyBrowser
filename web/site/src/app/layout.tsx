@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   keywords: ["Rain World", "Slugcat", "Slugcats", "Rain World fan game", "browser pet",
-    "Survivor", "Monk", "Hunter", "Gourmand", "Artificer", "Spearmaster", "Rivulet", "Saint", "Inv"],
+    "Survivor", "Monk", "Hunter", "Gourmand", "Artificer", "Spearmaster", "Rivulet", "Saint", "Inv", "Watcher"],
   alternates: { canonical: `${SITE_URL}/` },
   openGraph: {
     type: "website",

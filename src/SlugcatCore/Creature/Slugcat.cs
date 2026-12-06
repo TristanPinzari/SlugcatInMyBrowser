@@ -209,6 +209,13 @@ namespace RainWorldDesktopPet.Creature
                 Movement.ApplyDisabledInput(input);
                 abilityController.UpdateAfterMovement(disabledAbilityInput, world);
             }
+            else
+            {
+                // Held: abilities are paused, except Watcher's vanish, which
+                // keeps fading (and fades back in, since it was caught).
+                WatcherAbilityController watcher = abilityController as WatcherAbilityController;
+                if (watcher != null) watcher.UpdateWhileGrabbed();
+            }
             State.Conscious = !State.Dead && State.StunCounter < 10;
             // A recovered episode is closed only after the full Player update.
             // A collision on the exact recovery tick therefore cannot reset a

@@ -87,7 +87,7 @@ outside the folder and point `data-config` at them.
 
 | Attribute | Meaning |
 |---|---|
-| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`. Default: one Survivor |
+| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`. Default: one Survivor |
 | `data-size` | Default size: `small`, `normal` (default), `large` |
 | `data-collide` | Slugcats bump into each other |
 | `data-config` | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson)) |
@@ -155,9 +155,9 @@ that the loader skips, and you can add your own.
 ```
 
 - `maxSlugcats`: how many Slugcats can be active at once.
-- `abilityRest`: after an explosive jump, tongue shot or spear throw, a Slugcat
-  waits a random time in this range before using its ability again. `0`/`0`
-  disables the rest.
+- `abilityRest`: after an explosive jump, tongue shot, spear throw or (Watcher)
+  vanishing, a Slugcat waits a random time in this range before using its
+  ability again. `0`/`0` disables the rest.
 - `dropOff`: how readily a Slugcat hops off the edge of the element it's on.
   - `minSeconds`/`maxSeconds`: the wait between hops (default 5–11).
   - `eagerness`: `1` is the default, `0` means never. Higher values make hopping
@@ -167,7 +167,7 @@ that the loader skips, and you can add your own.
     cautious ones like Monk).
   - Every field is optional: character entries fill gaps from `default`.
 - Character keys: `default`, `survivor`, `monk`, `hunter`, `gourmand`,
-  `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`.
+  `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`.
 
 Problems in the file are reported in the browser console and fall back to defaults.
 

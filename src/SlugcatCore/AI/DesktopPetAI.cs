@@ -310,6 +310,12 @@ namespace RainWorldDesktopPet.AI
         // ability, so specialUse is unused.
         private static readonly CharacterAIProfile InvAI = new CharacterAIProfile(
             0.88, 0.64, 0.84, 0.90, 0.40, 0.92, 0.16, 0.96, 0.22, 0.24, 0.28, 0.66, 0.74, 0.30);
+        // Watcher (DLC; player-only in the game, so also a characterization):
+        // not confident but very curious, so it mostly watches. The most
+        // observant and attentive of all, patient and slow to act, interested
+        // in the pointer but keeping its distance. It vanishes fairly often.
+        private static readonly CharacterAIProfile WatcherAI = new CharacterAIProfile(
+            0.40, 0.92, 0.30, 0.28, 0.92, 0.30, 0.86, 0.18, 0.55, 0.96, 0.70, 0.90, 0.20, 0.70);
         private static readonly CharacterAIProfile SaintAI = new CharacterAIProfile(
             0.34, 0.72, 0.32, 0.22, 0.90, 0.62, 0.88, 0.18, 0.64, 0.94, 0.72, 0.86, 0.18, 0.82);
 
@@ -487,6 +493,7 @@ namespace RainWorldDesktopPet.AI
 
             UpdateExplorationTarget(slugcat, world, mouse, context);
             UpdateMicroBehavior(slugcat, mouse, context);
+            UpdateWatcherVanish(slugcat, context);
             LastContext = context;
 
             VirtualInput input = ProduceInput(slugcat, mouse, context);
@@ -587,6 +594,7 @@ namespace RainWorldDesktopPet.AI
                 case SlugcatId.Rivulet: return RivuletAI;
                 case SlugcatId.Saint: return SaintAI;
                 case SlugcatId.Inv: return InvAI;
+                case SlugcatId.Watcher: return WatcherAI;
                 default: return WhiteAI;
             }
         }
@@ -1127,6 +1135,28 @@ namespace RainWorldDesktopPet.AI
             // The ability controllers still decide whether the original move can execute.
             return context.Grounded && !context.ObstacleAhead &&
                 context.EdgeDistance > 34.0;
+        }
+
+        /// <summary>
+        /// Watcher vanishes now and then, mostly while it is watching: idle,
+        /// sitting, looking around, observing, or keeping an eye on the pointer.
+        /// Each vanish starts the ability rest (abilityRest "watcher" in config).
+        /// </summary>
+        private void UpdateWatcherVanish(Slugcat slugcat, UtilityContext context)
+        {
+            WatcherAbilityController watcher = slugcat.AbilityController as WatcherAbilityController;
+            if (watcher == null || !watcher.IsVisible || abilityRestTicks > 0) return;
+            if (!slugcat.State.Conscious || slugcat.State.Dead || slugcat.IsGrabbed) return;
+            bool watching = Behavior == DesktopBehavior.Idle ||
+                Behavior == DesktopBehavior.Sit ||
+                Behavior == DesktopBehavior.LookAround ||
+                Behavior == DesktopBehavior.ObserveWindow ||
+                Behavior == DesktopBehavior.BalanceNearEdge ||
+                context.MouseAttentionActive;
+            double perSecond = (watching ? 0.30 : 0.05) * MathUtil.Lerp(0.6, 1.4, traitSpecialUse);
+            if (random.NextDouble() >= perSecond * SimulationConstants.LogicStepSeconds) return;
+            watcher.TryVanish(SecondsToTicks(SampleCentered(4.0, 9.0)));
+            BeginAbilityRest(slugcat);
         }
 
         /// <summary>True while the pet is still resting after its last ability use.</summary>

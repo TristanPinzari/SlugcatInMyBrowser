@@ -19,6 +19,7 @@ const CHARACTERS: Array<[SlugcatId, string]> = [
   ["rivulet", "Rivulet"],
   ["saint", "Saint"],
   ["inv", "Inv"],
+  ["watcher", "Watcher"],
 ];
 
 const SIZES: SlugcatSize[] = ["Small", "Normal", "Large"];
