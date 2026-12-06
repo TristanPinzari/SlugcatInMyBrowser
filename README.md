@@ -2,7 +2,7 @@
 
 **Live: [tristanpinzari.github.io/SlugcatInMyWebsite](https://tristanpinzari.github.io/SlugcatInMyWebsite/)**
 
-![Eight Slugcats walking, climbing and jumping between the ledges of the playground page](slugcatsmessingaround.gif)
+![Eight Slugcats walking, climbing and jumping between the ledges of the playground page](morescugsboingboing.gif)
 
 Rain World's Slugcats living on a web page. A C# simulation (AI, movement,
 physics, procedural animation) is compiled to WebAssembly and drawn on a canvas
@@ -37,12 +37,12 @@ Open http://localhost:3000.
 
 ## When to rebuild
 
-| You changed | Do this |
-|---|---|
-| `web/site/src` (TypeScript, React, CSS) | Nothing; `npm run dev` hot-reloads it (`npm run embed` rebuilds `slugcat.js`) |
-| `web/site/public/config.json` | Reload the page |
-| C# in `src/SlugcatCore` or `web/SlugcatWasm` | `npm run wasm` in `web/site`, then fully reload the page |
-| The Rain World install | `dotnet run --project tools/Ingest`, then `npm run wasm` |
+| You changed                                  | Do this                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------- |
+| `web/site/src` (TypeScript, React, CSS)      | Nothing; `npm run dev` hot-reloads it (`npm run embed` rebuilds `slugcat.js`) |
+| `web/site/public/config.json`                | Reload the page                                                               |
+| C# in `src/SlugcatCore` or `web/SlugcatWasm` | `npm run wasm` in `web/site`, then fully reload the page                      |
+| The Rain World install                       | `dotnet run --project tools/Ingest`, then `npm run wasm`                      |
 
 The .NET runtime loads once per page, so C# changes need a full reload (Ctrl+R);
 hot reload alone keeps the old simulation running.
@@ -59,14 +59,18 @@ Works on any site: plain HTML, React, Vue, WordPress and so on.
 3. **Add the script once**, in a layout shared by every page:
 
    ```html
-   <script src="/slugcat/slugcat.js" data-slugcats="survivor saint:large rivulet:small:pup" defer></script>
+   <script
+     src="/slugcat/slugcat.js"
+     data-slugcats="survivor saint:large rivulet:small:pup"
+     defer
+   ></script>
    ```
 
 4. **Mark what they can walk on** with an attribute on any element:
 
    ```html
    <nav data-slugcat-terrain>…</nav>
-   <img data-slugcat-terrain="circle" src="avatar.png">
+   <img data-slugcat-terrain="circle" src="avatar.png" />
    ```
 
 5. **Optional: change the settings** in `slugcat/config.json`: the Slugcat cap,
@@ -85,13 +89,13 @@ outside the folder and point `data-config` at them.
 
 ### Script options
 
-| Attribute | Meaning |
-|---|---|
+| Attribute       | Meaning                                                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`. Default: one Survivor |
-| `data-size` | Default size: `small`, `normal` (default), `large` |
-| `data-collide` | Slugcats bump into each other |
-| `data-config` | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson)) |
-| `data-z-index` | z-index of the canvas (default 1000) |
+| `data-size`     | Default size: `small`, `normal` (default), `large`                                                                                                                                                                                         |
+| `data-collide`  | Slugcats bump into each other                                                                                                                                                                                                              |
+| `data-config`   | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson))                                                                                                                               |
+| `data-z-index`  | z-index of the canvas (default 1000)                                                                                                                                                                                                       |
 
 ### Terrain
 
@@ -110,10 +114,10 @@ const key = Slugcats.add("artificer", { size: "Large", pup: false }); // null at
 Slugcats.update(key, { slugcat: "saint" });
 Slugcats.remove(key);
 Slugcats.removeAll();
-Slugcats.list();             // [{ key, slugcat, size, pup }, ...]
+Slugcats.list(); // [{ key, slugcat, size, pup }, ...]
 Slugcats.setCollide(true);
-await Slugcats.ready;        // { pupAvailable, maxSlugcats }
-Slugcats.destroy();          // remove the overlay
+await Slugcats.ready; // { pupAvailable, maxSlugcats }
+Slugcats.destroy(); // remove the overlay
 ```
 
 ### In this repo's React code
@@ -123,7 +127,10 @@ The demo page uses the same engine through a React component:
 ```tsx
 import SlugcatLayer from "@/slugcat/SlugcatLayer";
 
-<SlugcatLayer pets={[{ key: "a", slugcat: "saint", size: "Large", pup: false }]} collide />
+<SlugcatLayer
+  pets={[{ key: "a", slugcat: "saint", size: "Large", pup: false }]}
+  collide
+/>;
 ```
 
 The sprites are Rain World's: keep it to personal, non-commercial sites, and
@@ -141,14 +148,14 @@ that the loader skips, and you can add your own.
 {
   "maxSlugcats": 8,
   "abilityRest": {
-    "default":     { "minSeconds": 20, "maxSeconds": 45 },
-    "artificer":   { "minSeconds": 20, "maxSeconds": 45 },
-    "saint":       { "minSeconds": 20, "maxSeconds": 45 },
+    "default": { "minSeconds": 20, "maxSeconds": 45 },
+    "artificer": { "minSeconds": 20, "maxSeconds": 45 },
+    "saint": { "minSeconds": 20, "maxSeconds": 45 },
     "spearmaster": { "minSeconds": 20, "maxSeconds": 45 }
   },
   "dropOff": {
     "default": { "minSeconds": 5, "maxSeconds": 11, "eagerness": 1 },
-    "monk":    { "eagerness": 0.5 },
+    "monk": { "eagerness": 0.5 },
     "rivulet": { "eagerness": 2 }
   }
 }
@@ -188,14 +195,14 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `src/SlugcatCore` | The simulation: AI, movement, physics, collision, pose, draw order |
-| `web/SlugcatWasm` | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API |
-| `web/site` | Next.js demo site |
+| Path                   | What                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/SlugcatCore`      | The simulation: AI, movement, physics, collision, pose, draw order                                                                                                              |
+| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API                                                                                                     |
+| `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper) |
-| `tools/Ingest` | One-time sprite extraction from Rain World's `resources.assets` |
-| `assets/ingested` | Extracted sprites (`*.simmatlas`), committed for the Pages build |
+| `tools/Ingest`         | One-time sprite extraction from Rain World's `resources.assets`                                                                                                                 |
+| `assets/ingested`      | Extracted sprites (`*.simmatlas`), committed for the Pages build                                                                                                                |
 
 Rain World and related names and assets belong to their respective owners. Only
 use sprites extracted from a copy of the game you own.

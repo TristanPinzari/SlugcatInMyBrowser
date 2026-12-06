@@ -30,6 +30,6 @@
     "rivulet": { "eagerness": 2 },
     "saint": { "eagerness": 2 },
     "inv": { "eagerness": 2 },
-    "watcher": { "eagerness": 2.4 }
+    "watcher": { "eagerness": 2.2 }
   }
 }
