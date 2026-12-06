@@ -83,11 +83,13 @@
     <Compile Include="Audio\RainWorldSoundCatalog.cs" />
     <Compile Include="Audio\WaveOutVoice.cs" />
     <Compile Include="Audio\WavPcmReader.cs" />
+    <Compile Include="Core\DesktopConfig.cs" />
     <Compile Include="Core\AudioMuteSettings.cs" />
     <Compile Include="Core\AudioVolumeSettings.cs" />
     <Compile Include="Core\DesktopFoodManager.cs" />
     <Compile Include="Core\GameLoop.cs" />
     <Compile Include="Core\InvUnlockSettings.cs" />
+    <Compile Include="Core\PetCollisionSettings.cs" />
     <Compile Include="Core\SlugcatSessionStore.cs" />
     <Compile Include="Desktop\MonitorManager.cs" />
     <Compile Include="Desktop\LowLevelMouseInputHook.cs" />

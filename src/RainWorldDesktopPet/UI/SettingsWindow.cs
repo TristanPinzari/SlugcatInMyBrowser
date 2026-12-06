@@ -20,6 +20,7 @@ namespace RainWorldDesktopPet.UI
         private readonly CheckBox pupAppearanceCheck;
         private readonly CheckBox debugCheck;
         private readonly CheckBox pauseCheck;
+        private readonly CheckBox collisionCheck;
         private readonly CheckBox audioMuteCheck;
         private readonly TrackBar audioVolumeTrack;
         private readonly Label audioVolumeValueLabel;
@@ -165,6 +166,11 @@ namespace RainWorldDesktopPet.UI
             {
                 if (!updating) app.SettingsPaused = pauseCheck.Checked;
             };
+            collisionCheck = new CheckBox { Text = "Slugcats Collide", AutoSize = true, Margin = new Padding(3, 9, 18, 3) };
+            collisionCheck.CheckedChanged += delegate
+            {
+                if (!updating) app.SettingsPetCollision = collisionCheck.Checked;
+            };
             audioMuteCheck = new CheckBox
             {
                 Text = "Mute Audio",
@@ -215,6 +221,7 @@ namespace RainWorldDesktopPet.UI
             retryButton = ActionButton("Retry Rendering", delegate { app.SettingsRetryRendering(); RefreshFromApp(); });
             behaviorLayout.Controls.Add(debugCheck);
             behaviorLayout.Controls.Add(pauseCheck);
+            behaviorLayout.Controls.Add(collisionCheck);
             behaviorLayout.Controls.Add(audioMuteCheck);
             behaviorLayout.Controls.Add(audioVolumeLabel);
             behaviorLayout.Controls.Add(audioVolumeTrack);
@@ -270,6 +277,7 @@ namespace RainWorldDesktopPet.UI
                 retryButton.Enabled = app.SettingsCanRetryRendering;
                 debugCheck.Checked = app.SettingsDebugEnabled;
                 pauseCheck.Checked = app.SettingsPaused;
+                collisionCheck.Checked = app.SettingsPetCollision;
                 audioMuteCheck.Checked = app.SettingsAudioMuted;
                 int audioVolume = Math.Max(audioVolumeTrack.Minimum,
                     Math.Min(audioVolumeTrack.Maximum,
@@ -549,18 +557,8 @@ namespace RainWorldDesktopPet.UI
         private static void SynchronizeGraphics(GameLoop loop)
         {
             if (loop == null) return;
-            const double scale = 1.0;
-            if (loop.Slugcat.Appearance != null &&
-                Math.Abs(loop.Slugcat.Appearance.PupScale - scale) > 0.000001)
-                loop.Slugcat.Appearance.SetPupScale(scale);
-
-            if (loop.Graphics.Tail != null)
-                loop.Graphics.Tail.SetPupGeometry(loop.Slugcat.PupAppearance,
-                    loop.Slugcat.BodyChunks[1].Position);
-
-            for (int i = 0; i < loop.Graphics.Arms.Length; i++)
-                if (Math.Abs(loop.Graphics.Arms[i].GeometryScale - scale) > 0.000001)
-                    loop.Graphics.Arms[i].SetGeometryScale(scale);
+            // Shared with the web host (SlugcatCore).
+            loop.Simulation.SynchronizePupGraphics();
         }
     }
 }

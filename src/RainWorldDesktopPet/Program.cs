@@ -36,6 +36,13 @@ namespace RainWorldDesktopPet
                         "Unknown unhandled error"));
                 };
 
+                // %LOCALAPPDATA%\SlugcatInMyMonitor\config.json: Slugcat cap,
+                // per-character ability rest times, ... (see DesktopConfig).
+                DesktopConfig.Load(delegate(string problem)
+                {
+                    LogException(new InvalidDataException(problem));
+                });
+
                 string explicitPath = ReadOption(args, "--rain-world");
                 RainWorldLocator locator = new RainWorldLocator();
                 RainWorldInstallation installation = locator.Locate(explicitPath);

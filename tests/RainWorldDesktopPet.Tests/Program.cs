@@ -82,6 +82,7 @@ namespace RainWorldDesktopPet.Tests
             Run("Slugcat session preserves deletion and clamps selection", SlugcatSessionTests.DeletionAndSelection);
             Run("Slugcat session recovers corrupt JSON from backup", SlugcatSessionTests.CorruptionRecovery);
             Run("Slugcat session protects newer formats and rejects invalid counts", SlugcatSessionTests.FutureVersionAndLimits);
+            Run("Lowering maxSlugcats keeps the first saved Slugcats instead of the whole roster failing", SlugcatSessionTests.LoweredCapKeepsFirstPets);
             Run("Failed session write preserves the old file and can retry", SlugcatSessionTests.WriteFailurePreservesFile);
             Run("Session applies to real GameLoop with missing-skin and locked-Inv fallbacks", SlugcatSessionTests.RestoreAppearanceAndFallbacks);
             Run("Overlay add/delete/resize and selected pet survive actual window restart", SlugcatSessionTests.OverlayRestart);

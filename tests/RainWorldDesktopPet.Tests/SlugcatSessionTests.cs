@@ -224,6 +224,32 @@ namespace RainWorldDesktopPet.Tests
             });
         }
 
+        internal static void LoweredCapKeepsFirstPets()
+        {
+            WithStore(delegate(string path, SlugcatSessionStore store)
+            {
+                try
+                {
+                    DesktopConfig.Apply("{ \"maxSlugcats\": 12 }", delegate(string problem)
+                    { throw new InvalidOperationException(problem); });
+                    SlugcatSession saved = Session(12);
+                    for (int i = 0; i < 12; i++) saved.Pets[i].Size = i % 2 == 0 ? "Small" : "Large";
+                    store.Save(saved);
+
+                    DesktopConfig.Reset(); // back to the default cap of 8
+                    string warning;
+                    SlugcatSession loaded = store.Load(out warning);
+                    Check(loaded.Pets.Count == 8, "Lowered cap should keep 8 pets, got " + loaded.Pets.Count);
+                    Check(loaded.Pets[0].Size == "Small" && loaded.Pets[7].Size == "Large",
+                        "The first pets in the saved order should be kept.");
+                }
+                finally
+                {
+                    DesktopConfig.Reset();
+                }
+            });
+        }
+
         private static SlugcatSession Session(int count)
         {
             SlugcatSession session = new SlugcatSession

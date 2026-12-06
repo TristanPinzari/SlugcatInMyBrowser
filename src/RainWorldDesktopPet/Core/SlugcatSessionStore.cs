@@ -87,7 +87,8 @@ namespace RainWorldDesktopPet.Core
 
     internal sealed class SlugcatSessionStore
     {
-        internal const int MaximumPets = 8;
+        /// <summary>The "maxSlugcats" setting from config.json (default 8).</summary>
+        internal static int MaximumPets { get { return DesktopConfig.MaxSlugcats; } }
         internal const int CurrentVersion = 1;
         private readonly string path;
 
@@ -125,18 +126,28 @@ namespace RainWorldDesktopPet.Core
                 throw new InvalidDataException("Slugcat session is too large.");
             SlugcatSession session = new JavaScriptSerializer().Deserialize<SlugcatSession>(
                 File.ReadAllText(filename, Encoding.UTF8));
-            Validate(session);
+            Validate(session, true);
             return session;
         }
 
-        private static void Validate(SlugcatSession session)
+        /// <param name="loading">
+        /// Loading keeps the first MaximumPets Slugcats when the saved roster is
+        /// bigger (maxSlugcats was lowered in config.json); saving more than the
+        /// cap is a bug and is rejected.
+        /// </param>
+        private static void Validate(SlugcatSession session, bool loading)
         {
             if (session == null) throw new InvalidDataException("Empty Slugcat session.");
             if (session.Version > CurrentVersion)
                 throw new NotSupportedException("The Slugcat session was saved by a newer app version.");
             if (session.Version != CurrentVersion || session.Pets == null ||
-                session.Pets.Count == 0 || session.Pets.Count > MaximumPets)
+                session.Pets.Count == 0 || (!loading && session.Pets.Count > MaximumPets))
                 throw new InvalidDataException("Invalid Slugcat session version or pet count.");
+            // The cap is a setting now: after lowering maxSlugcats, keep the
+            // first ones instead of discarding the whole roster. (The 1 MB file
+            // limit in Read still guards against absurd counts.)
+            if (session.Pets.Count > MaximumPets)
+                session.Pets.RemoveRange(MaximumPets, session.Pets.Count - MaximumPets);
             foreach (SlugcatSessionPet pet in session.Pets)
             {
                 if (pet == null) throw new InvalidDataException("Empty Slugcat entry.");
@@ -147,7 +158,7 @@ namespace RainWorldDesktopPet.Core
 
         internal void Save(SlugcatSession session)
         {
-            Validate(session);
+            Validate(session, false);
             string json = new JavaScriptSerializer().Serialize(session);
             // Selection refreshes and normal exit often produce identical state.
             // Keep the last different save as the backup rather than replacing it.
