@@ -16,25 +16,163 @@
   opacity: 0.8;
 }
 
+/*
+ * The control box, styled after Rain World's menus: a near-black panel with a
+ * thin grey frame, outlined rounded buttons with spaced-out uppercase labels,
+ * and a white frame on the hovered control. CSS only (no game art or font).
+ * Always dark, whatever the page theme.
+ */
 .controls {
+  --rw-text: #e6e6eb;
+  --rw-dim: #8d8b96;
+  --rw-frame: #6e6c78;
+
   display: grid;
-  gap: 8px;
+  gap: 5px;
   justify-items: start;
   justify-self: start;
-  padding: 10px 14px;
-  border: 2px solid currentColor;
-  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--rw-text);
+  background: rgba(8, 8, 10, 0.92);
+  border: 1px solid var(--rw-frame);
+  border-radius: 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
 }
 
 .petRow {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
+/* A row that spans the panel, sharing the width equally (Add/Remove all, the toggles). */
+.fullRow {
+  justify-self: stretch;
+}
+
+.fullRow > * {
+  flex: 1;
+  justify-content: center;
+}
+
+/* The per-Slugcat rows: scrolls once it's taller than max-height. */
+.petList {
+  display: grid;
+  gap: 5px;
+  justify-self: stretch;
+  max-height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* don't scroll the page past the list's ends */
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rw-frame) transparent;
+}
+
+.petList:empty {
+  display: none;
+}
+
 .petNumber {
-  min-width: 1.5em;
-  opacity: 0.7;
+  min-width: 1.4em;
+  color: var(--rw-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Buttons and dropdowns: thin outlined rounded rectangles. */
+.controls button,
+.controls select {
+  height: 20px;
+  padding: 0 7px;
+  color: var(--rw-text);
+  background: transparent;
+  border: 1px solid var(--rw-frame);
+  border-radius: 3px;
+  font: inherit;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.controls select {
+  appearance: none;
+  padding-right: 18px;
+  text-transform: none;
+  letter-spacing: 0.06em;
+  /* A small downward arrow, drawn with two gradients. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--rw-text) 50%),
+    linear-gradient(135deg, var(--rw-text) 50%, transparent 50%);
+  background-position: right 9px center, right 6px center;
+  background-size: 3px 3px;
+  background-repeat: no-repeat;
+}
+
+.controls select option {
+  color: var(--rw-text);
+  background: #0c0c0f;
+}
+
+/* Hovered or focused: a white frame. */
+.controls button:hover:not(:disabled),
+.controls button:focus-visible,
+.controls select:hover:not(:disabled),
+.controls select:focus-visible,
+.controls label:hover input[type="checkbox"]:not(:disabled),
+.controls input[type="checkbox"]:focus-visible {
+  border-color: #fff;
+  outline: none;
+}
+
+.controls button:active:not(:disabled) {
+  color: #000;
+  background: #fff;
+}
+
+.controls button:disabled,
+.controls select:disabled {
+  color: var(--rw-dim);
+  border-color: rgba(110, 108, 120, 0.5);
+  cursor: default;
+}
+
+/* Check boxes: a square frame, filled in the middle when ticked. */
+.controls input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border: 1px solid var(--rw-frame);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.controls input[type="checkbox"]:checked::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--rw-text);
+}
+
+.controls label:has(input:disabled) {
+  color: var(--rw-dim);
+  cursor: default;
+}
+
+.controls input[type="checkbox"]:disabled {
+  border-color: rgba(110, 108, 120, 0.5);
+  cursor: default;
 }
 
 .row {

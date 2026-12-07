@@ -57,83 +57,85 @@ export default function Playground() {
 
   return (
     <div className={styles.controls} data-slugcat-terrain>
-      <div className={styles.petRow}>
+      <div className={`${styles.petRow} ${styles.fullRow}`}>
         <button type="button" onClick={add} disabled={pets.length >= maxPets}>
           {pets.length >= maxPets
             ? `Maximum ${maxPets} Slugcats`
             : "Add Slugcat"}
         </button>
-        <label>
-          <input
-            type="checkbox"
-            checked={collide}
-            onChange={(e) => setCollide(e.target.checked)}
-          />{" "}
-          Slugcats collide
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={sound}
-            onChange={(e) => setSound(e.target.checked)}
-          />{" "}
-          Sound
-        </label>
         <button type="button" onClick={() => setPets([])}>
           {`Remove all (${pets.length})`}
         </button>
       </div>
-      {pets.map((pet, index) => (
-        <div key={pet.key} className={styles.petRow}>
-          <span className={styles.petNumber}>{index + 1}</span>
-          <select
-            aria-label="Character"
-            value={pet.slugcat}
-            onChange={(e) =>
-              update(pet.key, { slugcat: e.target.value as SlugcatId })
-            }
-          >
-            {CHARACTERS.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Size"
-            value={pet.size}
-            onChange={(e) =>
-              update(pet.key, { size: e.target.value as SlugcatSize })
-            }
-          >
-            {SIZES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <label
-            title={
-              pupAvailable ? "Slugpup look" : "Needs the More Slugcats atlas"
-            }
-          >
-            <input
-              type="checkbox"
-              checked={pet.pup}
-              disabled={!pupAvailable}
-              onChange={(e) => update(pet.key, { pup: e.target.checked })}
-            />{" "}
-            Pup
-          </label>
-          <button
-            type="button"
-            onClick={() => remove(pet.key)}
-            aria-label={`Remove Slugcat ${index + 1}`}
-          >
-            Remove
-          </button>
-        </div>
-      ))}
+      <div className={`${styles.petRow} ${styles.fullRow}`}>
+        <button
+          type="button"
+          aria-pressed={collide}
+          onClick={() => setCollide((on) => !on)}
+        >
+          {`Collide: ${collide ? "On" : "Off"}`}
+        </button>
+        <button
+          type="button"
+          aria-pressed={sound}
+          onClick={() => setSound((on) => !on)}
+        >
+          {`Sound: ${sound ? "On" : "Off"}`}
+        </button>
+      </div>
+      <div className={styles.petList}>
+        {pets.map((pet, index) => (
+          <div key={pet.key} className={styles.petRow}>
+            <span className={styles.petNumber}>{index + 1}</span>
+            <select
+              aria-label="Character"
+              value={pet.slugcat}
+              onChange={(e) =>
+                update(pet.key, { slugcat: e.target.value as SlugcatId })
+              }
+            >
+              {CHARACTERS.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Size"
+              value={pet.size}
+              onChange={(e) =>
+                update(pet.key, { size: e.target.value as SlugcatSize })
+              }
+            >
+              {SIZES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            <label
+              title={
+                pupAvailable ? "Slugpup look" : "Needs the More Slugcats atlas"
+              }
+            >
+              <input
+                type="checkbox"
+                checked={pet.pup}
+                disabled={!pupAvailable}
+                onChange={(e) => update(pet.key, { pup: e.target.checked })}
+              />{" "}
+              Pup
+            </label>
+            <button
+              type="button"
+              onClick={() => remove(pet.key)}
+              aria-label={`Remove Slugcat ${index + 1}`}
+            >
+              Remove
+            </button>
+          </div>
+        ))}
+      </div>
       <SlugcatLayer
         pets={pets}
         collide={collide}
