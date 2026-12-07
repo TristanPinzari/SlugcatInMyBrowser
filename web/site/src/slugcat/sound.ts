@@ -158,30 +158,63 @@ export class SoundPlayer {
     this.context = null;
   }
 
+  /**
+   * Waits for an interaction that browsers accept for starting audio, and
+   * starts it from inside that event. Only some events count: a finger
+   * touching down (touchstart, or pointerdown from a finger) does NOT, which
+   * is why phones need pointerup/touchend/click. Keeps listening until audio
+   * is actually running, since a browser may refuse the first attempt.
+   */
   private waitForGesture(): void {
+    if (this.removers.length > 0) return; // already waiting
     const unlock = () => {
-      this.removers.forEach((remove) => remove());
-      this.removers.length = 0;
-      if (this.enabled) this.start();
+      if (!this.enabled) return;
+      const context = this.ensureContext();
+      // iOS Safari: playing something (even silence) inside the gesture is
+      // what unlocks audio for the page.
+      const silence = context.createBufferSource();
+      silence.buffer = context.createBuffer(1, 1, 22050);
+      silence.connect(context.destination);
+      silence.start();
+      void context.resume().catch(() => {});
+      this.startLoading();
     };
-    for (const type of ["pointerdown", "keydown", "touchstart"] as const) {
-      window.addEventListener(type, unlock, { capture: true, once: true });
+    for (const type of ["pointerup", "touchend", "click", "keydown", "mousedown"] as const) {
+      window.addEventListener(type, unlock, { capture: true, passive: true });
       this.removers.push(() => window.removeEventListener(type, unlock, { capture: true }));
     }
   }
 
-  private start(): void {
+  private ensureContext(): AudioContext {
     if (!this.context) {
-      this.context = new AudioContext();
-      this.output = this.context.createGain();
+      const context = new AudioContext();
+      this.context = context;
+      this.output = context.createGain();
       this.output.gain.value = this.volume;
-      this.output.connect(this.context.destination);
+      this.output.connect(context.destination);
+      // Stop listening for interactions once audio is actually running.
+      context.addEventListener("statechange", () => {
+        if (context.state !== "running") return;
+        this.removers.forEach((remove) => remove());
+        this.removers.length = 0;
+      });
     }
-    if (this.context.state === "suspended") {
-      void this.context.resume();
-      // Some browsers keep it suspended until a gesture even after activation.
-      if (this.context.state === "suspended") this.waitForGesture();
-    }
+    return this.context;
+  }
+
+  /** Starts audio now if the browser allows it; otherwise on the next accepted interaction. */
+  private start(): void {
+    const context = this.ensureContext();
+    this.startLoading();
+    if (context.state === "running") return;
+    // Allowed after any earlier interaction on desktop browsers. Phones may
+    // refuse (or leave it pending) unless it happens inside an interaction,
+    // so also wait for the next one.
+    void context.resume().catch(() => {});
+    this.waitForGesture();
+  }
+
+  private startLoading(): void {
     this.loading ??= this.load();
     void this.loading.then(() => {
       if (this.enabled) this.api.SetSound(true);
