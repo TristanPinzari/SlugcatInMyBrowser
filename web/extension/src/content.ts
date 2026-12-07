@@ -52,9 +52,14 @@ function start(command: ContentCommand): Running {
   iframe.src = frameUrl;
   iframe.setAttribute("aria-hidden", "true");
   iframe.tabIndex = -1;
-  iframe.style.cssText =
-    "position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;" +
-    "background:transparent;pointer-events:none;color-scheme:normal;z-index:2147483647";
+  // color-scheme: light here and in frame.html. Browsers paint an iframe with
+  // an opaque background when its color scheme differs from the page's, and a
+  // page in dark mode (GitHub) would otherwise hide behind a white frame.
+  // !important so the site's own iframe styles can't change any of this.
+  iframe.style.cssText = [
+    "position:fixed", "inset:0", "width:100vw", "height:100vh", "border:0", "margin:0", "padding:0",
+    "background:transparent", "pointer-events:none", "color-scheme:light", "z-index:2147483647",
+  ].map((rule) => `${rule} !important`).join(";");
   (document.body ?? document.documentElement).appendChild(iframe);
 
   const channel = new MessageChannel();

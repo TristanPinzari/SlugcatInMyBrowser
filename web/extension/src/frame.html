@@ -2,8 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- The same color scheme as the iframe element (see content.ts), or the
+         browser paints this frame opaque on pages in dark mode. -->
+    <meta name="color-scheme" content="light" />
     <title>Slugcats</title>
     <style>
+      :root {
+        color-scheme: light;
+      }
       html,
       body {
         margin: 0;
