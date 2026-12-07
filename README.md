@@ -226,6 +226,12 @@ Chrome, Edge or another Chromium browser:
 To update, download the zip again, replace the folder's contents, and press the
 reload icon on the extension in `chrome://extensions`.
 
+Firefox (140 or later): open
+[slugcat-in-my-browser.xpi](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/firefox/slugcat-in-my-browser.xpi)
+in Firefox and click **Add**. It's signed by Mozilla, so it stays installed.
+Click its icon on any page; pin it from the puzzle-piece menu to keep it in the
+toolbar.
+
 ### How it works
 
 Many sites (Reddit, GitHub, …) have a Content Security Policy that forbids
