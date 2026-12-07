@@ -1,0 +1,252 @@
+// Content script, injected into the current tab by the popup whenever you open
+// it or change something (activeTab: it only ever runs on pages you choose).
+//
+// The simulation itself runs in an extension iframe laid over the page
+// (frame.ts), because many sites' Content Security Policy forbids compiling
+// WebAssembly on their pages, extension content scripts included. This script
+// does the page's side: it finds the terrain (terrain.ts, plus your terrain
+// editor changes from editor.ts), tracks scrolling and the pointer, sends them
+// to the frame every frame, picks up Slugcats when you press on one, and plays
+// the sound (clicks on the page are what let audio start, so it plays here
+// rather than in the frame).
+import { pushRoundTerrain, type KeyedSlugcat, type TerrainElement } from "../../site/src/slugcat/engine";
+import type { SlugcatApi } from "../../site/src/slugcat/runtime";
+import { SoundPlayer } from "../../site/src/slugcat/sound";
+import type { FromFrame, ToFrame } from "./protocol";
+import { PageOverrides, TerrainEditor } from "./editor";
+import { findPageTerrain, isRound, type TerrainOverrides } from "./terrain";
+
+/**
+ * What the popup asks for; it sets this right before injecting the script.
+ * The same settings as the website's control panel.
+ */
+export interface ContentCommand {
+  /** "edit" opens the terrain editor (starting the Slugcats first if needed). */
+  action: "start" | "stop" | "edit";
+  slugcats: KeyedSlugcat[];
+  collide: boolean;
+  sound: boolean;
+}
+
+interface Running {
+  apply(command: ContentCommand): void;
+  /** Whether sound is on (the popup shows it; it isn't saved, see popup.ts). */
+  readonly sound: boolean;
+  editTerrain(): void;
+  stop(): void;
+}
+
+declare global {
+  // Injections into the same page share the content script's world, so a
+  // second click finds the running Slugcats here.
+  var slugcatExtension: Running | undefined;
+  var slugcatCommand: ContentCommand | undefined;
+}
+
+/** How often to look for terrain again (finding it is the expensive part). */
+const TERRAIN_RESCAN_MS = 1000;
+
+function start(command: ContentCommand): Running {
+  const frameUrl = chrome.runtime.getURL("frame.html");
+  const iframe = document.createElement("iframe");
+  iframe.src = frameUrl;
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.tabIndex = -1;
+  iframe.style.cssText =
+    "position:fixed;inset:0;width:100vw;height:100vh;border:0;margin:0;padding:0;" +
+    "background:transparent;pointer-events:none;color-scheme:normal;z-index:2147483647";
+  (document.body ?? document.documentElement).appendChild(iframe);
+
+  const channel = new MessageChannel();
+  const port = channel.port1;
+  const send = (message: ToFrame) => port.postMessage(message);
+  let hits: number[] = [];
+  let soundQueue: string[] = [];
+  port.onmessage = (event: MessageEvent<FromFrame>) => {
+    const message = event.data;
+    if (message.type === "error") console.warn(`Slugcats failed to start: ${message.message}`);
+    else {
+      hits = message.hits;
+      // Keep only the latest few frames' sounds if nothing is playing them.
+      if (message.sounds) soundQueue.push(message.sounds);
+      if (soundQueue.length > 30) soundQueue.splice(0, soundQueue.length - 30);
+    }
+  };
+  iframe.addEventListener("load", () => {
+    iframe.contentWindow?.postMessage({ type: "connect" }, new URL(frameUrl).origin, [channel.port2]);
+    // (Sound is switched on in the frame by the SoundPlayer below, once it's ready.)
+    send({ type: "slugcats", slugcats: command.slugcats });
+    send({ type: "collide", enabled: command.collide });
+  }, { once: true });
+
+  // Sound plays here; the frame forwards its sound events in each tick.
+  const soundApi = {
+    SetSound: (enabled: boolean) => send({ type: "sound", enabled }),
+    TakeSounds: () => {
+      const events = soundQueue.join("\n");
+      soundQueue = [];
+      return events;
+    },
+  } as unknown as SlugcatApi;
+  const player = new SoundPlayer(soundApi, chrome.runtime.getURL("slugcat/"));
+  const showCharacters = (slugcats: KeyedSlugcat[]) =>
+    player.setCharacters(slugcats.map(({ slugcat, pup }) => ({ slugcat, pup })));
+  showCharacters(command.slugcats);
+  let sound = command.sound;
+  player.setEnabled(sound);
+
+  // Terrain: found automatically, with the terrain editor's saved changes for
+  // this page on top (editor.ts).
+  let nextScan = 0;
+  const rescan = () => (nextScan = 0);
+  const overrides = new PageOverrides(rescan);
+  void overrides.load().then(rescan);
+  const editor = new TerrainEditor(overrides, rescan);
+
+  // Pointer: tracked for the Slugcats' attention, and for picking them up.
+  let pointerX = 0, pointerY = 0, buttons = 0, pressed = false, dragging = false, dragged = false;
+  const removers: Array<() => void> = [];
+  const on = <K extends keyof WindowEventMap>(type: K, listener: (e: WindowEventMap[K]) => void) => {
+    window.addEventListener(type, listener, { capture: true });
+    removers.push(() => window.removeEventListener(type, listener, { capture: true }));
+  };
+  const track = (e: PointerEvent) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    buttons = e.buttons;
+    if (editor.active) editor.hover(e.clientX, e.clientY);
+  };
+  /** While editing, the page doesn't get clicks (no following links, opening menus, …). */
+  const swallow = (e: Event) => {
+    if (!editor.active || editor.owns(e)) return false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return true;
+  };
+  on("pointermove", track);
+  on("pointerdown", (e) => {
+    track(e);
+    pressed = true;
+    dragged = false;
+    if (e.button === 0) {
+      // The frame reports where each Slugcat is; a press near one picks it up.
+      for (let k = 0; k + 2 < hits.length; k += 3) {
+        if (Math.hypot(e.clientX - hits[k], e.clientY - hits[k + 1]) > hits[k + 2]) continue;
+        dragging = dragged = true;
+        e.preventDefault(); // no text selection or focus change while carrying it
+        send({ type: "pointerdown", x: e.clientX, y: e.clientY });
+        break;
+      }
+    }
+    swallow(e);
+  });
+  const release = (e: PointerEvent) => {
+    track(e);
+    if (dragging) send({ type: "pointerup" });
+    dragging = false;
+    swallow(e);
+  };
+  on("pointerup", release);
+  on("pointercancel", release);
+  on("selectstart", (e) => { if (dragging) e.preventDefault(); });
+  for (const type of ["mousedown", "mouseup", "dblclick", "auxclick", "contextmenu"] as const) on(type, swallow);
+  on("click", (e) => {
+    // A click switches the box under the pointer (unless it was a Slugcat being carried).
+    if (swallow(e) && e.button === 0 && !dragged) editor.toggle(elements);
+  });
+  on("keydown", (e) => {
+    if (!editor.active) return;
+    if (e.key === "Escape") editor.setActive(false);
+    else if (e.key === "ArrowUp") editor.climb(1);
+    else if (e.key === "ArrowDown") editor.climb(-1);
+    else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  });
+
+  // Every frame: the terrain's positions, scroll and pointer go to the frame.
+  const ids = new WeakMap<Element, number>();
+  let nextId = 1;
+  let elements: TerrainElement[] = [];
+  let resolved: TerrainOverrides = { include: new Set(), exclude: new Set() };
+  let frame = 0;
+  const tick = (time: number) => {
+    if (time >= nextScan) {
+      resolved = overrides.resolve();
+      elements = editor.kept
+        ? keptTerrain(editor.kept) // after the editor's "Clear all"
+        : findPageTerrain(new Set([iframe, editor.host]), resolved);
+      nextScan = time + TERRAIN_RESCAN_MS;
+    }
+    const terrain: number[] = [], rects: number[] = [];
+    const sx = window.scrollX, sy = window.scrollY;
+    // Front to back: elements later in the document paint on top.
+    for (let k = elements.length - 1; k >= 0; k--) {
+      const r = elements[k].element.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      let id = ids.get(elements[k].element);
+      if (id === undefined) ids.set(elements[k].element, (id = nextId++));
+      // Round elements (avatars, circular buttons) are walked over their outline.
+      if (elements[k].round) pushRoundTerrain(terrain, id, r.left + sx, r.top + sy, r);
+      else terrain.push(id, Math.round(r.left + sx), Math.round(r.top + sy), Math.round(r.width), Math.round(r.height));
+      rects.push(r.left, r.top, r.width, r.height);
+    }
+    send({
+      type: "input", terrain, rects, scrollX: sx, scrollY: sy,
+      width: window.innerWidth, height: window.innerHeight,
+      pointerX, pointerY, buttons, pressed,
+    });
+    pressed = false;
+    editor.frame(elements, resolved.exclude);
+    player.frame();
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+
+  return {
+    apply(next) {
+      send({ type: "slugcats", slugcats: next.slugcats });
+      send({ type: "collide", enabled: next.collide });
+      showCharacters(next.slugcats);
+      player.setEnabled((sound = next.sound));
+    },
+    get sound() {
+      return sound;
+    },
+    editTerrain: () => editor.setActive(true),
+    stop() {
+      editor.destroy();
+      overrides.destroy();
+      cancelAnimationFrame(frame);
+      removers.forEach((remove) => remove());
+      player.destroy();
+      port.close();
+      iframe.remove();
+    },
+  };
+}
+
+/** Just these elements as terrain, in document order (later ones paint on top). */
+function keptTerrain(kept: Set<Element>): TerrainElement[] {
+  return [...kept]
+    .filter((element) => element.isConnected)
+    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+    .map((element) => ({ element, round: isRound(getComputedStyle(element), element.getBoundingClientRect()) }));
+}
+
+function run(command: ContentCommand): void {
+  const running = globalThis.slugcatExtension;
+  if (command.action === "stop") {
+    running?.stop();
+    globalThis.slugcatExtension = undefined;
+  } else {
+    // Already here: apply the new settings; otherwise start.
+    if (running) running.apply(command);
+    else globalThis.slugcatExtension = start(command);
+    if (command.action === "edit") globalThis.slugcatExtension?.editTerrain();
+  }
+}
+
+const command = globalThis.slugcatCommand;
+globalThis.slugcatCommand = undefined;
+if (command) run(command);

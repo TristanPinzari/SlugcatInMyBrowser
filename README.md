@@ -190,6 +190,61 @@ import SlugcatLayer from "@/slugcat/SlugcatLayer";
 The sprites are Rain World's: keep it to personal, non-commercial sites, and
 credit the game and this project.
 
+## Browser extension
+
+`web/extension` is a browser extension that adds Slugcats to whatever page
+you're on. It's the same engine as the site; the difference is that it finds
+terrain by itself: elements that draw a visible box (a background, border or
+shadow), images, video and form controls. It skips text, invisible elements,
+page-wide wrappers and anything fixed or sticky on screen (headers that follow
+the scroll would fling the Slugcats around). Round elements are walked over
+their outline. It rescans the page once a second, so content that loads later
+becomes terrain too.
+
+It only runs where you ask: clicking its icon grants access to that one tab
+(`activeTab`), and nothing runs anywhere else.
+
+Many sites (Reddit, GitHub, …) have a Content Security Policy that forbids
+compiling WebAssembly on their pages, and that applies to an extension's
+content script too. So the simulation runs in an invisible extension iframe
+laid over the page (`src/frame.ts`), which follows the extension's own policy
+instead. The content script (`src/content.ts`) does the page's side: it finds
+the terrain, tracks scrolling and the pointer, sends them to the frame every
+frame, decides when a press lands on a Slugcat, and plays the sound.
+
+Build and load it (Chrome or Edge):
+
+```powershell
+cd web/site
+npm run wasm        # if you haven't already
+npm run extension   # -> web/extension/dist
+```
+
+Then open `chrome://extensions`, turn on **Developer mode**, click **Load
+unpacked** and pick `web/extension/dist`. Click its toolbar icon on any page
+and the Slugcats in its list (one of each, to start) drop in; the popup is the
+same control panel as the website's, and changes apply as you make them, up to
+1000 Slugcats. Browser pages like `chrome://` and the extension store don't
+allow extensions. Sound always starts off: after a refresh the browser won't
+play audio until you click the page.
+
+When the automatic terrain gets a page wrong, **Edit terrain** in the popup
+outlines the terrain on the page and lets you click boxes to switch them on or
+off (↑/↓ pick a bigger or smaller box, Esc finishes). Your changes are saved
+per page address as CSS selectors (`src/editor.ts`); pages not used for 60
+days are forgotten, and **Clear terrain** forgets them all.
+
+To share or upload it, `npm run zip` (also in `web/site`) zips the built
+`dist` into `web/extension/slugcat-in-my-website-<version>.zip` (`version`
+from `manifest.json`), with `manifest.json` at the top, the shape extension
+stores and other people's Load unpacked want. It zips what's built, so run
+`npm run extension` first if anything changed.
+
+The extension bundles the .NET runtime, sprites and sounds (about 9 MB, 4.6 MB
+zipped).
+Publishing it on an extension store would distribute Rain World's assets much
+more widely than a fan site, so it's meant to be loaded unpacked.
+
 ## Settings (`config.json`)
 
 On your own site, this is `slugcat/config.json` (or whatever `data-config`
@@ -258,6 +313,7 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API                                                                                                     |
 | `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
+| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame and the page terrain detector (`src/terrain.ts`); built into `dist/` by `npm run extension` in `web/site` |
 | `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle)                                                          |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 

@@ -1,0 +1,58 @@
+// Builds the browser extension (web/extension) into web/extension/dist, ready
+// to load unpacked: chrome://extensions -> Developer mode -> Load unpacked.
+//   - content.js, popup.js and frame.js bundled from web/extension/src (with
+//     the same engine as the website, from web/site/src/slugcat)
+//   - manifest.json, popup.html, frame.html and the icons
+//   - slugcat/: the .NET runtime, sprites, sounds and config.json, copied from
+//     public/slugcat (so run `npm run wasm` first), with maxSlugcats at 1000
+//
+//   node scripts/build-extension.mjs
+import { build } from "esbuild";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const extension = resolve(site, "..", "extension");
+const runtime = join(site, "public", "slugcat");
+const out = join(extension, "dist");
+
+if (!existsSync(join(runtime, "_framework"))) {
+  console.error("[extension] public/slugcat/_framework is missing; run `npm run wasm` first.");
+  process.exit(1);
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+await build({
+  entryPoints: {
+    content: join(extension, "src", "content.ts"),
+    popup: join(extension, "src", "popup.ts"),
+    frame: join(extension, "src", "frame.ts"),
+  },
+  outdir: out,
+  bundle: true,
+  format: "iife", // content scripts are classic scripts
+  target: "es2020",
+  minify: true,
+  legalComments: "none",
+  logLevel: "warning",
+});
+
+cpSync(join(extension, "manifest.json"), join(out, "manifest.json"));
+cpSync(join(extension, "src", "popup.html"), join(out, "popup.html"));
+cpSync(join(extension, "src", "frame.html"), join(out, "frame.html"));
+cpSync(join(extension, "icons"), join(out, "icons"), { recursive: true });
+// The runtime folder also has .br/.gz copies of each file for web servers;
+// an extension reads files straight from disk, so leave those out.
+const uncompressed = (path) => !path.endsWith(".br") && !path.endsWith(".gz");
+for (const part of ["_framework", "atlas", "sound", "config.json"]) {
+  const from = join(runtime, part);
+  if (existsSync(from)) cpSync(from, join(out, "slugcat", part), { recursive: true, filter: uncompressed });
+}
+// The website's config, but with room for far more Slugcats (the popup's list
+// is capped by it too).
+const config = join(out, "slugcat", "config.json");
+writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), maxSlugcats: 1000 }, null, 2) + "\n");
+console.log("[extension] Built web/extension/dist (load it unpacked from there; `npm run zip` zips it).");

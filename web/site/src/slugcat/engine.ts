@@ -47,7 +47,7 @@ const ROUND_SLICE_HEIGHT = 8;
  * element get ids derived from its id, so they stay stable frame to frame and
  * move together if the element moves. `left`/`top` are page pixels.
  */
-function pushRoundTerrain(out: number[], id: number, left: number, top: number, r: DOMRect): void {
+export function pushRoundTerrain(out: number[], id: number, left: number, top: number, r: DOMRect): void {
   const rx = r.width / 2, ry = r.height / 2;
   const cx = left + rx, cy = top + ry;
   const count = Math.ceil(r.height / ROUND_SLICE_HEIGHT);
@@ -64,6 +64,12 @@ function pushRoundTerrain(out: number[], id: number, left: number, top: number, 
     out.push(1_000_000 + id * 1000 + k, Math.round(cx - half), sliceTop,
       Math.max(1, Math.round(2 * half)), Math.max(1, Math.round(y1) - sliceTop));
   }
+}
+
+/** An element to treat as terrain; round ones are walked over their outline (circle/ellipse). */
+export interface TerrainElement {
+  element: Element;
+  round: boolean;
 }
 
 /** One Slugcat's look. */

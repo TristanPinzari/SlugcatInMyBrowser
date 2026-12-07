@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Slugcats</title>
+    <style>
+      /* The website's control panel (web/site/src/app/page.module.css, .controls). */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: #08080a;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      .controls {
+        --rw-text: #e6e6eb;
+        --rw-dim: #8d8b96;
+        --rw-frame: #6e6c78;
+
+        display: grid;
+        gap: 5px;
+        justify-items: start;
+        width: 350px;
+        padding: 8px 10px;
+        color: var(--rw-text);
+        background: rgba(8, 8, 10, 0.92);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+      }
+      .petRow {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .fullRow {
+        justify-self: stretch;
+      }
+      .fullRow > * {
+        flex: 1;
+        justify-content: center;
+      }
+      .petList {
+        display: grid;
+        gap: 5px;
+        justify-self: stretch;
+        max-height: 210px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rw-frame) transparent;
+      }
+      .petList:empty {
+        display: none;
+      }
+      /* The popup is narrower than the site's panel: the character list gives way. */
+      .petList select:first-of-type {
+        flex: 1;
+        min-width: 0;
+      }
+      .petNumber {
+        min-width: 1.4em;
+        color: var(--rw-dim);
+        font-variant-numeric: tabular-nums;
+      }
+      .controls label {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        text-transform: uppercase;
+        cursor: pointer;
+        user-select: none;
+      }
+      .controls button,
+      .controls select {
+        height: 20px;
+        padding: 0 7px;
+        color: var(--rw-text);
+        background: transparent;
+        border: 1px solid var(--rw-frame);
+        border-radius: 3px;
+        font: inherit;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .controls select {
+        appearance: none;
+        padding-right: 18px;
+        text-transform: none;
+        letter-spacing: 0.06em;
+        background-image:
+          linear-gradient(45deg, transparent 50%, var(--rw-text) 50%),
+          linear-gradient(135deg, var(--rw-text) 50%, transparent 50%);
+        background-position: right 9px center, right 6px center;
+        background-size: 3px 3px;
+        background-repeat: no-repeat;
+      }
+      .controls select option {
+        color: var(--rw-text);
+        background: #0c0c0f;
+      }
+      .controls button:hover:not(:disabled),
+      .controls button:focus-visible,
+      .controls select:hover:not(:disabled),
+      .controls select:focus-visible,
+      .controls label:hover input[type="checkbox"]:not(:disabled),
+      .controls input[type="checkbox"]:focus-visible {
+        border-color: #fff;
+        outline: none;
+      }
+      .controls button:active:not(:disabled) {
+        color: #000;
+        background: #fff;
+      }
+      .controls button:disabled,
+      .controls select:disabled {
+        color: var(--rw-dim);
+        border-color: rgba(110, 108, 120, 0.5);
+        cursor: default;
+      }
+      .controls input[type="checkbox"] {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        width: 12px;
+        height: 12px;
+        margin: 0;
+        border: 1px solid var(--rw-frame);
+        border-radius: 2px;
+        cursor: pointer;
+      }
+      .controls input[type="checkbox"]:checked::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: var(--rw-text);
+      }
+      #status:empty {
+        display: none;
+      }
+      #status {
+        justify-self: stretch;
+        color: var(--rw-dim);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <div class="petRow fullRow">
+        <button type="button" id="add">Add Slugcat</button>
+        <button type="button" id="removeAll">Remove all (0)</button>
+      </div>
+      <div class="petRow fullRow">
+        <button type="button" id="collide" aria-pressed="false">Collide: Off</button>
+        <button type="button" id="sound" aria-pressed="false">Sound: Off</button>
+      </div>
+      <div class="petRow fullRow">
+        <button type="button" id="edit" title="Click boxes on the page to make them terrain or not">Edit terrain</button>
+        <button type="button" id="clearTerrain" disabled>Clear terrain (0)</button>
+      </div>
+      <div class="petList" id="list"></div>
+      <p id="status"></p>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>
