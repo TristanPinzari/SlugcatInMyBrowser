@@ -195,6 +195,8 @@ credit the game and this project.
 
 ## Browser extension
 
+![Slugcats added by the extension to a Reddit post, running and jumping across the page's header, sidebar and post](scugextensiondemo.gif)
+
 `web/extension` is **Slugcat In My Browser**, a browser extension that adds
 Slugcats to whatever page you're on. It's the same engine as the site; the
 difference is that it finds
