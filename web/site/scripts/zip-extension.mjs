@@ -20,7 +20,8 @@ if (!existsSync(join(dist, "manifest.json"))) {
 }
 
 const version = JSON.parse(readFileSync(join(dist, "manifest.json"), "utf8")).version;
-for (const old of readdirSync(extension)) if (/^slugcat-in-my-browser-.*\.zip$/.test(old)) rmSync(join(extension, old));
+// (only the versioned zips this writes, not e.g. a source zip made for AMO)
+for (const old of readdirSync(extension)) if (/^slugcat-in-my-browser-(firefox-)?\d[\d.]*\.zip$/.test(old)) rmSync(join(extension, old));
 const builds = [
   [dist, `slugcat-in-my-browser-${version}.zip`],
   [join(extension, "dist-firefox"), `slugcat-in-my-browser-firefox-${version}.zip`],

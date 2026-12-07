@@ -199,13 +199,12 @@ credit the game and this project.
 
 `web/extension` is **Slugcat In My Browser**, a browser extension that adds
 Slugcats to whatever page you're on. It's the same engine as the site; the
-difference is that it finds
-terrain by itself: elements that draw a visible box (a background, border or
-shadow), images, video and form controls. It skips text, invisible elements,
-page-wide wrappers and anything fixed or sticky on screen (headers that follow
-the scroll would fling the Slugcats around). Round elements are walked over
-their outline. It rescans the page once a second, so content that loads later
-becomes terrain too.
+difference is that it finds terrain by itself: elements that draw a visible box
+(a background, border or shadow), images, video and form controls. It skips
+text, invisible elements, page-wide wrappers and anything fixed or sticky on
+screen (headers that follow the scroll would fling the Slugcats around). Round
+elements are walked over their outline. It rescans the page once a second, so
+content that loads later becomes terrain too.
 
 It only runs where you ask: clicking its icon grants access to that one tab
 (`activeTab`), and nothing runs anywhere else.
@@ -232,6 +231,23 @@ in Firefox and click **Add**. It's signed by Mozilla, so it stays installed.
 Click its icon on any page; pin it from the puzzle-piece menu to keep it in the
 toolbar.
 
+### Using it
+
+Click the toolbar icon on any page and the Slugcats in its list (one of each,
+to start) drop in. The popup is the same control panel as the website's, and
+changes apply as you make them, up to 1000 Slugcats. Browser pages (like
+`chrome://` and `about:` pages) and the extension stores don't allow
+extensions. Sound always starts off: after a refresh the browser won't play
+audio until you click the page.
+
+When the automatic terrain gets a page wrong, **Edit terrain** in the popup
+outlines the terrain on the page and lets you click boxes to switch them on or
+off (↑/↓ pick a bigger or smaller box, **Clear all** switches all terrain off
+until the page reloads, Esc finishes). Your changes are saved per page address
+as CSS selectors (`src/editor.ts`), so pages that change constantly (a feed,
+say) may not keep them reliably; pages not used for 60 days are forgotten, and
+**Clear terrain** forgets them all.
+
 ### How it works
 
 Many sites (Reddit, GitHub, …) have a Content Security Policy that forbids
@@ -244,48 +260,49 @@ frame, decides when a press lands on a Slugcat, and plays the sound.
 
 ### Building it yourself
 
-Build and load it (Chrome or Edge):
-
 ```powershell
 cd web/site
-npm run wasm        # if you haven't already
-npm run extension   # -> web/extension/dist
+npm run wasm        # if you haven't already (or after changing the C#)
+npm run extension   # -> web/extension/dist and web/extension/dist-firefox
 ```
 
-Then open `chrome://extensions`, turn on **Developer mode**, click **Load
-unpacked** and pick `web/extension/dist`. Click its toolbar icon on any page
-and the Slugcats in its list (one of each, to start) drop in; the popup is the
-same control panel as the website's, and changes apply as you make them, up to
-1000 Slugcats. Browser pages like `chrome://` and the extension store don't
-allow extensions. Sound always starts off: after a refresh the browser won't
-play audio until you click the page.
+`npm run build:extension` does both from scratch and zips the result; see
+[web/extension/BUILDING.md](web/extension/BUILDING.md) for the exact versions
+(it's what Mozilla's reviewers follow).
 
-When the automatic terrain gets a page wrong, **Edit terrain** in the popup
-outlines the terrain on the page and lets you click boxes to switch them on or
-off (↑/↓ pick a bigger or smaller box, Esc finishes). Your changes are saved
-per page address as CSS selectors (`src/editor.ts`); pages not used for 60
-days are forgotten, and **Clear terrain** forgets them all.
+- **Chrome or Edge:** open `chrome://extensions`, turn on **Developer mode**,
+  click **Load unpacked** and pick `web/extension/dist`.
+- **Firefox (140 or later):** `web/extension/dist-firefox` is the same
+  extension with Firefox's manifest additions (an add-on ID and a declaration
+  that it collects no data). Open `about:debugging`, choose **This Firefox**,
+  click **Load Temporary Add-on** and pick
+  `web/extension/dist-firefox/manifest.json`. Firefox removes temporary
+  add-ons when it restarts; a permanent install needs Mozilla's signature.
 
-**Firefox (140 or later):** the build also writes `web/extension/dist-firefox`,
-the same extension with Firefox's manifest additions (an add-on ID and a
-declaration that it collects no data). Open `about:debugging`, choose **This
-Firefox**, click **Load Temporary Add-on** and pick
-`web/extension/dist-firefox/manifest.json`. Firefox removes temporary add-ons
-when it restarts; installing it permanently needs Mozilla's signature (from
-addons.mozilla.org, listed or "on your own").
-
-To share or upload it, `npm run zip` (also in `web/site`) zips the built
-extension, with `manifest.json` at the top, the shape extension stores and
-other people's Load unpacked want: `dist` into
+`npm run zip` zips what's built, with `manifest.json` at the top, the shape
+extension stores and other people's Load unpacked want: `dist` into
 `web/extension/slugcat-in-my-browser-<version>.zip` and `dist-firefox` into
 `slugcat-in-my-browser-firefox-<version>.zip` (`version` from
-`manifest.json`). It zips what's built, so run `npm run extension` first if
-anything changed.
+`manifest.json`).
+
+### Releasing a new version
+
+1. Raise `version` in [web/extension/manifest.json](web/extension/manifest.json)
+   and push to `main`. The deploy workflow then replaces the zip on the
+   `extension` release (only when the version changed: replacing it resets its
+   download count, so earlier downloads are kept in its notes).
+2. Firefox: run `npm run build:extension`, zip the source
+   (`git archive --format=zip -o web/extension/slugcat-in-my-browser-firefox-source.zip HEAD -- . ':!*.gif'`)
+   and upload both to the add-on on addons.mozilla.org as a **new version**
+   (never delete the add-on: its ID can't be reused). Then replace the signed
+   file on the `firefox` release:
+   `gh release upload firefox slugcat-in-my-browser.xpi --clobber`.
 
 The extension bundles the .NET runtime, sprites and sounds (about 9 MB, 4.6 MB
-zipped).
-Publishing it on an extension store would distribute Rain World's assets much
-more widely than a fan site, so it's meant to be loaded unpacked.
+zipped), so it distributes Rain World's assets more widely than a fan site;
+it's shared from this repo's releases (and signed but unlisted on
+addons.mozilla.org) while permission to publish it on the extension stores is
+pending.
 
 ## Settings (`config.json`)
 
