@@ -192,8 +192,9 @@ credit the game and this project.
 
 ## Browser extension
 
-`web/extension` is a browser extension that adds Slugcats to whatever page
-you're on. It's the same engine as the site; the difference is that it finds
+`web/extension` is **Slugcat In My Browser**, a browser extension that adds
+Slugcats to whatever page you're on. It's the same engine as the site; the
+difference is that it finds
 terrain by itself: elements that draw a visible box (a background, border or
 shadow), images, video and form controls. It skips text, invisible elements,
 page-wide wrappers and anything fixed or sticky on screen (headers that follow
@@ -235,7 +236,7 @@ per page address as CSS selectors (`src/editor.ts`); pages not used for 60
 days are forgotten, and **Clear terrain** forgets them all.
 
 To share or upload it, `npm run zip` (also in `web/site`) zips the built
-`dist` into `web/extension/slugcat-in-my-website-<version>.zip` (`version`
+`dist` into `web/extension/slugcat-in-my-browser-<version>.zip` (`version`
 from `manifest.json`), with `manifest.json` at the top, the shape extension
 stores and other people's Load unpacked want. It zips what's built, so run
 `npm run extension` first if anything changed.

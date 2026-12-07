@@ -1,5 +1,5 @@
 // Zips the built extension (web/extension/dist, from `npm run extension`) into
-// web/extension/slugcat-in-my-website-<version>.zip, with manifest.json at the
+// web/extension/slugcat-in-my-browser-<version>.zip, with manifest.json at the
 // top, as extension stores (and other people's Load unpacked) want it. The
 // version comes from the manifest; older zips are deleted. It zips what's
 // built, so run `npm run extension` first if the code changed.
@@ -19,8 +19,8 @@ if (!existsSync(join(dist, "manifest.json"))) {
 }
 
 const version = JSON.parse(readFileSync(join(dist, "manifest.json"), "utf8")).version;
-const zipName = `slugcat-in-my-website-${version}.zip`;
-for (const old of readdirSync(extension)) if (/^slugcat-in-my-website-.*\.zip$/.test(old)) rmSync(join(extension, old));
+const zipName = `slugcat-in-my-browser-${version}.zip`;
+for (const old of readdirSync(extension)) if (/^slugcat-in-my-browser-.*\.zip$/.test(old)) rmSync(join(extension, old));
 writeFileSync(join(extension, zipName), zip(dist));
 console.log(`[zip] Wrote web/extension/${zipName}.`);
 
