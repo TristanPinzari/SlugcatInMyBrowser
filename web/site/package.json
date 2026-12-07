@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "extension": "node scripts/build-extension.mjs",
+    "build:extension": "npm run wasm && npm run extension && npm run zip",
     "zip": "node scripts/zip-extension.mjs"
   },
   "dependencies": {

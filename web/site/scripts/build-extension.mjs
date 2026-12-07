@@ -11,7 +11,7 @@
 //
 //   node scripts/build-extension.mjs
 import { build } from "esbuild";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -60,6 +60,20 @@ for (const part of ["_framework", "atlas", "sound", "config.json"]) {
 // is capped by it too).
 const config = join(out, "slugcat", "config.json");
 writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), maxSlugcats: 1000 }, null, 2) + "\n");
+// Unix line endings in the text files, whatever the OS and git settings (a
+// Windows checkout and the .NET SDK on Windows write \r\n), so building on any
+// OS gives the same files: add-on reviewers rebuild it and compare.
+const normalize = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) normalize(path);
+    else if (/\.(html|json)$/.test(name)) {
+      const text = readFileSync(path, "utf8");
+      if (text.includes("\r\n")) writeFileSync(path, text.replace(/\r\n/g, "\n"));
+    }
+  }
+};
+normalize(out);
 // Firefox: the same extension, plus what Firefox and addons.mozilla.org need.
 cpSync(out, outFirefox, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
