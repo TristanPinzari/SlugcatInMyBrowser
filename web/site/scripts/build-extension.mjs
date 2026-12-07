@@ -1,5 +1,8 @@
 // Builds the browser extension (web/extension) into web/extension/dist, ready
 // to load unpacked: chrome://extensions -> Developer mode -> Load unpacked.
+// Also web/extension/dist-firefox: the same files with Firefox's manifest
+// additions (an add-on ID and its data collection declaration); load it in
+// about:debugging -> This Firefox -> Load Temporary Add-on.
 //   - content.js, popup.js and frame.js bundled from web/extension/src (with
 //     the same engine as the website, from web/site/src/slugcat)
 //   - manifest.json, popup.html, frame.html and the icons
@@ -16,6 +19,7 @@ const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const extension = resolve(site, "..", "extension");
 const runtime = join(site, "public", "slugcat");
 const out = join(extension, "dist");
+const outFirefox = join(extension, "dist-firefox");
 
 if (!existsSync(join(runtime, "_framework"))) {
   console.error("[extension] public/slugcat/_framework is missing; run `npm run wasm` first.");
@@ -23,6 +27,7 @@ if (!existsSync(join(runtime, "_framework"))) {
 }
 
 rmSync(out, { recursive: true, force: true });
+rmSync(outFirefox, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 await build({
@@ -55,4 +60,18 @@ for (const part of ["_framework", "atlas", "sound", "config.json"]) {
 // is capped by it too).
 const config = join(out, "slugcat", "config.json");
 writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, "utf8")), maxSlugcats: 1000 }, null, 2) + "\n");
-console.log("[extension] Built web/extension/dist (load it unpacked from there; `npm run zip` zips it).");
+// Firefox: the same extension, plus what Firefox and addons.mozilla.org need.
+cpSync(out, outFirefox, { recursive: true });
+const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
+manifest.browser_specific_settings = {
+  gecko: {
+    id: "slugcat-in-my-browser@tristanpinzari.github.io",
+    // Firefox 140 is the first to understand data_collection_permissions.
+    strict_min_version: "140.0",
+    // It collects nothing (everything stays in the extension's local storage).
+    data_collection_permissions: { required: ["none"] },
+  },
+};
+writeFileSync(join(outFirefox, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+
+console.log("[extension] Built web/extension/dist (Chrome/Edge) and dist-firefox; `npm run zip` zips them.");

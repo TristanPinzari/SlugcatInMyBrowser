@@ -64,7 +64,8 @@ jobs:
         run: |
           npm run extension
           npm run zip
-          cp ../extension/slugcat-in-my-browser-*.zip ../extension/slugcat-in-my-browser.zip
+          # (the Chrome/Edge zip; the Firefox one needs Mozilla's signature first)
+          cp ../extension/slugcat-in-my-browser-[0-9]*.zip ../extension/slugcat-in-my-browser.zip
 
       # One release, "extension", always holding the latest zip under a fixed
       # name (so the download link never changes).

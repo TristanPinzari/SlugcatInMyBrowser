@@ -260,11 +260,21 @@ off (↑/↓ pick a bigger or smaller box, Esc finishes). Your changes are saved
 per page address as CSS selectors (`src/editor.ts`); pages not used for 60
 days are forgotten, and **Clear terrain** forgets them all.
 
+**Firefox (140 or later):** the build also writes `web/extension/dist-firefox`,
+the same extension with Firefox's manifest additions (an add-on ID and a
+declaration that it collects no data). Open `about:debugging`, choose **This
+Firefox**, click **Load Temporary Add-on** and pick
+`web/extension/dist-firefox/manifest.json`. Firefox removes temporary add-ons
+when it restarts; installing it permanently needs Mozilla's signature (from
+addons.mozilla.org, listed or "on your own").
+
 To share or upload it, `npm run zip` (also in `web/site`) zips the built
-`dist` into `web/extension/slugcat-in-my-browser-<version>.zip` (`version`
-from `manifest.json`), with `manifest.json` at the top, the shape extension
-stores and other people's Load unpacked want. It zips what's built, so run
-`npm run extension` first if anything changed.
+extension, with `manifest.json` at the top, the shape extension stores and
+other people's Load unpacked want: `dist` into
+`web/extension/slugcat-in-my-browser-<version>.zip` and `dist-firefox` into
+`slugcat-in-my-browser-firefox-<version>.zip` (`version` from
+`manifest.json`). It zips what's built, so run `npm run extension` first if
+anything changed.
 
 The extension bundles the .NET runtime, sprites and sounds (about 9 MB, 4.6 MB
 zipped).

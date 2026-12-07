@@ -1,7 +1,8 @@
-// Zips the built extension (web/extension/dist, from `npm run extension`) into
-// web/extension/slugcat-in-my-browser-<version>.zip, with manifest.json at the
-// top, as extension stores (and other people's Load unpacked) want it. The
-// version comes from the manifest; older zips are deleted. It zips what's
+// Zips the built extension (from `npm run extension`), with manifest.json at
+// the top, as extension stores (and other people's Load unpacked) want it:
+//   - web/extension/dist -> slugcat-in-my-browser-<version>.zip (Chrome/Edge)
+//   - web/extension/dist-firefox -> slugcat-in-my-browser-firefox-<version>.zip
+// The version comes from the manifest; older zips are deleted. It zips what's
 // built, so run `npm run extension` first if the code changed.
 //
 //   node scripts/zip-extension.mjs
@@ -19,10 +20,16 @@ if (!existsSync(join(dist, "manifest.json"))) {
 }
 
 const version = JSON.parse(readFileSync(join(dist, "manifest.json"), "utf8")).version;
-const zipName = `slugcat-in-my-browser-${version}.zip`;
 for (const old of readdirSync(extension)) if (/^slugcat-in-my-browser-.*\.zip$/.test(old)) rmSync(join(extension, old));
-writeFileSync(join(extension, zipName), zip(dist));
-console.log(`[zip] Wrote web/extension/${zipName}.`);
+const builds = [
+  [dist, `slugcat-in-my-browser-${version}.zip`],
+  [join(extension, "dist-firefox"), `slugcat-in-my-browser-firefox-${version}.zip`],
+];
+for (const [folder, zipName] of builds) {
+  if (!existsSync(join(folder, "manifest.json"))) continue;
+  writeFileSync(join(extension, zipName), zip(folder));
+  console.log(`[zip] Wrote web/extension/${zipName}.`);
+}
 
 /** Every file under `dir`, zipped (deflate), with paths relative to it. */
 function zip(dir) {
