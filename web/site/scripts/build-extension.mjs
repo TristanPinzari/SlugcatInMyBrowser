@@ -79,7 +79,9 @@ cpSync(out, outFirefox, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
 manifest.browser_specific_settings = {
   gecko: {
-    id: "slugcat-in-my-browser@tristanpinzari.github.io",
+    // Never delete the add-on on addons.mozilla.org: a deleted add-on's ID can't
+    // be used again (the first one, slugcat-in-my-browser@…, is gone that way).
+    id: "slugcatinmybrowser@tristanpinzari.github.io",
     // Firefox 140 is the first to understand data_collection_permissions.
     strict_min_version: "140.0",
     // It collects nothing (everything stays in the extension's local storage).
