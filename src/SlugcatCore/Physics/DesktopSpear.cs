@@ -64,6 +64,21 @@ namespace RainWorldDesktopPet.Physics
         public Vec2 Rotation { get; private set; }
         public Vec2 LastRotation { get; private set; }
         public bool InFrontOfPlayer { get; private set; }
+
+        /// <summary>
+        /// True while the spear is lodged in terrain: stuck in a wall, or lying
+        /// at rest after landing (tipped into the ground at its rest angle). Part
+        /// of it is then inside the surface, which renderers should hide, as
+        /// solid terrain covers it in the game. Flying and held spears are not.
+        /// </summary>
+        public bool IsEmbedded
+        {
+            get
+            {
+                return Mode == DesktopSpearMode.StuckInWall ||
+                    (Mode == DesktopSpearMode.Free && !spinning);
+            }
+        }
         public double RotationSpeed { get; private set; }
         public bool IsSpinning { get { return spinning; } }
         public int NeedleType { get; private set; }

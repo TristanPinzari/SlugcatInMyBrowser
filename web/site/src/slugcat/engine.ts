@@ -305,6 +305,17 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       }
     };
 
+    // The same rectangles in viewport pixels, [x, y, width, height, ...], for
+    // the renderer to hide the buried part of spears lodged in terrain.
+    const terrainRects: number[] = [];
+    const viewportTerrain = () => {
+      terrainRects.length = 0;
+      const sx = window.scrollX, sy = window.scrollY;
+      for (let k = 0; k + 4 < terrain.length; k += 5)
+        terrainRects.push(terrain[k + 1] - sx, terrain[k + 2] - sy, terrain[k + 3], terrain[k + 4]);
+      return terrainRects;
+    };
+
     let last = performance.now();
     const tick = (time: number) => {
       const elapsed = (time - last) / 1000;
@@ -314,7 +325,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       runtime.SetViewport(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
       runtime.SetPointer(pointerX, pointerY, (buttons & 1) !== 0, (buttons & 2) !== 0, pressed);
       pressed = false;
-      renderFrame(ctx, runtime.Frame(elapsed, time / 1000), atlases, dpr);
+      renderFrame(ctx, runtime.Frame(elapsed, time / 1000), atlases, dpr, viewportTerrain());
       player?.frame();
       frame = requestAnimationFrame(tick);
     };

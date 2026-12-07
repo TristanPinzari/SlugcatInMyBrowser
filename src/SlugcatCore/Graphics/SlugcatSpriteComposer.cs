@@ -35,6 +35,13 @@ namespace RainWorldDesktopPet.Graphics
         void FillPolygon(Color color, Vec2[] points);
         void DrawPolyline(Color color, double width, Vec2[] points);
         void FillCircle(Vec2 center, double radius, Color color);
+
+        /// <summary>
+        /// Brackets the drawing of a spear lodged in terrain (true before, false
+        /// after): the renderer should hide whatever falls inside solid terrain,
+        /// so the buried part of the spear isn't visible.
+        /// </summary>
+        void SetEmbedded(bool embedded);
     }
 
     /// <summary>
@@ -184,6 +191,8 @@ namespace RainWorldDesktopPet.Graphics
                     needleColor.A * spearOpacity), needleColor);
                 string element = "BioSpear" + (spear.NeedleType + 1);
                 AtlasElement ignored;
+                bool embedded = spear.IsEmbedded;
+                if (embedded) sink.SetEmbedded(true);
                 if (atlas != null && atlas.TryGetElement(element, out ignored))
                 {
                     double anchorY = spear.Mode == DesktopSpearMode.Thrown ||
@@ -198,6 +207,7 @@ namespace RainWorldDesktopPet.Graphics
                     segment[1] = center + direction * 13.0;
                     sink.DrawPolyline(needleColor, 2.0f, segment);
                 }
+                if (embedded) sink.SetEmbedded(false);
             }
         }
 

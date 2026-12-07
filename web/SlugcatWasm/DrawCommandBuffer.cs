@@ -23,6 +23,8 @@ namespace SlugcatWasm
     ///   3 POLYGON   argb, n, n * (x,y)
     ///   4 POLYLINE  argb, width, n, n * (x,y)
     ///   5 CIRCLE    argb, x, y, radius
+    ///   6 EMBED     on (1/0): while on, hide what falls inside terrain elements
+    ///               (a spear lodged in a wall or the ground)
     /// </summary>
     internal sealed class DrawCommandBuffer : ISlugcatSpriteSink
     {
@@ -31,6 +33,7 @@ namespace SlugcatWasm
         public const int OpPolygon = 3;
         public const int OpPolyline = 4;
         public const int OpCircle = 5;
+        public const int OpEmbed = 6;
 
         private readonly List<double> data = new List<double>(4096);
         private readonly WebSpriteCatalog catalog;
@@ -158,6 +161,12 @@ namespace SlugcatWasm
             data.Add(center.X);
             data.Add(center.Y);
             data.Add(radius);
+        }
+
+        public void SetEmbedded(bool embedded)
+        {
+            data.Add(OpEmbed);
+            data.Add(embedded ? 1 : 0);
         }
 
         private void AddPoints(Vec2[] points)

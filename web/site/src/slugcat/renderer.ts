@@ -6,6 +6,7 @@ const TRIANGLES = 2;
 const POLYGON = 3;
 const POLYLINE = 4;
 const CIRCLE = 5;
+const EMBED = 6;
 
 const DEG = Math.PI / 180;
 
@@ -76,16 +77,37 @@ function drawPixelTail(
 }
 
 /**
+ * Restricts drawing to outside every terrain rectangle, so the buried part of
+ * a lodged spear isn't drawn over the element it's stuck in (solid terrain
+ * covers it in the game). Clip regions can only be intersected, so this
+ * intersects "everything except rectangle k" for each k. `holes` is flat
+ * [x, y, width, height, ...] in viewport CSS pixels.
+ */
+function clipOutTerrain(ctx: CanvasRenderingContext2D, holes: ArrayLike<number>, dpr: number): void {
+  const { width, height } = ctx.canvas;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let k = 0; k + 3 < holes.length; k += 4) {
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height);
+    ctx.rect(holes[k] * dpr, holes[k + 1] * dpr, holes[k + 2] * dpr, holes[k + 3] * dpr);
+    ctx.clip("evenodd");
+  }
+}
+
+/**
  * Replays one frame of draw commands from SlugcatWeb.Frame:
  *   petCount, then per pet: scale, offsetX, offsetY, commandLength, commands...
  * Character-space p maps to CSS pixels as p * scale + offset; the canvas is
  * sized in device pixels, so everything is additionally scaled by `dpr`.
+ * `terrain` is the terrain elements as flat [x, y, width, height, ...] in
+ * viewport CSS pixels, used to hide the buried part of lodged spears.
  */
 export function renderFrame(
   ctx: CanvasRenderingContext2D,
   data: ArrayLike<number>,
   atlases: AtlasImages,
   dpr: number,
+  terrain: ArrayLike<number> = [],
 ): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -99,6 +121,7 @@ export function renderFrame(
     const offsetY = data[i++] * dpr;
     const end = i + 1 + data[i];
     i++;
+    let embedded = false;
     while (i < end) {
       ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
       const op = data[i++];
@@ -154,9 +177,21 @@ export function renderFrame(
           ctx.fill();
           break;
         }
+        case EMBED: {
+          const on = data[i++] === 1;
+          if (on && !embedded) {
+            ctx.save();
+            clipOutTerrain(ctx, terrain, dpr);
+          } else if (!on && embedded) {
+            ctx.restore();
+          }
+          embedded = on;
+          break;
+        }
         default:
           throw new Error(`Unknown Slugcat draw opcode ${op} at ${i - 1}`);
       }
     }
+    if (embedded) ctx.restore();
   }
 }
