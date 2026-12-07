@@ -42,17 +42,7 @@ namespace RainWorldDesktopPet.Core
         };
         private static readonly Dictionary<SlugcatId, Range> overrides = new Dictionary<SlugcatId, Range>();
 
-        /// <summary>The rest used by characters without their own entry.</summary>
-        public static double DefaultMinimumSeconds
-        {
-            get { lock (sync) return defaults.Minimum; }
-        }
-
-        public static double DefaultMaximumSeconds
-        {
-            get { lock (sync) return defaults.Maximum; }
-        }
-
+        /// <summary>Sets the rest used by characters without their own entry.</summary>
         public static void SetDefault(double minimumSeconds, double maximumSeconds)
         {
             lock (sync) Assign(defaults, minimumSeconds, maximumSeconds);

@@ -32,11 +32,6 @@ namespace RainWorldDesktopPet.Core
             return simulationPoint * SimulationConstants.DesktopWorldScale;
         }
 
-        public static Vec2 ToDesktopDelta(Vec2 simulationDelta)
-        {
-            return simulationDelta * SimulationConstants.DesktopWorldScale;
-        }
-
         public static double ToDesktopLength(double simulationLength)
         {
             return simulationLength * SimulationConstants.DesktopWorldScale;

@@ -101,33 +101,6 @@ namespace RainWorldDesktopPet.Physics
             return false;
         }
 
-        public Vec2[] Sample(int segmentCount)
-        {
-            if (segmentCount < 2) throw new ArgumentOutOfRangeException("segmentCount");
-            Vec2[] result = new Vec2[segmentCount];
-            if (TotalLength < 0.0001)
-            {
-                for (int i = 0; i < result.Length; i++) result[i] = path[0];
-                return result;
-            }
-            int edge = 1;
-            double passed = 0.0;
-            for (int i = 0; i < result.Length; i++)
-            {
-                double wanted = TotalLength * i / (result.Length - 1.0);
-                while (edge < path.Count - 1 &&
-                    passed + Vec2.Distance(path[edge - 1], path[edge]) < wanted)
-                {
-                    passed += Vec2.Distance(path[edge - 1], path[edge]);
-                    edge++;
-                }
-                double length = Vec2.Distance(path[edge - 1], path[edge]);
-                double local = length < 0.0001 ? 0.0 : (wanted - passed) / length;
-                result[i] = Vec2.Lerp(path[edge - 1], path[edge], local);
-            }
-            return result;
-        }
-
         private static void EvaluateCorner(Vec2 a, Vec2 b, Vec2 corner,
             ref Vec2 best, ref double bestLength)
         {

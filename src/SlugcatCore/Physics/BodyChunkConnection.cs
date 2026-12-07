@@ -43,7 +43,6 @@ namespace RainWorldDesktopPet.Physics
                 distance = Math.Min(value, maximumDistance);
             }
         }
-        public double MaximumDistance { get { return maximumDistance; } }
         public BodyChunkConnectionType Type;
         public double Elasticity;
         public double WeightSymmetry;

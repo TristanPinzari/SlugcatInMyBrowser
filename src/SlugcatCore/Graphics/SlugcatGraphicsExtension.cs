@@ -99,7 +99,6 @@ namespace RainWorldDesktopPet.Graphics
 
         public string Name { get { return "AxolotlGills"; } }
         public int SpriteCount { get { return 12; } }
-        public BodyPart[] ScaleObjects { get { return scales; } }
         public double[] Lengths { get { return lengths; } }
 
         public void Step(Slugcat slugcat, Vec2 lookDirection)

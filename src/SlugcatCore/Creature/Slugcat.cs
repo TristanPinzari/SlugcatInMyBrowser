@@ -342,38 +342,6 @@ namespace RainWorldDesktopPet.Creature
             return (int)MathUtil.Lerp(40.0, 140.0, Math.Pow(amount, 2.5));
         }
 
-        public Vec2 ApplyMovingSurfaceDelta(DesktopCollisionWorld world)
-        {
-            if (State.BodyMode == BodyModeIndex.WallClimb)
-            {
-                BodyChunk wallChunk = BodyChunks[0].WallSurfaceId != 0 ? BodyChunks[0] : BodyChunks[1];
-                if (wallChunk.WallSurfaceId != 0)
-                {
-                    Vec2 wallDelta = world.GetSurfaceMovement(wallChunk.WallSurfaceId, wallChunk.WallSurfaceKind);
-                    for (int i = 0; i < BodyChunks.Length; i++)
-                    {
-                        BodyChunks[i].Position += wallDelta;
-                        BodyChunks[i].LastPosition += wallDelta;
-                    }
-                    return wallDelta;
-                }
-            }
-
-            Vec2 primaryDelta = world.GetSurfaceMovement(PrimarySupportingSurfaceId);
-            if (primaryDelta.LengthSquared > 0.000001)
-            {
-                // A connected player is one physical object. Carry both chunks
-                // by the selected supporting HWND transform so the window move
-                // cannot split the body before the next connection solve.
-                for (int i = 0; i < BodyChunks.Length; i++)
-                {
-                    BodyChunks[i].Position += primaryDelta;
-                    BodyChunks[i].LastPosition += primaryDelta;
-                }
-            }
-            return primaryDelta;
-        }
-
         public int PickChunk(Vec2 point, double extraRadius)
         {
             int best = -1;
@@ -560,13 +528,6 @@ namespace RainWorldDesktopPet.Creature
             }
             Appearance.SetPupScale(BodyProportionScale);
             SetSelectedProfile(profile);
-        }
-
-        public void SetVariant(SlugcatVariant variant)
-        {
-            Appearance = SlugcatAppearance.For(variant);
-            Appearance.SetPupScale(BodyProportionScale);
-            SetSelectedProfile(SlugcatProfiles.Get(variant));
         }
 
         private void SetSelectedProfile(SlugcatProfile profile)

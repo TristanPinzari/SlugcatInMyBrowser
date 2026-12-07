@@ -44,13 +44,6 @@ namespace RainWorldDesktopPet.Core
             return current + Math.Sign(target - current) * maximumDelta;
         }
 
-        public static double SmoothStep(double from, double to, double amount)
-        {
-            amount = Clamp01(amount);
-            amount = amount * amount * (3.0 - 2.0 * amount);
-            return Lerp(from, to, amount);
-        }
-
         public static Vec2 Direction(Vec2 from, Vec2 to)
         {
             return (to - from).Normalized;

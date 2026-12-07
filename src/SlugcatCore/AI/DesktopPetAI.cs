@@ -64,23 +64,6 @@ namespace RainWorldDesktopPet.AI
         FakeJump
     }
 
-    public enum DesktopPetCommand
-    {
-        Stop,
-        Move,
-        FollowMouse
-    }
-
-    public enum FollowCommandVariation
-    {
-        None,
-        BriefPause,
-        BriefCrouch,
-        ShortDetour,
-        ObserveMouse,
-        LookAway
-    }
-
     public sealed class PlatformTransitionPlan
     {
         public PlatformTransitionMode Mode;
@@ -212,12 +195,6 @@ namespace RainWorldDesktopPet.AI
         private readonly double[] utilityScores =
             new double[UtilityCandidates.Length];
         private readonly UtilityContext utilityContext = new UtilityContext();
-        private DesktopBehavior topUtility1;
-        private DesktopBehavior topUtility2;
-        private DesktopBehavior topUtility3;
-        private double topUtilityScore1;
-        private double topUtilityScore2;
-        private double topUtilityScore3;
 
         private AIDestinationKind destinationKind;
         private Vec2 intentTarget;
@@ -228,11 +205,6 @@ namespace RainWorldDesktopPet.AI
         private MicroBehavior microBehavior;
         private int microTicksRemaining;
         private int microCooldownTicks;
-        private FollowCommandVariation followCommandVariation;
-        private int followVariationTicks;
-        private int followVariationCountdown;
-        private int followJumpHoldTicks;
-        private int followJumpCooldownTicks;
 
         private int directionCommitmentTicks;
         private readonly int routePreferenceSalt;
@@ -362,87 +334,19 @@ namespace RainWorldDesktopPet.AI
             evaluationCountdown = evaluationPhase == 0 ? 0 : evaluationPhase + 1;
             Attention = new AttentionSystem();
             Behavior = DesktopBehavior.Idle;
-            Command = DesktopPetCommand.Move;
             TransitionPlan = new PlatformTransitionPlan();
         }
 
         public DesktopBehavior Behavior { get; private set; }
-        public DesktopPetCommand Command { get; private set; }
         public AttentionSystem Attention { get; private set; }
-        public UtilityContext LastContext { get; private set; }
-        public AttentionKind OriginalAttentionKind { get { return originalAttentionKind; } }
         public Vec2 OriginalAttentionTarget { get { return originalAttentionTarget; } }
         public bool MouseAttentionActive { get; private set; }
         public PlatformTransitionPlan TransitionPlan { get; private set; }
-        public SpearmasterActionState SpearmasterState { get { return spearmasterState; } }
         public double PersonalityEnergy { get { return personalityEnergy; } }
         public double PersonalityNervous { get { return personalityNervous; } }
         public double PersonalityAggression { get { return personalityAggression; } }
         public double PersonalityBravery { get { return personalityBravery; } }
         public double PersonalityDominance { get { return personalityDominance; } }
-        public SlugcatId AISlugcatId { get { return aiSlugcatId; } }
-        public AIMood CurrentMood { get { return mood; } }
-        public AIDestinationKind DestinationKind { get { return destinationKind; } }
-        public MicroBehavior CurrentMicroBehavior { get { return microBehavior; } }
-        public FollowCommandVariation CurrentFollowVariation
-        {
-            get { return followCommandVariation; }
-        }
-        public Vec2 IntentTarget { get { return intentTarget; } }
-        public double IntentTimeSeconds { get { return behaviorTicks * SimulationConstants.LogicStepSeconds; } }
-        public double IntentPreferredSeconds { get { return intentPreferredTicks * SimulationConstants.LogicStepSeconds; } }
-        public double Activity { get { return activity; } }
-        public double Curiosity { get { return curiosity; } }
-        public double Boredom { get { return boredom; } }
-        public double Restlessness { get { return restlessness; } }
-        public double Sleepiness { get { return sleepiness; } }
-        public double Playfulness { get { return playfulness; } }
-        public double AttentionDrive { get { return attentionDrive; } }
-        public double Confidence { get { return confidence; } }
-        public double TraitActivity { get { return traitActivity; } }
-        public double TraitCuriosity { get { return traitCuriosity; } }
-        public double TraitPlayfulness { get { return traitPlayfulness; } }
-        public double TraitRestlessness { get { return traitRestlessness; } }
-        public double TraitAttention { get { return traitAttention; } }
-        public double TraitConfidence { get { return traitConfidence; } }
-        public double TraitPatience { get { return traitPatience; } }
-        public double TraitImpulsiveness { get { return traitImpulsiveness; } }
-        public DesktopBehavior TopUtility1 { get { return topUtility1; } }
-        public DesktopBehavior TopUtility2 { get { return topUtility2; } }
-        public DesktopBehavior TopUtility3 { get { return topUtility3; } }
-        public double TopUtilityScore1 { get { return topUtilityScore1; } }
-        public double TopUtilityScore2 { get { return topUtilityScore2; } }
-        public double TopUtilityScore3 { get { return topUtilityScore3; } }
-
-        public void SetCommand(DesktopPetCommand command)
-        {
-            if (Command == command) return;
-            Command = command;
-            followCommandVariation = FollowCommandVariation.None;
-            followVariationTicks = 0;
-            followVariationCountdown = command == DesktopPetCommand.FollowMouse
-                ? 20 + random.Next(0, 41) : 0;
-            followJumpHoldTicks = 0;
-            followJumpCooldownTicks = 0;
-        }
-
-        // Allocates only when the debug overlay explicitly requests it. Release
-        // AI ticks never build this string.
-        public string GetDebugSummary()
-        {
-            return string.Format(
-                "AI type={0} mood={1} intent={2} time={3:0.00}/{4:0.00}s target={5} dest={6} micro={7}\n" +
-                "needs activity={8:0.00} curiosity={9:0.00} boredom={10:0.00} restless={11:0.00} sleep={12:0.00} playful={13:0.00} attention={14:0.00} confidence={15:0.00}\n" +
-                "traits activity={16:0.00} curiosity={17:0.00} playful={18:0.00} restless={19:0.00} attention={20:0.00} confidence={21:0.00} patience={22:0.00} impulse={23:0.00}\n" +
-                "utility {24}={25:0.000} | {26}={27:0.000} | {28}={29:0.000}",
-                aiSlugcatId, mood, Behavior, IntentTimeSeconds, IntentPreferredSeconds,
-                intentTarget, destinationKind, microBehavior, activity, curiosity,
-                boredom, restlessness, sleepiness, playfulness, attentionDrive,
-                confidence, traitActivity, traitCuriosity, traitPlayfulness,
-                traitRestlessness, traitAttention, traitConfidence, traitPatience,
-                traitImpulsiveness, topUtility1, topUtilityScore1, topUtility2,
-                topUtilityScore2, topUtility3, topUtilityScore3);
-        }
 
         public VirtualInput Step(Slugcat slugcat, DesktopCollisionWorld world, MouseTracker mouse)
         {
@@ -494,7 +398,6 @@ namespace RainWorldDesktopPet.AI
             UpdateExplorationTarget(slugcat, world, mouse, context);
             UpdateMicroBehavior(slugcat, mouse, context);
             UpdateWatcherVanish(slugcat, context);
-            LastContext = context;
 
             VirtualInput input = ProduceInput(slugcat, mouse, context);
             input = ApplyMicroBehavior(input, slugcat, context);
@@ -505,9 +408,7 @@ namespace RainWorldDesktopPet.AI
             if (TryProduceAbilityInput(slugcat, mouse, mouseAttention, context,
                 input, out abilityInput)) input = abilityInput;
 
-            input = ApplyDesktopCommand(input, slugcat, mouse, context);
             UpdateAttention(slugcat, mouse, context, mouseAttention);
-            ApplyDesktopCommandAttention(slugcat, mouse);
             Attention.Step();
             return input;
         }
@@ -1465,9 +1366,6 @@ namespace RainWorldDesktopPet.AI
             bool urgentClimb = Behavior != DesktopBehavior.ClimbWindow &&
                 context.WallContact && !context.Grounded;
 
-            topUtilityScore1 = topUtilityScore2 = topUtilityScore3 = 0.0;
-            topUtility1 = topUtility2 = topUtility3 = DesktopBehavior.Idle;
-
             double maximumScore = 0.0;
             double totalWeight = 0.0;
             for (int i = 0; i < UtilityCandidates.Length; i++)
@@ -1494,7 +1392,6 @@ namespace RainWorldDesktopPet.AI
                 if (score < 0.0) score = 0.0;
                 utilityScores[i] = score;
                 if (score > maximumScore) maximumScore = score;
-                UpdateTopUtilities(candidate, score);
             }
 
             if (maximumScore <= 0.0001) return;
@@ -1617,25 +1514,6 @@ namespace RainWorldDesktopPet.AI
             recentBehaviors[recentBehaviorCursor] = behavior;
             recentBehaviorCursor = (recentBehaviorCursor + 1) % RecentBehaviorCapacity;
             if (recentBehaviorCount < RecentBehaviorCapacity) recentBehaviorCount++;
-        }
-
-        private void UpdateTopUtilities(DesktopBehavior behavior, double score)
-        {
-            if (score > topUtilityScore1)
-            {
-                topUtility3 = topUtility2; topUtilityScore3 = topUtilityScore2;
-                topUtility2 = topUtility1; topUtilityScore2 = topUtilityScore1;
-                topUtility1 = behavior; topUtilityScore1 = score;
-            }
-            else if (score > topUtilityScore2)
-            {
-                topUtility3 = topUtility2; topUtilityScore3 = topUtilityScore2;
-                topUtility2 = behavior; topUtilityScore2 = score;
-            }
-            else if (score > topUtilityScore3)
-            {
-                topUtility3 = behavior; topUtilityScore3 = score;
-            }
         }
 
         private void EnterBehavior(Slugcat slugcat, DesktopBehavior next,
@@ -2265,151 +2143,6 @@ namespace RainWorldDesktopPet.AI
                 default:
                     return input;
             }
-        }
-
-        private VirtualInput ApplyDesktopCommand(VirtualInput autonomousInput,
-            Slugcat slugcat, MouseTracker mouse, UtilityContext context)
-        {
-            if (Command == DesktopPetCommand.Move) return autonomousInput;
-
-            // A stop command suppresses only locomotion intent. The AI, attention,
-            // breathing, blinking, voice controller, graphics, and physics all keep
-            // receiving their normal fixed-step updates.
-            if (Command == DesktopPetCommand.Stop || !slugcat.State.Conscious ||
-                slugcat.State.Dead || slugcat.State.StunCounter > 0)
-            {
-                followJumpHoldTicks = 0;
-                return VirtualInput.Neutral;
-            }
-
-            double horizontal = mouse.Position.X - slugcat.Center.X;
-            int towardMouse = Math.Abs(horizontal) <= 1.0
-                ? slugcat.State.Facing : (horizontal < 0.0 ? -1 : 1);
-            int uprightY = context.Grounded && !slugcat.State.Standing ? -1 : 0;
-            int horizontalInput = Math.Abs(horizontal) > 28.0 ? towardMouse : 0;
-
-            // A normal Player jump starts with jumpBoost=8. Retail consumes it
-            // only while the jump button remains held, so keep the virtual
-            // button down after takeoff instead of turning every follow jump
-            // into a one-tick tap.
-            if (followJumpHoldTicks > 0)
-            {
-                followJumpHoldTicks--;
-                if (followJumpHoldTicks == 0)
-                    followJumpCooldownTicks = 12 + random.Next(0, 9);
-                return new VirtualInput(horizontalInput, 0, true, false);
-            }
-
-            if (followJumpCooldownTicks > 0) followJumpCooldownTicks--;
-            UpdateFollowCommandVariation(context);
-
-            switch (followCommandVariation)
-            {
-                case FollowCommandVariation.BriefPause:
-                case FollowCommandVariation.ObserveMouse:
-                case FollowCommandVariation.LookAway:
-                    return VirtualInput.Neutral;
-                case FollowCommandVariation.BriefCrouch:
-                    return new VirtualInput(0, 1, false, false);
-                case FollowCommandVariation.ShortDetour:
-                    return new VirtualInput(-towardMouse, uprightY, false, false);
-            }
-
-            // Stay close without vibrating across the cursor. Vertical cursor
-            // movement requests the existing original jump path; no command moves
-            // BodyChunks directly.
-            double verticalToMouse = slugcat.Center.Y - mouse.Position.Y;
-            bool jump = followJumpCooldownTicks == 0 && context.Grounded &&
-                mouse.Position.Y < slugcat.Center.Y - 78.0 &&
-                (Math.Abs(horizontal) < 270.0 || context.ObstacleAhead);
-            if (jump)
-                followJumpHoldTicks = FollowJumpHoldDuration(
-                    verticalToMouse, context.ObstacleAhead);
-            return new VirtualInput(horizontalInput, uprightY, jump, false);
-        }
-
-        private static int FollowJumpHoldDuration(double verticalToMouse,
-            bool obstacleAhead)
-        {
-            // Six airborne hold ticks consume the full original 8 -> 0
-            // jumpBoost sequence (1.5 per tick). Smaller height differences
-            // retain shorter, less dramatic jumps for natural variation.
-            if (verticalToMouse >= 140.0) return 6;
-            if (verticalToMouse >= 100.0 || obstacleAhead) return 4;
-            return 2;
-        }
-
-        private void UpdateFollowCommandVariation(UtilityContext context)
-        {
-            if (followVariationTicks > 0)
-            {
-                followVariationTicks--;
-                if (followVariationTicks == 0)
-                {
-                    followCommandVariation = FollowCommandVariation.None;
-                    followVariationCountdown = 68 + random.Next(0, 125);
-                }
-                return;
-            }
-
-            if (followVariationCountdown > 0)
-            {
-                followVariationCountdown--;
-                return;
-            }
-
-            double pick = random.NextDouble();
-            if (pick < 0.25)
-            {
-                followCommandVariation = FollowCommandVariation.BriefPause;
-                followVariationTicks = 5 + random.Next(0, 14);
-            }
-            else if (pick < 0.45 && context.Grounded)
-            {
-                followCommandVariation = FollowCommandVariation.BriefCrouch;
-                followVariationTicks = 9 + random.Next(0, 22);
-            }
-            else if (pick < 0.67)
-            {
-                followCommandVariation = FollowCommandVariation.ShortDetour;
-                followVariationTicks = 6 + random.Next(0, 15);
-            }
-            else if (pick < 0.88)
-            {
-                followCommandVariation = FollowCommandVariation.ObserveMouse;
-                followVariationTicks = 9 + random.Next(0, 28);
-            }
-            else
-            {
-                followCommandVariation = FollowCommandVariation.LookAway;
-                followVariationTicks = 7 + random.Next(0, 20);
-            }
-        }
-
-        private void ApplyDesktopCommandAttention(Slugcat slugcat,
-            MouseTracker mouse)
-        {
-            if (Command != DesktopPetCommand.FollowMouse) return;
-
-            bool canLook = slugcat.State.Conscious && !slugcat.State.Dead &&
-                slugcat.State.StunCounter < 1;
-            if (!canLook)
-            {
-                MouseAttentionActive = false;
-                return;
-            }
-
-            if (followCommandVariation == FollowCommandVariation.LookAway)
-            {
-                int away = mouse.Position.X < slugcat.Center.X ? 1 : -1;
-                Attention.SetTarget(AttentionKind.RandomPoint,
-                    slugcat.Center + new Vec2(away * 85.0, -16.0));
-                MouseAttentionActive = false;
-                return;
-            }
-
-            Attention.SetTarget(AttentionKind.Mouse, mouse.Position);
-            MouseAttentionActive = true;
         }
 
         private void UpdateAttention(Slugcat slugcat, MouseTracker mouse,

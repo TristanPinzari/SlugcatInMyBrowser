@@ -249,22 +249,12 @@ namespace RainWorldDesktopPet.Creature
                 4.0, 3.0, 4.0, 2.5),
             "Vanish", delegate(Slugcat s) { return new WatcherAbilityController(s); });
 
-        private static readonly IList<SlugcatProfile> standard = Array.AsReadOnly(
-            new SlugcatProfile[] {
-            White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint
-        });
-
         private static readonly IList<SlugcatProfile> all = Array.AsReadOnly(
             new SlugcatProfile[] {
             White, Yellow, Red, Gourmand, Artificer, SpearMaster, Rivulet, Saint, Inv, Watcher
         });
 
         public static IList<SlugcatProfile> All { get { return all; } }
-
-        public static IList<SlugcatProfile> Selectable(bool invUnlocked)
-        {
-            return invUnlocked ? all : standard;
-        }
 
         public static SlugcatProfile Get(SlugcatId id)
         {
@@ -303,24 +293,6 @@ namespace RainWorldDesktopPet.Creature
             }
             return Enum.TryParse(value, true, out id) &&
                 Enum.IsDefined(typeof(SlugcatId), id);
-        }
-
-        public static string SelectionLabel(SlugcatId id)
-        {
-            switch (id)
-            {
-                case SlugcatId.White: return "Survivor";
-                case SlugcatId.Yellow: return "Monk";
-                case SlugcatId.Red: return "Hunter";
-                case SlugcatId.Gourmand: return "Gourmand";
-                case SlugcatId.Artificer: return "Artificer";
-                case SlugcatId.SpearMaster: return "SpearMaster";
-                case SlugcatId.Rivulet: return "Rivulet";
-                case SlugcatId.Saint: return "Saint";
-                case SlugcatId.Inv: return "Inv";
-                case SlugcatId.Watcher: return "Watcher";
-                default: return Get(id).DisplayName;
-            }
         }
 
         private static SlugcatProfile Build(SlugcatId id, string name,

@@ -34,7 +34,6 @@ namespace RainWorldDesktopPet.Desktop
             PreviousWindowBounds = previousWindowBounds;
             CurrentWindowBounds = currentWindowBounds;
             MissingRefreshes = missingRefreshes;
-            MovementDelta = Vec2.Zero;
         }
 
         public readonly long Id;
@@ -44,7 +43,6 @@ namespace RainWorldDesktopPet.Desktop
         public Rectangle PreviousWindowBounds { get; private set; }
         public Rectangle CurrentWindowBounds { get; private set; }
         public readonly int MissingRefreshes;
-        public Vec2 MovementDelta { get; internal set; }
 
         internal void ApplyWindowTranslation(Rectangle previousWindowBounds,
             Rectangle currentWindowBounds, int desktopDeltaX, int desktopDeltaY)
@@ -53,8 +51,6 @@ namespace RainWorldDesktopPet.Desktop
                 Bounds.Y + desktopDeltaY, Bounds.Width, Bounds.Height);
             PreviousWindowBounds = previousWindowBounds;
             CurrentWindowBounds = currentWindowBounds;
-            MovementDelta = DesktopWorldTransform.ToSimulationDelta(
-                new Vec2(desktopDeltaX, desktopDeltaY));
         }
 
         public bool IsHorizontal
@@ -103,9 +99,5 @@ namespace RainWorldDesktopPet.Desktop
         public double Left { get { return DesktopWorldTransform.ToSimulationLength(Bounds.Left); } }
         public double Right { get { return DesktopWorldTransform.ToSimulationLength(Bounds.Right); } }
         public double Bottom { get { return DesktopWorldTransform.ToSimulationLength(Bounds.Bottom); } }
-        public Vec2 MovementVelocity
-        {
-            get { return MovementDelta / SimulationConstants.WindowRefreshSeconds; }
-        }
     }
 }

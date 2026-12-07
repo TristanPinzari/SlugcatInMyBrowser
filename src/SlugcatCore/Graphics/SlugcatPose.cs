@@ -147,18 +147,6 @@ namespace RainWorldDesktopPet.Graphics
         public Color VisualHipsColor = Color.White;
         public Color VisualLegsColor = Color.White;
         public Color VisualTailColor = Color.White;
-        public bool HasCustomBodyColor;
-        public bool HasCustomFaceColor;
-        public bool HasCustomHeadColor;
-        public bool HasCustomArmsColor;
-        public bool HasCustomHipsColor;
-        public bool HasCustomLegsColor;
-        public bool HasCustomTailColor;
-        public bool HasCustomFaceScarColor;
-        public bool HasCustomGillsColor;
-        public bool HasCustomTailSpecklesColor;
-        public bool HasCustomAscensionColor;
-        public bool HasCustomPixelColor;
         public string BodyElement = "BodyA";
         public string HipsElement = "HipsA";
         public double VisualBodyScale = 1.0;
@@ -238,11 +226,6 @@ namespace RainWorldDesktopPet.Graphics
 
         // Character-local graphics are scaled around CharacterOrigin. World objects
         // must keep their desktop position instead of inheriting later Slugcat motion.
-        public Vec2 ToRenderedStaticWorld(Vec2 point)
-        {
-            return DesktopWorldTransform.ToDesktop(point);
-        }
-
         // Convert a world-space point into the coordinate space consumed by the
         // current character transform. After CharacterRenderScale is applied, the
         // point lands at DesktopWorldTransform.ToDesktop(point) regardless of size.

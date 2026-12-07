@@ -254,7 +254,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     resize();
     on("resize", resize);
 
-    // Pointer: tracked for attention/Follow Me, and used for picking up.
+    // Pointer: tracked so the Slugcats can notice and follow it, and used for picking up.
     let pointerX = 0, pointerY = 0, buttons = 0, pressed = false, dragging = false;
     const track = (e: PointerEvent) => {
       pointerX = e.clientX;

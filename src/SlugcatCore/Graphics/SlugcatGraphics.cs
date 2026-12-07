@@ -50,8 +50,6 @@ namespace RainWorldDesktopPet.Graphics
         private double lastWallClimbBlend;
         private bool leftFoot;
         private int previousAnimationFrame;
-        private readonly Dictionary<string, Color> partColors =
-            new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase);
 
         public SlugcatGraphics(Slugcat slugcat)
             : this(slugcat, slugcat.SelectedSlugcat.Graphics, null)
@@ -107,10 +105,9 @@ namespace RainWorldDesktopPet.Graphics
             }
         }
 
+        /// <summary>The body color, or the eye color for "Face", from the character's profile.</summary>
         public Color GetPartColor(string part)
         {
-            Color color;
-            if (partColors.TryGetValue(part, out color)) return color;
             SlugcatVisualProfile compatibility =
                 SlugcatVisualProfiles.FromGraphics(graphicsProfile);
             Color body = compatibility != null
@@ -118,22 +115,6 @@ namespace RainWorldDesktopPet.Graphics
                 : graphicsProfile.BodyColor;
             return string.Equals(part, "Face", StringComparison.OrdinalIgnoreCase)
                 ? graphicsProfile.EyeColor : body;
-        }
-
-        public bool HasCustomPartColor(string part)
-        {
-            return !string.IsNullOrWhiteSpace(part) && partColors.ContainsKey(part);
-        }
-
-        public void SetPartColor(string part, Color color)
-        {
-            if (string.IsNullOrWhiteSpace(part)) return;
-            partColors[part] = Color.FromArgb(255, color.R, color.G, color.B);
-        }
-
-        public void ClearPartColors()
-        {
-            partColors.Clear();
         }
 
         public void SetGraphicsProfile(SlugcatGraphicsProfile profile, ISpriteCatalog sourceAtlas)
@@ -669,18 +650,6 @@ namespace RainWorldDesktopPet.Graphics
             pose.VisualHipsColor = GetPartColor("Hips");
             pose.VisualLegsColor = GetPartColor("Legs");
             pose.VisualTailColor = GetPartColor("Tail");
-            pose.HasCustomBodyColor = HasCustomPartColor("Body");
-            pose.HasCustomFaceColor = HasCustomPartColor("Face");
-            pose.HasCustomHeadColor = HasCustomPartColor("Head");
-            pose.HasCustomArmsColor = HasCustomPartColor("Arms");
-            pose.HasCustomHipsColor = HasCustomPartColor("Hips");
-            pose.HasCustomLegsColor = HasCustomPartColor("Legs");
-            pose.HasCustomTailColor = HasCustomPartColor("Tail");
-            pose.HasCustomFaceScarColor = HasCustomPartColor("FaceScar");
-            pose.HasCustomGillsColor = HasCustomPartColor("Gills");
-            pose.HasCustomTailSpecklesColor = HasCustomPartColor("TailSpeckles");
-            pose.HasCustomAscensionColor = HasCustomPartColor("Ascension");
-            pose.HasCustomPixelColor = HasCustomPartColor("Pixel");
             pose.BodyElement = graphicsProfile.BodyElement;
             pose.HipsElement = graphicsProfile.HipsElement;
             pose.VisualBodyScale = compatibilityProfile.ResolveBodyScale(slugcat.Appearance);

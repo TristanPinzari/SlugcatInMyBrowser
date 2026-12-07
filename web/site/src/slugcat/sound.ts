@@ -94,10 +94,6 @@ export class SoundPlayer {
 
   constructor(private readonly api: SlugcatApi, private readonly baseUrl: string) {}
 
-  get isEnabled(): boolean {
-    return this.enabled;
-  }
-
   /**
    * The Slugcats on the page (character and pup look), so their ability
    * sounds and meow voices can be fetched before they're needed. Call when

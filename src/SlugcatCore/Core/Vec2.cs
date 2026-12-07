@@ -33,11 +33,6 @@ namespace RainWorldDesktopPet.Core
 
         public Vec2 Perpendicular { get { return new Vec2(-Y, X); } }
 
-        public PointF ToPointF()
-        {
-            return new PointF((float)X, (float)Y);
-        }
-
         public static Vec2 FromPoint(Point value)
         {
             return new Vec2(value.X, value.Y);

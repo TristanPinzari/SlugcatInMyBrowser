@@ -63,23 +63,14 @@ namespace RainWorldDesktopPet.Physics
         public DesktopCollisionSnapshot CurrentSnapshot { get { return currentSnapshot; } }
         public Rectangle VirtualBounds { get { return virtualBounds; } }
 
-        // Called once before draining a coalesced WinEvent batch. Clearing the
-        // existing values prevents a movement belonging to a different HWND
-        // from being applied twice when several windows report in one frame.
+        // Called once before applying a batch of moved elements. Clearing the
+        // previous deltas prevents a movement belonging to a different element
+        // from being applied twice when several move in one frame.
         internal void BeginLiveWindowTranslationBatch()
         {
             latestDeltas.Clear();
             latestLeftWallDeltas.Clear();
             latestRightWallDeltas.Clear();
-            IList<DesktopSurface> snapshotSurfaces = currentSnapshot.Surfaces;
-            for (int i = 0; i < snapshotSurfaces.Count; i++)
-            {
-                DesktopSurfaceKind kind = snapshotSurfaces[i].Kind;
-                if (kind == DesktopSurfaceKind.WindowTop ||
-                    kind == DesktopSurfaceKind.WindowLeftWall ||
-                    kind == DesktopSurfaceKind.WindowRightWall)
-                    snapshotSurfaces[i].MovementDelta = Vec2.Zero;
-            }
         }
 
         internal LiveWindowTranslationResult ApplyLiveWindowTranslation(IntPtr handle)
@@ -232,13 +223,13 @@ namespace RainWorldDesktopPet.Physics
                 latestLeftWallDeltas[id] = DesktopWorldTransform.ToSimulationDelta(leftDelta);
                 latestRightWallDeltas[id] = DesktopWorldTransform.ToSimulationDelta(rightDelta);
                 AddVisibleHorizontalSurfaces(id, DesktopSurfaceKind.WindowTop, window.CurrentBounds,
-                    window.CurrentBounds.Top, window.Label, topDelta, higherZBounds,
+                    window.CurrentBounds.Top, window.Label, higherZBounds,
                     window.PreviousBounds, window.CurrentBounds, window.MissingRefreshes);
                 AddVisibleVerticalSurfaces(id, DesktopSurfaceKind.WindowLeftWall, window.CurrentBounds,
-                    window.CurrentBounds.Left, window.Label, leftDelta, higherZBounds,
+                    window.CurrentBounds.Left, window.Label, higherZBounds,
                     window.PreviousBounds, window.CurrentBounds, window.MissingRefreshes);
                 AddVisibleVerticalSurfaces(id, DesktopSurfaceKind.WindowRightWall, window.CurrentBounds,
-                    window.CurrentBounds.Right - 1, window.Label, rightDelta, higherZBounds,
+                    window.CurrentBounds.Right - 1, window.Label, higherZBounds,
                     window.PreviousBounds, window.CurrentBounds, window.MissingRefreshes);
                 higherZBounds.Add(window.CurrentBounds);
             }
@@ -311,7 +302,7 @@ namespace RainWorldDesktopPet.Physics
         }
 
         private void AddVisibleHorizontalSurfaces(long id, DesktopSurfaceKind kind, Rectangle bounds,
-            int y, string label, Vec2 delta, IList<Rectangle> occluders,
+            int y, string label, IList<Rectangle> occluders,
             Rectangle previousBounds, Rectangle currentBounds, int missingRefreshes)
         {
             List<SurfaceSpan> spans = new List<SurfaceSpan>(4);
@@ -346,13 +337,12 @@ namespace RainWorldDesktopPet.Physics
                             ? SimulationConstants.WindowPlatformThicknessDesktopPixels
                             : 1)), label,
                     previousBounds, currentBounds, missingRefreshes);
-                surface.MovementDelta = DesktopWorldTransform.ToSimulationDelta(delta);
                 surfaces.Add(surface);
             }
         }
 
         private void AddVisibleVerticalSurfaces(long id, DesktopSurfaceKind kind, Rectangle bounds,
-            int x, string label, Vec2 delta, IList<Rectangle> occluders,
+            int x, string label, IList<Rectangle> occluders,
             Rectangle previousBounds, Rectangle currentBounds, int missingRefreshes)
         {
             List<SurfaceSpan> spans = new List<SurfaceSpan>(4);
@@ -389,7 +379,6 @@ namespace RainWorldDesktopPet.Physics
                 Rectangle segment = Rectangle.FromLTRB(x, spans[i].Start, x + 1, spans[i].End);
                 DesktopSurface surface = new DesktopSurface(id, kind, segment, label,
                     previousBounds, currentBounds, missingRefreshes);
-                surface.MovementDelta = DesktopWorldTransform.ToSimulationDelta(delta);
                 surfaces.Add(surface);
             }
         }
