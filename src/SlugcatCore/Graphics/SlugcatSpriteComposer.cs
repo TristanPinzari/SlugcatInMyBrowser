@@ -47,6 +47,8 @@ namespace RainWorldDesktopPet.Graphics
     public static class SlugcatSpriteComposer
     {
         public static readonly Color OutlineColor = Color.FromArgb(255, 28, 39, 51);
+        /// <summary>A Spearmaster needle that is no longer fresh fades to this: pretty much black, as in Downpour.</summary>
+        public static readonly Color SpentNeedleColor = Color.FromArgb(255, 8, 8, 10);
         public const int OriginalTailMeshVertexCount = 15;
         public const int OriginalTailMeshTriangleCount = 13;
 
@@ -177,7 +179,7 @@ namespace RainWorldDesktopPet.Graphics
 
                 Color needleColor = spear.NeedleHasConnection
                     ? Color.White
-                    : LerpColor(OutlineColor, Color.White, spear.NeedleFadeFraction);
+                    : LerpColor(SpentNeedleColor, Color.White, spear.NeedleFadeFraction);
                 needleColor = Color.FromArgb((int)Math.Round(
                     needleColor.A * spearOpacity), needleColor);
                 string element = "BioSpear" + (spear.NeedleType + 1);

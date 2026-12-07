@@ -489,6 +489,13 @@ namespace RainWorldDesktopPet.Physics
 
         private void ChangeMode(DesktopSpearMode mode)
         {
+            // A needle is only "fresh" until it misses: one that lands anywhere
+            // other than a creature (a wall, the ground, a bounce) loses its
+            // connection to Spearmaster and fades to black over NeedleFadeMaximum
+            // ticks, as inactive needles do in Downpour. (Creature hits go
+            // through HitCreature, which handles the connection itself.)
+            if (mode == DesktopSpearMode.Free || mode == DesktopSpearMode.StuckInWall)
+                DisconnectNeedle();
             Mode = mode;
             stillTicks = 0;
             if (mode != DesktopSpearMode.Free) spinning = false;
