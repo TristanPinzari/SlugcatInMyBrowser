@@ -26,6 +26,8 @@ namespace RainWorldDesktopPet.Core
         private Vec2 lastVisibleCenter;
         private bool hasVisibleCenter;
         private SlugcatSize size = SlugcatSize.Large;
+        // Separate from the AI's random stream, so meowing never changes behavior.
+        private readonly Random meowRandom = new Random();
 
         /// <param name="spawn">Hips position in simulation units.</param>
         /// <param name="aiSeed">Seed for personality and decisions; vary per pet.</param>
@@ -207,6 +209,23 @@ namespace RainWorldDesktopPet.Core
             if (Vec2.Distance(simulationPoint, Graphics.Head.Position) < 17.0)
                 return Slugcat.Grab(Slugcat.BodyChunks[0].Position);
             return false;
+        }
+
+        /// <summary>
+        /// Push To Meow's meow: the face animation (blink and glance up; a tail
+        /// wiggle for Spearmaster) always plays, and a meow sound event goes to
+        /// the audio sink if one is attached. The event ID is
+        /// "@meow/&lt;character&gt;/&lt;adult|pup&gt;/&lt;short|long&gt;", where character is
+        /// the game's name (White, Yellow, Spear, ...); the page resolves it to
+        /// the mod's voice for that character.
+        /// </summary>
+        public void Meow()
+        {
+            bool shortMeow = meowRandom.Next(2) == 0;
+            Graphics.TriggerMeowAnimation(shortMeow);
+            Slugcat.EmitSound("@meow/" + Slugcat.SelectedSlugcat.Graphics.OriginalSlugcatId + "/" +
+                (Slugcat.PupAppearance ? "pup" : "adult") + "/" + (shortMeow ? "short" : "long"),
+                Slugcat.Center, 1.0, 1.0, 0);
         }
 
         /// <summary>Drops the Slugcat with the pointer's current momentum.</summary>

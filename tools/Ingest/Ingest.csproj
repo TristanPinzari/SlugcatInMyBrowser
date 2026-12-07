@@ -22,4 +22,8 @@
     <Compile Include="..\..\src\SlugcatCore\RainWorld\AtlasElement.cs" Link="Shared\AtlasElement.cs" />
     <Compile Include="..\..\src\SlugcatCore\RainWorld\SimmAtlasFile.cs" Link="Shared\SimmAtlasFile.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Fmod5Sharp" Version="3.1.0" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+  </ItemGroup>
 </Project>

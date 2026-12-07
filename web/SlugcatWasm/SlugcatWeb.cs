@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
 using RainWorldDesktopPet.Core;
@@ -57,6 +58,9 @@ namespace SlugcatWasm
         private static double floorY;
         /// <summary>How far above the floor a body still counts as standing on it (simulation units).</summary>
         private const double FloorRiderTolerance = 2.0;
+        /// <summary>Queues sound events for the page; attached to the pets only while sound is on.</summary>
+        private static readonly WebSoundSink sounds = new WebSoundSink();
+        private static bool soundEnabled;
         private static Vec2 pointer;
         private static bool pointerLeft;
         private static bool pointerRight;
@@ -102,6 +106,7 @@ namespace SlugcatWasm
         public static void SetViewport(double scrollX, double scrollY, int width, int height)
         {
             viewOrigin = new Vec2(scrollX, scrollY);
+            sounds.ViewOrigin = viewOrigin;
             if (!environment.SetView(scrollX, scrollY, width, height)) return;
             // Rebuild now (not at the next Frame) so the floor move below sees
             // the current ledges, including ones that just came into view.
@@ -184,7 +189,30 @@ namespace SlugcatWasm
             pets.Add(pet);
             petsById.Add(id, pet);
             petCollisions.Add(pet);
+            if (soundEnabled) pet.Slugcat.SetAudioSink(sounds, id.ToString(CultureInfo.InvariantCulture));
             return id;
+        }
+
+        /// <summary>
+        /// Sound on or off (off by default). While off, no sound events are
+        /// produced at all; while on, the page collects them with TakeSounds
+        /// after each Frame and plays them.
+        /// </summary>
+        [JSExport]
+        public static void SetSound(bool enabled)
+        {
+            if (soundEnabled == enabled) return;
+            soundEnabled = enabled;
+            foreach (KeyValuePair<int, PetSimulation> pair in petsById)
+                pair.Value.Slugcat.SetAudioSink(enabled ? sounds : null,
+                    pair.Key.ToString(CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>Sound events since the last call (format in WebSoundSink); "" if none.</summary>
+        [JSExport]
+        public static string TakeSounds()
+        {
+            return sounds.Take();
         }
 
         /// <summary>
@@ -221,6 +249,7 @@ namespace SlugcatWasm
             PetSimulation pet;
             if (!petsById.TryGetValue(id, out pet)) return;
             if (grabbed == pet) grabbed = null;
+            pet.Slugcat.SetAudioSink(null, null); // stops its sounds (loops) if sound is on
             pets.Remove(pet);
             petsById.Remove(id);
             petCollisions.Remove(pet);
@@ -299,7 +328,11 @@ namespace SlugcatWasm
             if (pressedSinceLastFrame) pointerPressedSinceFrame = true;
         }
 
-        /// <summary>True if viewport point (x, y) is on a Slugcat; that Slugcat is then held until PointerUp.</summary>
+        /// <summary>
+        /// True if viewport point (x, y) is on a Slugcat; that Slugcat is then
+        /// held until PointerUp, and meows (Push To Meow animation, plus the
+        /// sound when sound is on).
+        /// </summary>
         [JSExport]
         public static bool PointerDown(double x, double y)
         {
@@ -309,6 +342,7 @@ namespace SlugcatWasm
                 if (pets[i].HitTestSlugcat(screen) && pets[i].TryGrabSlugcat(screen))
                 {
                     grabbed = pets[i];
+                    grabbed.Meow();
                     return true;
                 }
             }

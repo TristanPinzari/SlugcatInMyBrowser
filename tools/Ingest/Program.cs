@@ -9,8 +9,10 @@ namespace SlugcatIngest
 {
     /// <summary>
     /// Extracts Rain World's player atlases (base + More Slugcats) from a local
-    /// install into .simmatlas files for the web page:
-    ///   dotnet run --project tools/Ingest [-- --rain-world "path"] [--out dir]
+    /// install into .simmatlas files for the web page, plus the Slugcat sound
+    /// effects into sound/ (skip with --no-sound):
+    ///   dotnet run --project tools/Ingest [-- --rain-world "path"] [--out dir] [--no-sound]
+    ///     [--push-to-meow "mod folder"]  (found automatically when installed)
     /// Default output: assets/ingested in the repository.
     /// </summary>
     internal static class Program
@@ -33,7 +35,8 @@ namespace SlugcatIngest
                 Console.WriteLine("Reading " + installation.ResourcesAssetsPath);
                 Directory.CreateDirectory(output);
                 Ingest(installation, output);
-                Console.WriteLine("Done. Run `npm run wasm` in web/site to copy the atlases into the page.");
+                if (!HasFlag(args, "--no-sound")) SoundIngest.Run(installation, output, Option(args, "--push-to-meow"));
+                Console.WriteLine("Done. Run `npm run wasm` in web/site to copy the atlases (and sounds) into the page.");
                 return 0;
             }
             catch (Exception exception)
@@ -114,6 +117,13 @@ namespace SlugcatIngest
             for (DirectoryInfo dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir != null; dir = dir.Parent)
                 if (Directory.Exists(Path.Combine(dir.FullName, "src", "SlugcatCore"))) return dir.FullName;
             return Directory.GetCurrentDirectory();
+        }
+
+        private static bool HasFlag(string[] args, string name)
+        {
+            foreach (string arg in args)
+                if (string.Equals(arg, name, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         private static string Option(string[] args, string name)

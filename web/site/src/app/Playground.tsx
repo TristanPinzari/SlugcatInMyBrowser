@@ -43,6 +43,8 @@ export default function Playground() {
   const [pupAvailable, setPupAvailable] = useState(false);
   const [maxPets, setMaxPets] = useState(DEFAULT_MAX_PETS);
   const [collide, setCollide] = useState(false);
+  // Off by default: the sound clips are only downloaded once this is ticked.
+  const [sound, setSound] = useState(false);
 
   const update = (key: string, change: Partial<PetConfig>) =>
     setPets((list) =>
@@ -68,6 +70,14 @@ export default function Playground() {
             onChange={(e) => setCollide(e.target.checked)}
           />{" "}
           Slugcats collide
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={sound}
+            onChange={(e) => setSound(e.target.checked)}
+          />{" "}
+          Sound
         </label>
         <button type="button" onClick={() => setPets([])}>
           {`Remove all (${pets.length})`}
@@ -127,6 +137,7 @@ export default function Playground() {
       <SlugcatLayer
         pets={pets}
         collide={collide}
+        sound={sound}
         onReady={({ pupAvailable, maxSlugcats }) => {
           setPupAvailable(pupAvailable);
           setMaxPets(maxSlugcats);

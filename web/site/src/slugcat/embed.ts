@@ -11,12 +11,15 @@
 //                  artificer, spearmaster, rivulet, saint, inv, watcher. Default: one Survivor.
 //   data-size      Default size: small, normal (default) or large.
 //   data-collide   Slugcats bump into each other ("true"/"false"; present = true).
-//   data-config    URL of the settings file (maxSlugcats, abilityRest, dropOff).
+//   data-sound     Sound effects on ("true"/"false"; present = true). Needs the
+//                  sound/ folder; overrides "sound" in the config. Default off.
+//   data-config    URL of the settings file (maxSlugcats, abilityRest, dropOff, sound).
 //                  Default: config.json next to slugcat.js.
 //   data-z-index   z-index of the overlay canvas (default 1000).
 //
-// The script finds its runtime, sprites and settings next to itself
-// (_framework/, atlas/, config.json), and exposes window.Slugcats (add, update, remove, removeAll, list, setCollide,
+// The script finds its runtime, sprites, settings and (optional) sounds next to
+// itself (_framework/, atlas/, config.json, sound/), and exposes window.Slugcats
+// (add, update, remove, removeAll, list, setCollide, setSound, setSoundVolume,
 // ready, destroy) for controlling it from code.
 import {
   parseSlugcatId,
@@ -53,6 +56,8 @@ function start(): void {
       ? new URL(data.config, window.location.href).href
       : new URL("config.json", baseUrl).href,
     collide: flag(data.collide),
+    // Absent: the config decides (off by default).
+    sound: data.sound === undefined ? undefined : flag(data.sound),
     zIndex: Number.isFinite(zIndex) ? zIndex : undefined,
     onStatus: (message) => {
       if (message.startsWith("Slugcat failed") || message.startsWith("No atlases"))

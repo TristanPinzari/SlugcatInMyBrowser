@@ -1,0 +1,3789 @@
+{
+  "masterVolume": 6,
+  "volumeExponent": 1.8,
+  "sounds": {
+    "Fire_Spear_Explode": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 2.5,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.8,
+            0.8
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "ScavSpearBang.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SM_Spear_Grab": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 2.6,
+      "choices": [
+        {
+          "volume": [
+            0.25,
+            0.25
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "smSpearGrab.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SM_Spear_Pull": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 2.6,
+      "choices": [
+        {
+          "volume": [
+            0.25,
+            0.25
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "smSpearPull.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.25,
+            0.25
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "smSpearPull2.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowCoarse": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarse8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowCoarseShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowCoarseShort8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowFat": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFat8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowFatShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowFatShort8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowNormal": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormal8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowNormalShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowNormalShort8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowPup": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPup8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowPupShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowPupShort8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowRivuletA": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletA8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowRivuletAShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowRivuletAShort8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowSaint": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhispery8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowSaintShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWhisperyShort8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowSofanthiel": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSofanthiel.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowSofanthielShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSofanthielShort.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowSpear": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpear1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpear2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpear3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpear4.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowSpearShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpearShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpearShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpearShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowSpearShort4.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowWatcher": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher7.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcher8.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "SlugcatMeowWatcherShort": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort1.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort2.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort3.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort4.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort5.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort6.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            0.9,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "MeowWatcherShort7.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Crawling_Step": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1A.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1B.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1C.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1H.wav",
+              "gain": 4
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Down_On_Fours": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1A.wav",
+              "gain": 4
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Flip_Jump": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3A.wav",
+              "gain": 0.4444
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3B.wav",
+              "gain": 0.4625
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3C.wav",
+              "gain": 0.4563
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3D.wav",
+              "gain": 0.5419
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3E.wav",
+              "gain": 0.4862
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3F.wav",
+              "gain": 0.3964
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3G.wav",
+              "gain": 0.456
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Flip3H.wav",
+              "gain": 0.6428
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Floor_Impact_Standard": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 0.4725,
+      "choices": [
+        {
+          "volume": [
+            0.2,
+            0.3
+          ],
+          "pitch": [
+            0.8,
+            1.2
+          ],
+          "files": [
+            {
+              "file": "thud3.wav",
+              "gain": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Floor_Impact_Stealthy": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 0.4725,
+      "choices": [
+        {
+          "volume": [
+            0.1,
+            0.1
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "thud3.wav",
+              "gain": 0.7974
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Normal_Jump": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jump2_1.wav",
+              "gain": 0.4044
+            },
+            {
+              "file": "jump2_2.wav",
+              "gain": 3.005
+            },
+            {
+              "file": "jump2_3.wav",
+              "gain": 3.2043
+            },
+            {
+              "file": "jump2_4.wav",
+              "gain": 2.3554
+            },
+            {
+              "file": "jump2_5.wav",
+              "gain": 2.9792
+            },
+            {
+              "file": "jump2_6.wav",
+              "gain": 3.0945
+            },
+            {
+              "file": "jump2_7.wav",
+              "gain": 3.4233
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Rocket_Jump": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jumpAir1B.wav",
+              "gain": 1.0263
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Roll_Finish": {
+      "playAll": true,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1L.wav",
+              "gain": 2.1003
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.2,
+            0.2
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "thud3.wav",
+              "gain": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Roll_Init": {
+      "playAll": true,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1J.wav",
+              "gain": 4
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.2,
+            0.2
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "thud3.wav",
+              "gain": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Roll_LOOP": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "thumpthumpthump.wav",
+              "gain": 0.4038
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Sectret_Super_Wall_Jump": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jumpAir1A.wav",
+              "gain": 1.1475
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jumpAir1B.wav",
+              "gain": 1.0263
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jumpAir1C.wav",
+              "gain": 1.2785
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jumpAir1D.wav",
+              "gain": 1.5772
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Stand_Up": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1J.wav",
+              "gain": 4
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1I.wav",
+              "gain": 4
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1K.wav",
+              "gain": 3.0537
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Step_A": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "walk3A.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Step_B": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "walk3B.wav",
+              "gain": 3.4057
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Terrain_Impact_Hard": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 2.2275,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            0.5,
+            2
+          ],
+          "files": [
+            {
+              "file": "bassOnly.wav",
+              "gain": 0.25
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Terrain_Impact_Light": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 2.2275,
+      "choices": [
+        {
+          "volume": [
+            0.1,
+            0.1
+          ],
+          "pitch": [
+            0.5,
+            2
+          ],
+          "files": [
+            {
+              "file": "tinyC2.wav",
+              "gain": 2.7135
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Terrain_Impact_Medium": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 2.2275,
+      "choices": [
+        {
+          "volume": [
+            0.15,
+            0.15
+          ],
+          "pitch": [
+            0.5,
+            2
+          ],
+          "files": [
+            {
+              "file": "thud3.wav",
+              "gain": 0.3843
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Throw_Spear": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            0.8,
+            1.2
+          ],
+          "files": [
+            {
+              "file": "Throw2A.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            0.8,
+            1.2
+          ],
+          "files": [
+            {
+              "file": "Throw2B.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            0.8,
+            1.2
+          ],
+          "files": [
+            {
+              "file": "Throw2C.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.4,
+            0.4
+          ],
+          "pitch": [
+            0.8,
+            1.2
+          ],
+          "files": [
+            {
+              "file": "Throw2D.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Slugcat_Wall_Jump": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1.35,
+      "choices": [
+        {
+          "volume": [
+            0.35,
+            0.35
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jump1A.wav",
+              "gain": 0.594
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.35,
+            0.35
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jump1B.wav",
+              "gain": 0.4106
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.35,
+            0.35
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jump1C.wav",
+              "gain": 0.4711
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.35,
+            0.35
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jump1D.wav",
+              "gain": 0.4028
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.35,
+            0.35
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "jump1E.wav",
+              "gain": 0.5143
+            }
+          ]
+        }
+      ]
+    },
+    "Spear_Bounce_Off_Wall": {
+      "playAll": true,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Wobble1A.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Clang1A.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Spear_Stick_In_Ground": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1G.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1H.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1L.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1M.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.6,
+            0.6
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "gravel1N.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Spear_Stick_In_Wall": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Clang2A.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Clang2B.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Clang2C.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Tube_Worm_Detach_Tongue_Terrain": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.2,
+            0.2
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Squish2G.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Tube_Worm_Shoot_Tongue": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Squish2A.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Squish2B.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Squish2D.wav",
+              "gain": 1
+            }
+          ]
+        },
+        {
+          "volume": [
+            0.3,
+            0.3
+          ],
+          "pitch": [
+            1,
+            1
+          ],
+          "files": [
+            {
+              "file": "Squish2H.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Tube_Worm_Tongue_Hit_Terrain": {
+      "playAll": false,
+      "volume": [
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1
+      ],
+      "silentChance": 0,
+      "rangeFactor": 1,
+      "gain": 1,
+      "choices": [
+        {
+          "volume": [
+            0.2,
+            0.2
+          ],
+          "pitch": [
+            0.8,
+            1.1
+          ],
+          "files": [
+            {
+              "file": "Squish1B.wav",
+              "gain": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "meows": {
+    "default": {
+      "shortMeow": "SlugcatMeowNormalShort",
+      "longMeow": "SlugcatMeowNormal",
+      "shortPup": "SlugcatMeowPupShort",
+      "longPup": "SlugcatMeowPup",
+      "volume": 0.85
+    },
+    "Rivulet": {
+      "shortMeow": "SlugcatMeowRivuletAShort",
+      "longMeow": "SlugcatMeowRivuletA",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 0.68
+    },
+    "Gourmand": {
+      "shortMeow": "SlugcatMeowFatShort",
+      "longMeow": "SlugcatMeowFat",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 0.9775
+    },
+    "Saint": {
+      "shortMeow": "SlugcatMeowSaintShort",
+      "longMeow": "SlugcatMeowSaint",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 0.85
+    },
+    "Watcher": {
+      "shortMeow": "SlugcatMeowWatcherShort",
+      "longMeow": "SlugcatMeowWatcher",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 0.85
+    },
+    "Inv": {
+      "shortMeow": "SlugcatMeowSofanthielShort",
+      "longMeow": "SlugcatMeowSofanthiel",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 0.85
+    },
+    "Artificer": {
+      "shortMeow": "SlugcatMeowCoarseShort",
+      "longMeow": "SlugcatMeowCoarse",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 1.02
+    },
+    "Spear": {
+      "shortMeow": "SlugcatMeowSpearShort",
+      "longMeow": "SlugcatMeowSpear",
+      "shortPup": null,
+      "longPup": null,
+      "volume": 0.4675
+    },
+    "White": {
+      "shortMeow": "SlugcatMeowNormalShort",
+      "longMeow": "SlugcatMeowNormal",
+      "shortPup": "SlugcatMeowPupShort",
+      "longPup": "SlugcatMeowPup",
+      "volume": 0.85
+    },
+    "Yellow": {
+      "shortMeow": "SlugcatMeowNormalShort",
+      "longMeow": "SlugcatMeowNormal",
+      "shortPup": "SlugcatMeowPupShort",
+      "longPup": "SlugcatMeowPup",
+      "volume": 0.85
+    },
+    "Red": {
+      "shortMeow": "SlugcatMeowNormalShort",
+      "longMeow": "SlugcatMeowNormal",
+      "shortPup": "SlugcatMeowPupShort",
+      "longPup": "SlugcatMeowPup",
+      "volume": 0.85
+    }
+  }
+}

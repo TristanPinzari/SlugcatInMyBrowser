@@ -2,6 +2,7 @@
 // copies what the page needs into public/slugcat/:
 //   public/slugcat/_framework/  .NET runtime + compiled simulation (dotnet.js entry)
 //   public/slugcat/atlas/       ingested sprite atlases (*.simmatlas), if present
+//   public/slugcat/sound/       ingested sound effects (*.wav + sounds.json), if present
 //
 //   node scripts/build-wasm.mjs               always rebuild
 //   node scripts/build-wasm.mjs --if-missing  only if public/slugcat is missing
@@ -51,4 +52,9 @@ if (atlases.length === 0) {
   console.warn("[wasm] No ingested atlases found; the Slugcat will be drawn procedurally.");
   console.warn("[wasm] From the repo root run `dotnet run --project tools/Ingest` once, then `npm run wasm`.");
 }
-console.log(`[wasm] Done: runtime + ${atlases.length} atlas file(s) in public/slugcat/.`);
+
+// Optional sound effects: only downloaded by the page when sound is turned on.
+const sounds = join(ingested, "sound");
+const hasSounds = existsSync(join(sounds, "sounds.json"));
+if (hasSounds) cpSync(sounds, join(target, "sound"), { recursive: true });
+console.log(`[wasm] Done: runtime + ${atlases.length} atlas file(s)${hasSounds ? " + sounds" : ""} in public/slugcat/.`);

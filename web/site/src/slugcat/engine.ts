@@ -5,6 +5,7 @@ import { AtlasImages } from "./atlas";
 import { loadConfig } from "./config";
 import { renderFrame } from "./renderer";
 import { DEFAULT_MAX_PETS, loadSlugcatRuntime, type SlugcatApi } from "./runtime";
+import { SoundPlayer } from "./sound";
 
 export type SlugcatId =
   | "white" | "yellow" | "red" | "gourmand"
@@ -88,10 +89,16 @@ export interface ReadyInfo {
 export interface StartOptions {
   /** URL of the slugcat folder (holding _framework/ and atlas/), ending in "/". */
   baseUrl: string;
-  /** Optional config file URL (maxSlugcats, abilityRest); none keeps the defaults. */
+  /** Optional config file URL (maxSlugcats, abilityRest, dropOff, sound); none keeps the defaults. */
   configUrl?: string | null;
   /** Slugcats bump into each other instead of passing through (default false). */
   collide?: boolean;
+  /**
+   * Sound effects on or off; overrides "sound.enabled" in the config (off by
+   * default). Needs the sound/ folder next to _framework/. Nothing is
+   * downloaded until sound is on and the visitor has clicked or pressed a key.
+   */
+  sound?: boolean;
   /** z-index of the overlay canvas (default 1000). */
   zIndex?: number;
   /** Status text for the page to show: loading, a problem, or "" when running. */
@@ -112,6 +119,10 @@ export interface SlugcatController {
   /** The current Slugcats, oldest first. */
   list(): KeyedSlugcat[];
   setCollide(enabled: boolean): void;
+  /** Sound effects on or off (see StartOptions.sound). */
+  setSound(enabled: boolean): void;
+  /** Sound volume, 0..1 (default "sound.volume" in the config, else 0.5). */
+  setSoundVolume(volume: number): void;
   /** Removes the overlay and stops the simulation. */
   destroy(): void;
 }
@@ -135,6 +146,10 @@ export function startSlugcats(options: StartOptions): SlugcatController {
   let api: SlugcatApi | null = null;
   let maxSlugcats = DEFAULT_MAX_PETS;
   let collide = options.collide ?? false;
+  // Sound: requests made before the config loads win over its defaults.
+  let player: SoundPlayer | null = null;
+  let soundWanted: boolean | undefined = options.sound;
+  let soundVolume: number | undefined;
   let destroyed = false;
   let frame = 0;
   let nextKey = 1;
@@ -181,6 +196,8 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       if (pet.size !== spec.size) api.SetSize(pet.id, (pet.size = spec.size));
       if (pet.pup !== spec.pup) api.SetPup(pet.id, (pet.pup = spec.pup));
     }
+    // So sound can fetch the ability sounds and meows of exactly these characters.
+    player?.setCharacters([...live.values()].map(({ slugcat, pup }) => ({ slugcat, pup })));
   };
 
   let resolveReady!: (info: ReadyInfo) => void;
@@ -221,6 +238,10 @@ export function startSlugcats(options: StartOptions): SlugcatController {
         [...live].map(([key, pet]) => [key, Array.from(runtime.GetPetState(pet.id))])),
     };
     status(atlases.count > 0 ? "" : "No atlases found: drawing the procedural Slugcat.");
+    player = new SoundPlayer(runtime, options.baseUrl);
+    player.setCharacters([...live.values()].map(({ slugcat, pup }) => ({ slugcat, pup })));
+    player.setVolume(soundVolume ?? config.sound.volume);
+    player.setEnabled(soundWanted ?? config.sound.enabled);
     resolveReady({ pupAvailable: runtime.CanUsePup(), maxSlugcats });
 
     // Canvas in device pixels so sprites stay crisp on high-DPI screens.
@@ -294,6 +315,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       runtime.SetPointer(pointerX, pointerY, (buttons & 1) !== 0, (buttons & 2) !== 0, pressed);
       pressed = false;
       renderFrame(ctx, runtime.Frame(elapsed, time / 1000), atlases, dpr);
+      player?.frame();
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -343,11 +365,22 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       collide = enabled;
       api?.SetPetCollision(enabled);
     },
+    setSound(enabled) {
+      soundWanted = enabled;
+      player?.setEnabled(enabled);
+    },
+    setSoundVolume(volume) {
+      soundVolume = volume;
+      player?.setVolume(volume);
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;
       cancelAnimationFrame(frame);
       removers.forEach((remove) => remove());
+      api?.SetSound(false);
+      player?.destroy();
+      player = null;
       // Clear the simulation so a later start begins empty.
       if (api) for (const pet of live.values()) api.RemovePet(pet.id);
       live.clear();

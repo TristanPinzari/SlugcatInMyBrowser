@@ -21,6 +21,10 @@ export interface SlugcatApi {
   RemovePet(id: number): void;
   /** Whether Slugcats bump into each other (off by default). */
   SetPetCollision(enabled: boolean): void;
+  /** Sound events on or off (off by default; while off, none are produced). */
+  SetSound(enabled: boolean): void;
+  /** Sound events since the last call, one per line (format in WebSoundSink.cs); "" if none. */
+  TakeSounds(): string;
   /** One ability-rest entry ("default" or a character); false for an unknown key. */
   SetAbilityRest(key: string, minSeconds: number, maxSeconds: number): boolean;
   /** One drop-off entry ("default" or a character); false for an unknown key. */

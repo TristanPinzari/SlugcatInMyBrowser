@@ -16,15 +16,18 @@ project, not affiliated with Videocult or Akupara Games.
 ## Requirements
 
 - Windows with a purchased, locally installed copy of **Rain World**, only to
-  (re-)extract the sprites; the extracted ones are committed in assets/ingested
+  (re-)extract the sprites and sound effects; the extracted ones are committed
+  in assets/ingested
 - [.NET 9 SDK](https://dotnet.microsoft.com/download)
 - Node.js 20 or later
 
 ## Getting started
 
 ```powershell
-# 1. Extract the Slugcat sprites from your Rain World install (once).
-#    Finds the game through Steam; otherwise pass --rain-world "<game folder>".
+# 1. Extract the Slugcat sprites and sound effects from your Rain World install
+#    (once). Finds the game through Steam; otherwise pass --rain-world "<game folder>".
+#    Add --no-sound to skip the sounds. Meows come from the Push To Meow mod, if
+#    installed (see "Meows" below).
 dotnet run --project tools/Ingest
 
 # 2. Install and run the site. The first run also builds the WebAssembly bundle.
@@ -53,7 +56,9 @@ Works on any site: plain HTML, React, Vue, WordPress and so on.
 
 1. **Get the `slugcat/` folder.** `npm run wasm` in `web/site` builds it into
    `web/site/public/slugcat/`: `slugcat.js`, the .NET runtime (`_framework/`),
-   the sprites (`atlas/`) and the settings (`config.json`).
+   the sprites (`atlas/`), the settings (`config.json`) and the optional sound
+   effects (`sound/`, see [Optional: sound](#optional-sound); you can leave it
+   out).
 2. **Put it where your site serves static files**: next to your `index.html`,
    or in `public/` (Next.js, Vite, Astro) or `static/` (SvelteKit, Hugo).
 3. **Add the script once**, in a layout shared by every page:
@@ -87,6 +92,52 @@ When you update to a newer `slugcat/` folder, its `config.json` has the
 default values again: copy your edited one back over it, or keep your settings
 outside the folder and point `data-config` at them.
 
+### Optional: sound
+
+The Slugcats can play Rain World's sound effects: footsteps, jumps, landings and
+their abilities. Sound is **off by default**, and while it's off it costs
+nothing: no sound files are downloaded and no sound work runs.
+
+1. Keep the `sound/` folder inside `slugcat/` (about 1.5 MB, or 4 MB with the
+   meows). If you never want
+   sound, you can delete it.
+2. Turn it on, either with `data-sound` on the script tag or with
+   `"sound": { "enabled": true }` in `config.json`. Set the volume there too
+   (`"volume"`, 0 to 1, default 0.5), or from code with `Slugcats.setSound(true)`
+   and `Slugcats.setSoundVolume(0.3)`.
+
+   ```html
+   <script src="/slugcat/slugcat.js" data-slugcats="survivor monk" data-sound defer></script>
+   ```
+
+Browsers block audio until the visitor has clicked or pressed a key on the page,
+so the sounds start (and the clips download) after their first interaction.
+Only the clips the page needs are downloaded: the shared movement sounds plus
+the abilities and meows of the characters on the page (a few hundred KB, not
+the whole folder), with more variations fetched as sounds get played.
+Sounds are panned left or right by where the Slugcat is on screen, and Slugcats
+scrolled far out of view are quieter. The clips are Rain World's audio, under
+the same terms as the sprites.
+
+#### Meows
+
+Picking up a Slugcat makes it meow, with the
+[Push To Meow](https://steamcommunity.com/sharedfiles/filedetails/?id=3257541402)
+mod's animation: a blink and a glance up (Spearmaster also wiggles its tail).
+Push To Meow is by andreweathan (idea and programming), cioss (meow sound
+design), vultumast and misname.
+The animation always plays. The meow *sound* comes from the mod itself, so it's
+only there if the mod was installed when the sounds were extracted:
+
+1. Subscribe to Push To Meow on the Steam Workshop (it doesn't need to be enabled
+   in the game).
+2. Run `dotnet run --project tools/Ingest` again (or point it at the mod with
+   `--push-to-meow "<mod folder>"`), then `npm run wasm`.
+
+Each character gets the mod's voice for it (pups included). The meow clips are
+the mod author's work: credit the mod, and ask its author before publishing them
+on your site.
+
 ### Script options
 
 | Attribute       | Meaning                                                                                                                                                                                                                                    |
@@ -94,6 +145,7 @@ outside the folder and point `data-config` at them.
 | `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`. Default: one Survivor |
 | `data-size`     | Default size: `small`, `normal` (default), `large`                                                                                                                                                                                         |
 | `data-collide`  | Slugcats bump into each other                                                                                                                                                                                                              |
+| `data-sound`    | Sound effects on (`data-sound="false"` forces them off); overrides `"sound"` in the config. Needs `sound/` (see [Optional: sound](#optional-sound))                                                                                         |
 | `data-config`   | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson))                                                                                                                               |
 | `data-z-index`  | z-index of the canvas (default 1000)                                                                                                                                                                                                       |
 
@@ -116,6 +168,8 @@ Slugcats.remove(key);
 Slugcats.removeAll();
 Slugcats.list(); // [{ key, slugcat, size, pup }, ...]
 Slugcats.setCollide(true);
+Slugcats.setSound(true); // starts after the visitor's first click or key press
+Slugcats.setSoundVolume(0.3); // 0..1
 await Slugcats.ready; // { pupAvailable, maxSlugcats }
 Slugcats.destroy(); // remove the overlay
 ```
@@ -147,6 +201,7 @@ that the loader skips, and you can add your own.
 ```json
 {
   "maxSlugcats": 8,
+  "sound": { "enabled": false, "volume": 0.5 },
   "abilityRest": {
     "default": { "minSeconds": 20, "maxSeconds": 45 },
     "artificer": { "minSeconds": 20, "maxSeconds": 45 },
@@ -162,6 +217,8 @@ that the loader skips, and you can add your own.
 ```
 
 - `maxSlugcats`: how many Slugcats can be active at once.
+- `sound`: whether sound effects start on (`enabled`, default `false`) and their
+  `volume` (0 to 1, default 0.5). See [Optional: sound](#optional-sound).
 - `abilityRest`: after an explosive jump, tongue shot, spear throw or (Watcher)
   vanishing, a Slugcat waits a random time in this range before using its
   ability again. `0`/`0` disables the rest.
@@ -184,11 +241,11 @@ Problems in the file are reported in the browser console and fall back to defaul
 `main`, at `https://<user>.github.io/<repo>/`.
 
 1. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Commit the extracted sprites in `assets/ingested/` (the build server has no
-   Rain World install to extract them from) and push.
+2. Commit the extracted sprites and sounds in `assets/ingested/` (the build
+   server has no Rain World install to extract them from) and push.
 
-Note that this makes Rain World's sprites public, in the repository and on the
-site.
+Note that this makes Rain World's sprites and sound effects public, in the
+repository and on the site.
 
 To try the exact Pages build locally: `$env:PAGES_BASE_PATH="/<repo>"; npm run build`
 in `web/site` produces `web/site/out/`, which expects to be served under `/<repo>/`.
@@ -200,9 +257,9 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | `src/SlugcatCore`      | The simulation: AI, movement, physics, collision, pose, draw order                                                                                                              |
 | `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API                                                                                                     |
 | `web/site`             | Next.js demo site                                                                                                                                                               |
-| `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper) |
-| `tools/Ingest`         | One-time sprite extraction from Rain World's `resources.assets`                                                                                                                 |
-| `assets/ingested`      | Extracted sprites (`*.simmatlas`), committed for the Pages build                                                                                                                |
+| `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
+| `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle)                                                          |
+| `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 
 Rain World and related names and assets belong to their respective owners. Only
 use sprites extracted from a copy of the game you own.

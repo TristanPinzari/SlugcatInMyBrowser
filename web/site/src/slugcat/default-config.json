@@ -5,6 +5,14 @@
   "// maxSlugcats": "How many Slugcats can be on the page at once. Extra ones are skipped (Slugcats.add returns null). A whole number, 1 or more. Default 8.",
   "maxSlugcats": 8,
 
+  "sound": {
+    "// what": "Rain World's sound effects (footsteps, jumps, landings, abilities). Off by default. Needs the sound folder next to slugcat.js.",
+    "// enabled": "true to start with sound on. Nothing is downloaded until sound is on AND the visitor has clicked or pressed a key (browsers block audio before that). The script's data-sound attribute overrides this.",
+    "// volume": "0 (silent) to 1 (full). Default 0.5.",
+    "enabled": false,
+    "volume": 0.5
+  },
+
   "abilityRest": {
     "// what": "After a Slugcat uses its ability on its own (Artificer's explosive jump, Saint's tongue, Spearmaster's spear throw, Watcher's vanishing), it rests before choosing to use it again.",
     "// minSeconds / maxSeconds": "Each rest is a random number of seconds between these two, nudged a little shorter or longer by the Slugcat's personality. Set both to 0 to let it use the ability as often as it likes. Default 20 to 45.",

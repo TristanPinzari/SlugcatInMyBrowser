@@ -31,6 +31,8 @@ function settings(value: object): Array<[string, unknown]> {
 export interface SlugcatConfig {
   /** How many Slugcats can be active at once. */
   maxSlugcats: number;
+  /** "sound": whether sound starts on, and its volume (0..1). */
+  sound: { enabled: boolean; volume: number };
 }
 
 /**
@@ -39,7 +41,7 @@ export interface SlugcatConfig {
  * logged to the console, never fatal.
  */
 export async function loadConfig(api: SlugcatApi, url: string | null): Promise<SlugcatConfig> {
-  const result: SlugcatConfig = { maxSlugcats: DEFAULT_MAX_PETS };
+  const result: SlugcatConfig = { maxSlugcats: DEFAULT_MAX_PETS, sound: { enabled: false, volume: 0.5 } };
   if (!url) return apply(api, result);
   const response = await fetch(url, { cache: "no-store" }).catch(() => null);
   if (!response?.ok) return apply(api, result);
@@ -62,11 +64,28 @@ export async function loadConfig(api: SlugcatApi, url: string | null): Promise<S
     } else if (key === "dropOff") {
       if (typeof value === "object" && value !== null) applyDropOff(api, value);
       else console.warn('config.json: "dropOff" must be an object.');
+    } else if (key === "sound") {
+      if (typeof value === "object" && value !== null) readSound(value, result.sound);
+      else console.warn('config.json: "sound" must be an object like { "enabled": true, "volume": 0.5 }.');
     } else {
-      console.warn(`config.json: unknown setting "${key}" (known: maxSlugcats, abilityRest, dropOff).`);
+      console.warn(`config.json: unknown setting "${key}" (known: maxSlugcats, abilityRest, dropOff, sound).`);
     }
   }
   return apply(api, result);
+}
+
+function readSound(section: object, sound: SlugcatConfig["sound"]): void {
+  for (const [field, value] of settings(section)) {
+    if (field === "enabled") {
+      if (typeof value === "boolean") sound.enabled = value;
+      else console.warn('config.json: sound "enabled" must be true or false.');
+    } else if (field === "volume") {
+      if (typeof value === "number" && value >= 0 && value <= 1) sound.volume = value;
+      else console.warn('config.json: sound "volume" must be a number from 0 to 1.');
+    } else {
+      console.warn(`config.json: sound has unknown field "${field}" (enabled, volume).`);
+    }
+  }
 }
 
 function apply(api: SlugcatApi, config: SlugcatConfig): SlugcatConfig {
