@@ -1,7 +1,7 @@
 # Builds the site (C# simulation -> WebAssembly, Next.js static export) and
 # publishes it to GitHub Pages on every push to main. It also builds the browser
-# extension and attaches its zip to the "extension" release, replacing the last
-# one, so it can always be downloaded from
+# extension and, when its version changes, attaches its zip to the "extension"
+# release, replacing the last one, so it can always be downloaded from
 # releases/download/extension/slugcat-in-my-browser.zip without building.
 #
 # One-time setup on GitHub: Settings -> Pages -> Build and deployment ->
@@ -68,16 +68,34 @@ jobs:
           cp ../extension/slugcat-in-my-browser-[0-9]*.zip ../extension/slugcat-in-my-browser.zip
 
       # One release, "extension", always holding the latest zip under a fixed
-      # name (so the download link never changes).
+      # name (so the download link never changes). It's only replaced when
+      # the version in web/extension/manifest.json changes, since replacing
+      # it resets its download count; the downloads of earlier versions are
+      # carried over in its notes ("Earlier versions: N downloads").
       - name: Publish the zip to the "extension" release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete extension --yes --cleanup-tag || true
+          VERSION=$(node -p "require('../extension/manifest.json').version")
+          TITLE="Slugcat In My Browser $VERSION"
+          EARLIER=0
+          if RELEASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/extension" 2>/dev/null); then
+            if [ "$(jq -r .name <<<"$RELEASE")" = "$TITLE" ]; then
+              echo "Version $VERSION is already released; leaving it (and its download count) alone."
+              exit 0
+            fi
+            BEFORE=$(jq -r '.body // ""' <<<"$RELEASE" | sed -n 's/.*Earlier versions: \([0-9][0-9]*\).*/\1/p' | head -n 1)
+            DOWNLOADS=$(jq '[.assets[].download_count] | add // 0' <<<"$RELEASE")
+            EARLIER=$(( ${BEFORE:-0} + DOWNLOADS ))
+            gh release delete extension --yes --cleanup-tag
+          fi
+          printf '%s\n\n%s\n\n%s\n\n%s\n' \
+            "Slugcat In My Browser $VERSION, built from ${GITHUB_SHA::7}." \
+            "Install (Chrome, Edge or another Chromium browser): download slugcat-in-my-browser.zip, extract it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the extracted folder." \
+            "Unofficial fan project, not affiliated with Videocult or Akupara Games." \
+            "Earlier versions: $EARLIER downloads." > notes.md
           gh release create extension ../extension/slugcat-in-my-browser.zip \
-            --target "$GITHUB_SHA" \
-            --title "Slugcat In My Browser (latest)" \
-            --notes "The browser extension, built from ${GITHUB_SHA::7}. Install (Chrome, Edge or another Chromium browser): download slugcat-in-my-browser.zip, extract it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the extracted folder. Unofficial fan project, not affiliated with Videocult or Akupara Games."
+            --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md
 
   deploy:
     needs: build
