@@ -16,12 +16,27 @@ namespace RainWorldDesktopPet.Desktop
     public sealed class MonitorInfo
     {
         public MonitorInfo(string name, Rectangle bounds, Rectangle workArea, bool primary)
+            : this(name, bounds, workArea, primary, null)
+        {
+        }
+
+        /// <param name="terrainId">
+        /// A fixed (negative) terrain ID for the monitor's floor and edges. By
+        /// default it is derived from the name and bounds, which is stable for a
+        /// real monitor; a monitor whose bounds change while things rest on it
+        /// (the web page's viewport, which follows the scroll) needs a fixed one,
+        /// or a spear stuck in its edge loses its wall on every scroll.
+        /// </param>
+        public MonitorInfo(string name, Rectangle bounds, Rectangle workArea, bool primary,
+            long? terrainId)
         {
             Name = name ?? string.Empty;
             Bounds = bounds;
             WorkArea = workArea;
             Primary = primary;
-            TerrainId = StableTerrainId(Name, bounds);
+            if (terrainId.HasValue && terrainId.Value >= 0)
+                throw new ArgumentOutOfRangeException("terrainId", "Monitor terrain IDs are negative.");
+            TerrainId = terrainId ?? StableTerrainId(Name, bounds);
 
             int leftInset = Math.Max(0, workArea.Left - bounds.Left);
             int topInset = Math.Max(0, workArea.Top - bounds.Top);

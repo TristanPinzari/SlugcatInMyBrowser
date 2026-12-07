@@ -41,9 +41,15 @@ namespace SlugcatWasm
                 left + width, bottom);
             if (viewport != null && viewport.Bounds == next) return false;
             // WorkArea == Bounds: no taskbar, so the floor is the monitor bottom.
-            viewport = new MonitorInfo("viewport", next, next, true);
+            // A fixed terrain ID: the bounds change on every scroll, and a
+            // bounds-derived ID would make spears stuck in the viewport's edges
+            // (and Slugcats standing on its floor) lose their surface each time.
+            viewport = new MonitorInfo("viewport", next, next, true, ViewportTerrainId);
             return true;
         }
+
+        /// <summary>Terrain ID of the viewport's floor and edges (monitor IDs are negative).</summary>
+        private const long ViewportTerrainId = -10001;
 
         /// <summary>
         /// Replaces the element list. Order is front-to-back, like EnumWindows.
