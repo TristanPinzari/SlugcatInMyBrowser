@@ -135,8 +135,11 @@ only there if the mod was installed when the sounds were extracted:
    `--push-to-meow "<mod folder>"`), then `npm run wasm`.
 
 Each character gets the mod's voice for it (pups included). The meow clips are
-the mod author's work: credit the mod, and ask its author before publishing them
-on your site.
+the mod's work, licensed under the
+[GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) (see the mod's
+[source](https://github.com/Andrew-Eathan/push-to-meow)), not under this
+project's MIT License: if you publish them on your site, credit Push To Meow and
+its authors and keep them under the GPL-3.0.
 
 ### Script options
 
@@ -317,6 +320,14 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame and the page terrain detector (`src/terrain.ts`); built into `dist/` by `npm run extension` in `web/site` |
 | `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle)                                                          |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
+
+## License
+
+The code written for this project and for SlugcatInMyMonitor is under the
+[MIT License](LICENSE). That doesn't cover Rain World's code, characters,
+names, sprites or sounds, which belong to Videocult and Akupara Games, or the
+Push To Meow meows, which are under the GPL-3.0; [LICENSE](LICENSE) spells this
+out.
 
 Rain World and related names and assets belong to their respective owners. Only
 use sprites extracted from a copy of the game you own.
