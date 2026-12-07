@@ -210,6 +210,24 @@ becomes terrain too.
 It only runs where you ask: clicking its icon grants access to that one tab
 (`activeTab`), and nothing runs anywhere else.
 
+### Install (no building needed)
+
+Chrome, Edge or another Chromium browser:
+
+1. Download
+   [slugcat-in-my-browser.zip](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/extension/slugcat-in-my-browser.zip)
+   (always the latest version) and extract it.
+2. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on
+   **Developer mode**.
+3. Click **Load unpacked** and pick the extracted folder.
+4. Click the extension's icon on any page. Pin it from the puzzle-piece menu
+   to keep it in the toolbar.
+
+To update, download the zip again, replace the folder's contents, and press the
+reload icon on the extension in `chrome://extensions`.
+
+### How it works
+
 Many sites (Reddit, GitHub, …) have a Content Security Policy that forbids
 compiling WebAssembly on their pages, and that applies to an extension's
 content script too. So the simulation runs in an invisible extension iframe
@@ -217,6 +235,8 @@ laid over the page (`src/frame.ts`), which follows the extension's own policy
 instead. The content script (`src/content.ts`) does the page's side: it finds
 the terrain, tracks scrolling and the pointer, sends them to the frame every
 frame, decides when a press lands on a Slugcat, and plays the sound.
+
+### Building it yourself
 
 Build and load it (Chrome or Edge):
 

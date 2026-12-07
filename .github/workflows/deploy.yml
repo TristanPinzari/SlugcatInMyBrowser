@@ -1,5 +1,8 @@
 # Builds the site (C# simulation -> WebAssembly, Next.js static export) and
-# publishes it to GitHub Pages on every push to main.
+# publishes it to GitHub Pages on every push to main. It also builds the browser
+# extension and attaches its zip to the "extension" release, replacing the last
+# one, so it can always be downloaded from
+# releases/download/extension/slugcat-in-my-browser.zip without building.
 #
 # One-time setup on GitHub: Settings -> Pages -> Build and deployment ->
 # Source: "GitHub Actions".
@@ -23,6 +26,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to replace the extension release
+      pages: write
+      id-token: write
     defaults:
       run:
         working-directory: web/site
@@ -51,6 +58,25 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/site/out
+
+      # The browser extension, from the runtime the site build just made.
+      - name: Build and zip the browser extension
+        run: |
+          npm run extension
+          npm run zip
+          cp ../extension/slugcat-in-my-browser-*.zip ../extension/slugcat-in-my-browser.zip
+
+      # One release, "extension", always holding the latest zip under a fixed
+      # name (so the download link never changes).
+      - name: Publish the zip to the "extension" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete extension --yes --cleanup-tag || true
+          gh release create extension ../extension/slugcat-in-my-browser.zip \
+            --target "$GITHUB_SHA" \
+            --title "Slugcat In My Browser (latest)" \
+            --notes "The browser extension, built from ${GITHUB_SHA::7}. Install (Chrome, Edge or another Chromium browser): download slugcat-in-my-browser.zip, extract it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the extracted folder. Unofficial fan project, not affiliated with Videocult or Akupara Games."
 
   deploy:
     needs: build
