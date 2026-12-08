@@ -1,0 +1,120 @@
+# Publishes the Firefox add-on: when the version in web/extension/manifest.json
+# isn't on the "firefox" release yet, builds it, gets it signed by
+# addons.mozilla.org (unlisted, with its source code; scripts/sign-firefox.mjs)
+# and replaces the release's .xpi, keeping the download count of the replaced
+# file in the release notes ("Earlier versions: N downloads").
+#
+# One-time setup: addons.mozilla.org -> Tools -> Manage API Keys, then on
+# GitHub: Settings -> Secrets and variables -> Actions -> New repository
+# secret: AMO_JWT_ISSUER (the "JWT issuer") and AMO_JWT_SECRET (the "JWT
+# secret"). Without them this workflow does nothing.
+#
+# Separate from deploy.yml so a newer push can't cancel a signing halfway.
+name: Publish the Firefox add-on
+
+on:
+  push:
+    branches: [main]
+    paths: [web/extension/manifest.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to replace the release's .xpi and edit its notes
+
+concurrency:
+  group: firefox
+  cancel-in-progress: false
+
+jobs:
+  firefox:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web/site
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check whether this version still needs publishing
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+        run: |
+          VERSION=$(node -p "require('../extension/manifest.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          TITLE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/firefox" --jq .name 2>/dev/null || true)
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "No AMO API key (AMO_JWT_ISSUER / AMO_JWT_SECRET secrets); skipping."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ "$TITLE" = "Slugcat In My Browser for Firefox $VERSION" ]; then
+            echo "Firefox $VERSION is already on the release."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing Firefox $VERSION (the release has: ${TITLE:-nothing})."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.publish == 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          # Exactly the SDK web/extension/BUILDING.md names, so Mozilla's
+          # reviewers can rebuild the same files (dotnet publish names some by hash).
+          dotnet-version: 9.0.304
+
+      - if: steps.check.outputs.publish == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/site/package-lock.json
+
+      - name: Build the add-on and zip its source
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          npm ci
+          npm run build:extension
+          git -C ../.. archive --format=zip -o web/extension/source.zip HEAD -- . ':!*.gif'
+
+      - name: Get it signed by addons.mozilla.org
+        if: steps.check.outputs.publish == 'true'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          node scripts/sign-firefox.mjs \
+            "../extension/slugcat-in-my-browser-firefox-${{ steps.check.outputs.version }}.zip" \
+            ../extension/source.zip \
+            ../extension/slugcat-in-my-browser.xpi
+
+      # Replace the .xpi, adding the replaced file's downloads to the notes'
+      # "Earlier versions" total (plus any file replaced by hand that the
+      # download-count workflow hadn't seen yet), and note the new file so the
+      # download-count workflow doesn't count it twice.
+      - name: Put it on the "firefox" release
+        if: steps.check.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          XPI=../extension/slugcat-in-my-browser.xpi
+          TITLE="Slugcat In My Browser for Firefox $VERSION"
+          INTRO="Signed by Mozilla. Click slugcat-in-my-browser.xpi in Firefox (140 or later) to install it; installed copies update themselves. Unofficial fan project, not affiliated with Videocult or Akupara Games."
+          EARLIER=0
+          if RELEASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/firefox" 2>/dev/null); then
+            BODY=$(jq -r '.body // ""' <<<"$RELEASE" | tr -d '\r')
+            FILE=$(jq '[.assets[] | select(.name == "slugcat-in-my-browser.xpi") | .id][0] // 0' <<<"$RELEASE")
+            NOW=$(jq '[.assets[] | select(.name == "slugcat-in-my-browser.xpi") | .download_count] | add // 0' <<<"$RELEASE")
+            BEFORE=$(sed -n 's/.*Earlier versions: \([0-9][0-9]*\).*/\1/p' <<<"$BODY" | head -n 1)
+            read -r SEEN_FILE SEEN_COUNT < <(sed -n 's/.*<!-- file \([0-9]*\) had \([0-9]*\) -->.*/\1 \2/p' <<<"$BODY" | head -n 1) || true
+            EARLIER=$(( ${BEFORE:-0} + NOW ))
+            if [ -n "${SEEN_FILE:-}" ] && [ "$SEEN_FILE" != "$FILE" ]; then
+              EARLIER=$(( EARLIER + SEEN_COUNT ))
+            fi
+            gh release upload firefox "$XPI" --clobber
+          else
+            gh release create firefox "$XPI" --title "$TITLE" --notes "$INTRO"
+          fi
+          NEW_FILE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/firefox" --jq '[.assets[] | select(.name == "slugcat-in-my-browser.xpi") | .id][0]')
+          printf '%s\n\nEarlier versions: %s downloads.\n<!-- file %s had 0 -->\n' "$INTRO" "$EARLIER" "$NEW_FILE" > notes.md
+          gh release edit firefox --title "$TITLE" --notes-file notes.md
+          echo "Firefox $VERSION published; earlier versions: $EARLIER downloads."

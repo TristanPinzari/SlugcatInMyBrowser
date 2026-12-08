@@ -287,16 +287,32 @@ extension stores and other people's Load unpacked want: `dist` into
 
 ### Releasing a new version
 
-1. Raise `version` in [web/extension/manifest.json](web/extension/manifest.json)
-   and push to `main`. The deploy workflow then replaces the zip on the
-   `extension` release (only when the version changed: replacing it resets its
-   download count, so earlier downloads are kept in its notes).
-2. Firefox: run `npm run build:extension`, zip the source
-   (`git archive --format=zip -o web/extension/slugcat-in-my-browser-firefox-source.zip HEAD -- . ':!*.gif'`)
-   and upload both to the add-on on addons.mozilla.org as a **new version**
-   (never delete the add-on: its ID can't be reused). Then replace the signed
-   file on the `firefox` release:
-   `gh release upload firefox slugcat-in-my-browser.xpi --clobber`.
+Raise `version` in [web/extension/manifest.json](web/extension/manifest.json)
+and push to `main`. Then:
+
+- **Chrome/Edge:** the deploy workflow replaces the zip on the `extension`
+  release (only when the version changed: replacing it resets its download
+  count, so earlier downloads are kept in its notes).
+- **Firefox:** the "Publish the Firefox add-on" workflow (`firefox.yml`)
+  builds it, gets it signed by addons.mozilla.org (unlisted, with its source
+  code; `web/site/scripts/sign-firefox.mjs`) and replaces the `.xpi` on the
+  `firefox` release, keeping its download count the same way. It needs an AMO
+  API key (addons.mozilla.org → Tools → Manage API Keys) in the repository
+  secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`. If Mozilla holds a version
+  for a person to review, the run stops after 30 minutes; run it again from
+  the Actions tab once it's signed. (Never delete the add-on on AMO: its ID
+  can't be reused.)
+- Installed Firefox copies update themselves: the Firefox build's `update_url`
+  points at `firefox/updates.json` on the GitHub Pages site, which the deploy
+  workflow writes with the version in `manifest.json`; Firefox checks it about
+  once a day and downloads the `.xpi` from the release.
+- The "Update download count" workflow writes the total downloads of both into
+  the `extension` release's notes every 3 hours.
+
+To sign by hand instead: `npm run build:extension`, zip the source
+(`git archive --format=zip -o web/extension/slugcat-in-my-browser-firefox-source.zip HEAD -- . ':!*.gif'`),
+upload both to the add-on on addons.mozilla.org as a new version, then
+`gh release upload firefox slugcat-in-my-browser.xpi --clobber`.
 
 The extension bundles the .NET runtime, sprites and sounds (about 9 MB, 4.6 MB
 zipped), so it distributes Rain World's assets more widely than a fan site;

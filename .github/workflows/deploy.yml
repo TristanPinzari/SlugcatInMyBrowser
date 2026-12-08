@@ -55,6 +55,24 @@ jobs:
           # Project sites live under /<repo-name>/.
           PAGES_BASE_PATH: /${{ github.event.repository.name }}
 
+      # Firefox's update manifest for the signed add-on (its update_url, see
+      # scripts/build-extension.mjs): the version in manifest.json, downloaded
+      # from the "firefox" release. Firefox checks it about once a day; until
+      # the signed .xpi of that version is on the release, its update attempts
+      # fail harmlessly and are retried.
+      - name: Write Firefox's updates.json
+        run: |
+          mkdir -p out/firefox
+          node -e '
+            const version = require("../extension/manifest.json").version;
+            const updates = { addons: { "slugcatinmybrowser@tristanpinzari.github.io": { updates: [{
+              version,
+              update_link: "https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/firefox/slugcat-in-my-browser.xpi",
+            }] } } };
+            require("fs").writeFileSync("out/firefox/updates.json", JSON.stringify(updates, null, 2) + "\n");
+            console.log("updates.json: " + version);
+          '
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web/site/out

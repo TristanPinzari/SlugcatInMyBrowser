@@ -86,6 +86,9 @@ manifest.browser_specific_settings = {
     strict_min_version: "140.0",
     // It collects nothing (everything stays in the extension's local storage).
     data_collection_permissions: { required: ["none"] },
+    // Where Firefox looks for updates (about once a day): written by the
+    // deploy workflow on GitHub Pages from manifest.json's version.
+    update_url: "https://tristanpinzari.github.io/SlugcatInMyWebsite/firefox/updates.json",
   },
 };
 writeFileSync(join(outFirefox, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
