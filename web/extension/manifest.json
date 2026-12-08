@@ -4,6 +4,11 @@
   "version": "0.1.2",
   "description": "Unofficial Rain World fan project: add Slugcats to the page you're on. They run, climb and jump on its boxes and images.",
   "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
   "action": {
     "default_title": "Slugcats",
     "default_popup": "popup.html",

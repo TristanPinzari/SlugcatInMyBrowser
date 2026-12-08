@@ -90,7 +90,7 @@ export class PageOverrides {
   }
 
   destroy(): void {
-    chrome.storage.onChanged.removeListener(this.onStorage);
+    chrome.storage?.onChanged.removeListener(this.onStorage); // (gone if the extension was removed)
   }
 
   private store(): Promise<void> {

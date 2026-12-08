@@ -4,34 +4,14 @@
 // Slugcats on the current tab, and every change applies there straight away.
 // Clicking the extension's icon grants activeTab, which lets the popup inject
 // into that one tab, so the extension never has access to pages you haven't
-// opened it on.
+// opened it on, unless you turn on "Follow tabs", which asks the browser for
+// access to every site and starts the Slugcats on each page by itself (auto.ts).
 import type { KeyedSlugcat, SlugcatId, SlugcatSize } from "../../site/src/slugcat/engine";
 import type { ContentCommand } from "./content";
+import {
+  ALL_SITES, CHARACTERS, DEFAULTS, SIZES, loadSettings, saveSettings, setFollowScript,
+} from "./settings";
 import { clearTerrainEdits, countTerrainEdits, pruneTerrainEdits } from "./terrainEdits";
-
-const CHARACTERS: Array<[SlugcatId, string]> = [
-  ["white", "Survivor"], ["yellow", "Monk"], ["red", "Hunter"], ["gourmand", "Gourmand"],
-  ["artificer", "Artificer"], ["spearmaster", "Spearmaster"], ["rivulet", "Rivulet"],
-  ["saint", "Saint"], ["inv", "Inv"], ["watcher", "Watcher"],
-];
-const SIZES: SlugcatSize[] = ["Small", "Normal", "Large"];
-
-interface Settings {
-  slugcats: KeyedSlugcat[];
-  collide: boolean;
-  /**
-   * Not saved: sound starts off whenever the Slugcats start on a page. After a
-   * refresh the browser won't play audio until you click the page, so a saved
-   * "On" would just look broken.
-   */
-  sound: boolean;
-}
-const DEFAULTS: Settings = {
-  // One of each character.
-  slugcats: CHARACTERS.map(([slugcat], index) => ({ key: `pet-${index + 1}`, slugcat, size: "Normal", pup: false })),
-  collide: false,
-  sound: false,
-};
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const status = (text: string) => ($<HTMLParagraphElement>("status").textContent = text);
@@ -66,25 +46,14 @@ async function send(command: ContentCommand): Promise<boolean> {
   }
 }
 
-/** A saved Slugcat, if it's well-formed (anything else falls back to the defaults). */
-function isSlugcat(value: unknown): value is KeyedSlugcat {
-  const pet = value as Partial<KeyedSlugcat> | null;
-  return typeof pet === "object" && pet !== null && typeof pet.key === "string"
-    && CHARACTERS.some(([id]) => id === pet.slugcat)
-    && SIZES.includes(pet.size as SlugcatSize) && typeof pet.pup === "boolean";
-}
-
-async function loadSettings(): Promise<Settings> {
-  const saved = await chrome.storage.local.get(["slugcats", "collide"]);
-  return {
-    slugcats: Array.isArray(saved.slugcats) && saved.slugcats.every(isSlugcat) ? saved.slugcats : DEFAULTS.slugcats,
-    collide: saved.collide === true,
-    sound: false,
-  };
-}
-
 async function main(): Promise<void> {
   const settings = await loadSettings();
+  /**
+   * Not saved: sound starts off whenever the Slugcats start on a page. After a
+   * refresh the browser won't play audio until you click the page, so a saved
+   * "On" would just look broken.
+   */
+  let soundOn = false;
   let nextKey = Math.max(0, ...settings.slugcats.map((pet) => Number(pet.key.split("-")[1]) || 0)) + 1;
   // The Slugcat cap, from the extension's config.json.
   let maxPets = 1000;
@@ -95,34 +64,49 @@ async function main(): Promise<void> {
     // keep the default
   }
 
+  // "Follow tabs" needs the all-sites permission, which can be taken back in
+  // the browser's settings: then it's off. (In Firefox the permission prompt
+  // can close the popup before it registers the script, so this also finishes
+  // that the next time the popup opens.)
+  if (settings.follow && !(await chrome.permissions.contains(ALL_SITES))) {
+    settings.follow = false;
+    void saveSettings(settings);
+  }
+  void setFollowScript(settings.follow, false).catch(() => {});
+
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   tabId = tab?.id;
+  let site: string | undefined;
   try {
+    site = await inTab(() => location.hostname);
     // Already on this page? Then show its sound setting.
     const pageSound = await inTab(() =>
       (globalThis as unknown as { slugcatExtension?: { sound: boolean } }).slugcatExtension?.sound ?? null);
     running = typeof pageSound === "boolean";
-    if (running) settings.sound = pageSound === true;
+    if (running) soundOn = pageSound === true;
   } catch {
     running = false;
   }
+  const skipped = () => site !== undefined && settings.excludedSites.includes(site);
 
   const command = (action: ContentCommand["action"]): ContentCommand =>
-    ({ action, slugcats: settings.slugcats, collide: settings.collide, sound: settings.sound });
+    ({ action, slugcats: settings.slugcats, collide: settings.collide, sound: soundOn });
 
-  /** Puts the list on the page (or takes them all off when it's empty). */
+  /** Puts the list on the page (or takes them all off when it's empty or the site is skipped). */
   const apply = async () => {
-    if (settings.slugcats.length === 0) {
+    if (settings.slugcats.length === 0 || skipped()) {
       if (running && (await send(command("stop")))) running = false;
     } else if (await send(command("start"))) {
       running = true;
     }
   };
 
-  /** Saves the settings and applies them to the page. */
+  /**
+   * Saves the settings and applies them to the page (after saving: the page
+   * also reads them from storage when it takes over from another tab).
+   */
   const changed = () => {
-    void chrome.storage.local.set({ slugcats: settings.slugcats, collide: settings.collide });
-    void apply();
+    void saveSettings(settings).then(apply);
     render();
   };
 
@@ -130,6 +114,8 @@ async function main(): Promise<void> {
   const removeAll = $<HTMLButtonElement>("removeAll");
   const collide = $<HTMLButtonElement>("collide");
   const sound = $<HTMLButtonElement>("sound");
+  const follow = $<HTMLButtonElement>("follow");
+  const thisSite = $<HTMLButtonElement>("thisSite");
   const list = $<HTMLDivElement>("list");
   const edit = $<HTMLButtonElement>("edit");
   const clearTerrain = $<HTMLButtonElement>("clearTerrain");
@@ -149,7 +135,31 @@ async function main(): Promise<void> {
     changed();
   });
   sound.addEventListener("click", () => {
-    settings.sound = !settings.sound;
+    soundOn = !soundOn;
+    changed();
+  });
+  follow.addEventListener("click", async () => {
+    if (!settings.follow) {
+      // The browser's own prompt. It must be the first thing the click does
+      // (it only works in direct response to one); declined, nothing changes.
+      if (!(await chrome.permissions.request(ALL_SITES))) return;
+      settings.follow = true;
+      await saveSettings(settings);
+      await setFollowScript(true);
+    } else {
+      // Off: stop starting on every page, and give the permission back.
+      settings.follow = false;
+      await saveSettings(settings);
+      await setFollowScript(false);
+      await chrome.permissions.remove(ALL_SITES);
+    }
+    render();
+  });
+  thisSite.addEventListener("click", () => {
+    if (site === undefined) return;
+    settings.excludedSites = skipped()
+      ? settings.excludedSites.filter((s) => s !== site)
+      : [...settings.excludedSites, site];
     changed();
   });
 
@@ -182,8 +192,13 @@ async function main(): Promise<void> {
     removeAll.textContent = `Remove all (${settings.slugcats.length})`;
     collide.textContent = `Collide: ${settings.collide ? "On" : "Off"}`;
     collide.setAttribute("aria-pressed", String(settings.collide));
-    sound.textContent = `Sound: ${settings.sound ? "On" : "Off"}`;
-    sound.setAttribute("aria-pressed", String(settings.sound));
+    sound.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
+    sound.setAttribute("aria-pressed", String(soundOn));
+    follow.textContent = `Follow tabs: ${settings.follow ? "On" : "Off"}`;
+    follow.setAttribute("aria-pressed", String(settings.follow));
+    thisSite.textContent = `This site: ${skipped() ? "Skipped" : "Shown"}`;
+    thisSite.setAttribute("aria-pressed", String(!skipped()));
+    thisSite.disabled = site === undefined;
 
     list.replaceChildren(...settings.slugcats.map((pet, index) => {
       const row = document.createElement("div");
@@ -226,7 +241,7 @@ async function main(): Promise<void> {
   }
 
   render();
-  void apply(); // opening the popup puts the list on the page
+  void apply(); // opening the popup puts the list on the page (unless the site is skipped)
 }
 
 void main();

@@ -3,7 +3,7 @@
 // Also web/extension/dist-firefox: the same files with Firefox's manifest
 // additions (an add-on ID and its data collection declaration); load it in
 // about:debugging -> This Firefox -> Load Temporary Add-on.
-//   - content.js, popup.js and frame.js bundled from web/extension/src (with
+//   - content.js, auto.js, background.js, popup.js and frame.js bundled from web/extension/src (with
 //     the same engine as the website, from web/site/src/slugcat)
 //   - manifest.json, popup.html, frame.html and the icons
 //   - slugcat/: the .NET runtime, sprites, sounds and config.json, copied from
@@ -33,6 +33,8 @@ mkdirSync(out, { recursive: true });
 await build({
   entryPoints: {
     content: join(extension, "src", "content.ts"),
+    auto: join(extension, "src", "auto.ts"),
+    background: join(extension, "src", "background.ts"),
     popup: join(extension, "src", "popup.ts"),
     frame: join(extension, "src", "frame.ts"),
   },
@@ -77,6 +79,13 @@ normalize(out);
 // Firefox: the same extension, plus what Firefox and addons.mozilla.org need.
 cpSync(out, outFirefox, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
+// manifest.json names background.js both ways; each build keeps its browser's.
+// Chrome runs it as a service worker (and warns about "scripts").
+const chromeManifest = structuredClone(manifest);
+delete chromeManifest.background.scripts;
+writeFileSync(join(out, "manifest.json"), JSON.stringify(chromeManifest, null, 2) + "\n");
+// Firefox runs it from "scripts" (it has no background service workers).
+delete manifest.background.service_worker;
 manifest.browser_specific_settings = {
   gecko: {
     // Never delete the add-on on addons.mozilla.org: a deleted add-on's ID can't

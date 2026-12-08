@@ -1,5 +1,6 @@
 // Content script, injected into the current tab by the popup whenever you open
-// it or change something (activeTab: it only ever runs on pages you choose).
+// it or change something (activeTab: it only ever runs on pages you choose),
+// or started on every page by auto.ts when "Follow tabs" is on.
 //
 // The simulation itself runs in an extension iframe laid over the page
 // (frame.ts), because many sites' Content Security Policy forbids compiling
@@ -8,12 +9,15 @@
 // editor changes from editor.ts), tracks scrolling and the pointer, sends them
 // to the frame every frame, picks up Slugcats when you press on one, and plays
 // the sound (clicks on the page are what let audio start, so it plays here
-// rather than in the frame).
+// rather than in the frame). It also hands the Slugcats to the next tab you
+// look at (handoff.ts).
 import { pushRoundTerrain, type KeyedSlugcat, type TerrainElement } from "../../site/src/slugcat/engine";
 import type { SlugcatApi } from "../../site/src/slugcat/runtime";
 import { SoundPlayer } from "../../site/src/slugcat/sound";
 import type { FromFrame, ToFrame } from "./protocol";
 import { PageOverrides, TerrainEditor } from "./editor";
+import { startHandoff } from "./handoff";
+import { extensionAlive, loadSettings } from "./settings";
 import { findPageTerrain, isRound, type TerrainOverrides } from "./terrain";
 
 /**
@@ -45,6 +49,8 @@ declare global {
 
 /** How often to look for terrain again (finding it is the expensive part). */
 const TERRAIN_RESCAN_MS = 1000;
+/** Room between the hips and a box top when a Slugcat handed over from another tab is put on it (CSS px). */
+const HIPS_CLEARANCE = 16;
 
 function start(command: ContentCommand): Running {
   const frameUrl = chrome.runtime.getURL("frame.html");
@@ -66,12 +72,14 @@ function start(command: ContentCommand): Running {
   const port = channel.port1;
   const send = (message: ToFrame) => port.postMessage(message);
   let hits: number[] = [];
+  let motions: Record<string, number[]> = {};
   let soundQueue: string[] = [];
   port.onmessage = (event: MessageEvent<FromFrame>) => {
     const message = event.data;
     if (message.type === "error") console.warn(`Slugcats failed to start: ${message.message}`);
     else {
       hits = message.hits;
+      motions = message.motions;
       // Keep only the latest few frames' sounds if nothing is playing them.
       if (message.sounds) soundQueue.push(message.sounds);
       if (soundQueue.length > 30) soundQueue.splice(0, soundQueue.length - 30);
@@ -175,13 +183,77 @@ function start(command: ContentCommand): Running {
   let elements: TerrainElement[] = [];
   let resolved: TerrainOverrides = { include: new Set(), exclude: new Set() };
   let frame = 0;
+
+  // Hand-off between tabs: carry on from where the Slugcats were in the tab you
+  // were on, and save where they are when you leave. Taking over also picks up
+  // list and Collide changes made in another tab's popup.
+  let toPlace: Record<string, number[]> | null = null;
+  let scanned = false;
+  /**
+   * Sends the bodies to place (once this page's terrain has been found): a
+   * body that would land inside a box goes on top of it instead of being
+   * pushed out (which can fling it), and keeps falling otherwise.
+   */
+  const flushPlace = () => {
+    if (!toPlace || !scanned) return;
+    const sx = window.scrollX, sy = window.scrollY;
+    const boxes = elements.map(({ element }) => element.getBoundingClientRect());
+    for (const motion of Object.values(toPlace)) {
+      for (let tries = 0; tries < 4; tries++) {
+        const x = motion[2] - sx, y = motion[3] - sy; // the hips, in viewport px
+        const box = boxes.find((r) => x >= r.left && x <= r.right && y + HIPS_CLEARANCE > r.top && y < r.bottom);
+        if (!box) break;
+        const lift = box.top - HIPS_CLEARANCE - y;
+        motion[1] += lift; // chest
+        motion[3] += lift; // hips
+      }
+    }
+    send({ type: "place", motions: toPlace });
+    toPlace = null;
+  };
+  const stopHandoff = startHandoff(
+    () => motions,
+    (placed) => {
+      toPlace = { ...toPlace, ...placed };
+      flushPlace();
+    },
+    // (Only once the popup has saved a list: until then, this page's own list stands.)
+    () => void chrome.storage.local.get("slugcats").then(async ({ slugcats }) => {
+      if (slugcats === undefined) return;
+      const saved = await loadSettings();
+      send({ type: "slugcats", slugcats: saved.slugcats });
+      send({ type: "collide", enabled: saved.collide });
+      showCharacters(saved.slugcats);
+    }).catch(() => {}),
+  );
+
+  const stop = () => {
+    stopHandoff();
+    editor.destroy();
+    overrides.destroy();
+    cancelAnimationFrame(frame);
+    removers.forEach((remove) => remove());
+    player.destroy();
+    port.close();
+    iframe.remove();
+  };
+
   const tick = (time: number) => {
+    // The extension was reloaded, updated or removed: this copy is left over
+    // in the page, so it clears its overlay away (a new copy may start here).
+    if (!extensionAlive()) {
+      stop();
+      globalThis.slugcatExtension = undefined;
+      return;
+    }
     if (time >= nextScan) {
       resolved = overrides.resolve();
       elements = editor.kept
         ? keptTerrain(editor.kept) // after the editor's "Clear all"
         : findPageTerrain(new Set([iframe, editor.host]), resolved);
       nextScan = time + TERRAIN_RESCAN_MS;
+      scanned = true;
+      flushPlace();
     }
     const terrain: number[] = [], rects: number[] = [];
     const sx = window.scrollX, sy = window.scrollY;
@@ -219,15 +291,7 @@ function start(command: ContentCommand): Running {
       return sound;
     },
     editTerrain: () => editor.setActive(true),
-    stop() {
-      editor.destroy();
-      overrides.destroy();
-      cancelAnimationFrame(frame);
-      removers.forEach((remove) => remove());
-      player.destroy();
-      port.close();
-      iframe.remove();
-    },
+    stop,
   };
 }
 
@@ -239,7 +303,7 @@ function keptTerrain(kept: Set<Element>): TerrainElement[] {
     .map((element) => ({ element, round: isRound(getComputedStyle(element), element.getBoundingClientRect()) }));
 }
 
-function run(command: ContentCommand): void {
+export function run(command: ContentCommand): void {
   const running = globalThis.slugcatExtension;
   if (command.action === "stop") {
     running?.stop();

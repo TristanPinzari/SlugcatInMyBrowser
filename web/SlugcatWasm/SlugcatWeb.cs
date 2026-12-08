@@ -421,6 +421,38 @@ namespace SlugcatWasm
                 (double)pet.AI.Behavior, watcher != null ? watcher.Opacity : 1.0 };
         }
 
+        /// <summary>
+        /// A Slugcat's body, to continue it on another page: [chestX, chestY,
+        /// hipsX, hipsY (page px), chestVX, chestVY, hipsVX, hipsVY (simulation
+        /// units per tick), facing (-1 or 1)]; empty for an unknown id.
+        /// </summary>
+        [JSExport]
+        [return: JSMarshalAs<JSType.Array<JSType.Number>>]
+        public static double[] GetPetMotion(int id)
+        {
+            PetSimulation pet;
+            if (!petsById.TryGetValue(id, out pet)) return new double[0];
+            BodyChunk chest = pet.Slugcat.BodyChunks[0], hips = pet.Slugcat.BodyChunks[1];
+            Vec2 c = DesktopWorldTransform.ToDesktop(chest.Position);
+            Vec2 h = DesktopWorldTransform.ToDesktop(hips.Position);
+            return new[] { c.X, c.Y, h.X, h.Y, chest.Velocity.X, chest.Velocity.Y,
+                hips.Velocity.X, hips.Velocity.Y, pet.Slugcat.State.Facing };
+        }
+
+        /// <summary>Puts a Slugcat's body where GetPetMotion (on this or another page) described it.</summary>
+        [JSExport]
+        public static void SetPetMotion(int id, [JSMarshalAs<JSType.Array<JSType.Number>>] double[] motion)
+        {
+            PetSimulation pet;
+            if (motion == null || motion.Length < 9 || !petsById.TryGetValue(id, out pet)) return;
+            pet.Place(
+                DesktopWorldTransform.ToSimulation(new Vec2(motion[0], motion[1])),
+                DesktopWorldTransform.ToSimulation(new Vec2(motion[2], motion[3])),
+                new Vec2(motion[4], motion[5]),
+                new Vec2(motion[6], motion[7]),
+                (int)motion[8]);
+        }
+
         private static bool IsProfileAvailable(SlugcatId id)
         {
             bool available;

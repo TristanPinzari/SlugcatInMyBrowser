@@ -29,7 +29,13 @@ export type ToFrame =
   | { type: "collide"; enabled: boolean }
   | { type: "sound"; enabled: boolean }
   | { type: "pointerdown"; x: number; y: number }
-  | { type: "pointerup" };
+  | { type: "pointerup" }
+  /**
+   * Put Slugcats (by key) where they were on another page: SlugcatWeb.GetPetMotion
+   * values, with positions in this page's page px. Slugcats not spawned yet are
+   * placed as soon as they are.
+   */
+  | { type: "place"; motions: Record<string, number[]> };
 
 /** Frame -> content script. */
 export type FromFrame =
@@ -39,5 +45,7 @@ export type FromFrame =
       hits: number[];
       /** Sound events since the last tick (SlugcatWeb.TakeSounds format), "" if none. */
       sounds: string;
+      /** Each Slugcat's body by key (SlugcatWeb.GetPetMotion), for handing it to another tab. */
+      motions: Record<string, number[]>;
     }
   | { type: "error"; message: string };

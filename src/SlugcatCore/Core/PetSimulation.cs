@@ -253,6 +253,33 @@ namespace RainWorldDesktopPet.Core
             lastVisibleCenter += delta;
         }
 
+        /// <summary>
+        /// Puts the body somewhere else with the given motion, e.g. continuing
+        /// from where it was on another page: the hips go to `hips` (the whole
+        /// body, tail and limbs included, moves with them), the chest to `chest`,
+        /// and each gets its velocity (simulation units per tick). Contact with
+        /// the old terrain is forgotten; the next tick finds the new terrain.
+        /// </summary>
+        public void Place(Vec2 chest, Vec2 hips, Vec2 chestVelocity, Vec2 hipsVelocity, int facing)
+        {
+            if (Slugcat.IsGrabbed) return; // the pointer owns it
+            Shift(hips - Slugcat.BodyChunks[1].Position);
+            Slugcat.BodyChunks[0].Position = chest;
+            Slugcat.BodyChunks[0].LastPosition = chest;
+            Slugcat.BodyChunks[0].Velocity = chestVelocity;
+            Slugcat.BodyChunks[1].Velocity = hipsVelocity;
+            for (int i = 0; i < Slugcat.BodyChunks.Length; i++)
+            {
+                BodyChunk chunk = Slugcat.BodyChunks[i];
+                chunk.ContactFloor = false;
+                chunk.ContactLeft = false;
+                chunk.ContactRight = false;
+                chunk.SupportingSurfaceId = 0;
+                chunk.WallSurfaceId = 0;
+            }
+            if (facing != 0) Slugcat.State.Facing = Math.Sign(facing);
+        }
+
         /// <summary>Lowest point of the body (largest Y), in simulation units.</summary>
         public double BodyBottom
         {

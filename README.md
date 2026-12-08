@@ -248,6 +248,22 @@ as CSS selectors (`src/editor.ts`), so pages that change constantly (a feed,
 say) may not keep them reliably; pages not used for 60 days are forgotten, and
 **Clear terrain** forgets them all.
 
+**Follow tabs** (off by default) makes the Slugcats come along to every tab
+you look at. Turning it on asks the browser for access to all sites (declined,
+it stays off; turned off, the permission is given back). Then the Slugcats
+start by themselves on each page once you look at it (`src/auto.ts`, also
+started in the tabs already open; a background script, `src/background.ts`,
+registers it again after the extension is updated or the browser restarts), and
+carry on from where they were in the tab you left (`src/handoff.ts`): leaving
+a tab saves each Slugcat's position on the screen, relative to the viewport,
+with its velocity and facing, and the next tab puts them there in its own page.
+One sitting on a box stays put if the new page has a box there, falls onto
+whatever is below if not, and is put on top of a box it would otherwise land
+inside. **This site: Skipped** keeps them off a site. Each tab still runs its
+own simulation, so only the body's position and motion carry over (not a jump
+in mid-ability, say), and every tab with Slugcats has its own copy of the
+runtime in memory.
+
 ### How it works
 
 Many sites (Reddit, GitHub, …) have a Content Security Policy that forbids

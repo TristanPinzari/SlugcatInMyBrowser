@@ -45,6 +45,13 @@ export interface SlugcatApi {
   Frame(elapsedSeconds: number, nowSeconds: number): ArrayLike<number>;
   /** [centerX, centerY (page px), standingOnElementId, isGrabbed, aiBehavior, opacity]; empty for an unknown id. */
   GetPetState(id: number): ArrayLike<number>;
+  /**
+   * The body, to continue on another page: [chestX, chestY, hipsX, hipsY (page px),
+   * chestVX, chestVY, hipsVX, hipsVY (simulation units per tick), facing]; empty for an unknown id.
+   */
+  GetPetMotion(id: number): ArrayLike<number>;
+  /** Puts the body where GetPetMotion described it (ignored while it's being carried). */
+  SetPetMotion(id: number, motion: number[]): void;
 }
 
 /** Slugcat cap until public/config.json says otherwise ("maxSlugcats"). */

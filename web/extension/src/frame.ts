@@ -27,6 +27,8 @@ let collide = false;
 let wanted: KeyedSlugcat[] = [];
 // Slugcats in the simulation, by key (as in the website's engine).
 const live = new Map<string, SlugcatSpec & { id: number }>();
+// Bodies to put in place (from another tab) once their Slugcat exists.
+const pendingPlace = new Map<string, number[]>();
 
 const post = (message: FromFrame) => port?.postMessage(message);
 
@@ -52,6 +54,9 @@ function reconcile(): void {
       api.SetSize(id, spec.size);
       if (spec.pup) api.SetPup(id, true);
       live.set(spec.key, { id, slugcat: spec.slugcat, size: spec.size, pup: spec.pup });
+      const motion = pendingPlace.get(spec.key);
+      if (motion) api.SetPetMotion(id, motion);
+      pendingPlace.delete(spec.key);
       continue;
     }
     if (pet.slugcat !== spec.slugcat) api.SetSlugcat(pet.id, (pet.slugcat = spec.slugcat));
@@ -69,6 +74,8 @@ function handle(message: ToFrame): void {
       break;
     case "slugcats":
       wanted = message.slugcats;
+      // (A hand-off for a Slugcat that isn't in the list, e.g. removed in another tab.)
+      for (const key of pendingPlace.keys()) if (!wanted.some((pet) => pet.key === key)) pendingPlace.delete(key);
       reconcile();
       break;
     case "collide":
@@ -84,6 +91,13 @@ function handle(message: ToFrame): void {
       break;
     case "pointerup":
       api?.PointerUp();
+      break;
+    case "place":
+      for (const [key, motion] of Object.entries(message.motions)) {
+        const pet = live.get(key);
+        if (pet && api) api.SetPetMotion(pet.id, motion);
+        else pendingPlace.set(key, motion);
+      }
       break;
   }
 }
@@ -131,12 +145,14 @@ function tick(time: number): void {
     renderFrame(ctx, api.Frame(elapsed, time / 1000), atlases, dpr, input.rects);
 
     const hits: number[] = [];
-    for (const pet of live.values()) {
+    const motions: Record<string, number[]> = {};
+    for (const [key, pet] of live) {
       const state = api.GetPetState(pet.id);
       const x = state[0], y = state[1];
       hits.push(x - input.scrollX, y - input.scrollY, HIT_RADIUS[pet.size]);
+      motions[key] = Array.from(api.GetPetMotion(pet.id));
     }
-    post({ type: "tick", hits, sounds: sound ? api.TakeSounds() : "" });
+    post({ type: "tick", hits, sounds: sound ? api.TakeSounds() : "", motions });
   }
   requestAnimationFrame(tick);
 }
