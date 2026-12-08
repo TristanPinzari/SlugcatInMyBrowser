@@ -114,6 +114,13 @@ jobs:
             "Earlier versions: $EARLIER downloads." > notes.md
           gh release create extension ../extension/slugcat-in-my-browser.zip \
             --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md
+          # Mark the commit that shipped this version (v0.1.2, ...), unless a
+          # v$VERSION tag already exists (e.g. made by hand).
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" --silent 2>/dev/null; then
+            echo "Tagged $GITHUB_SHA as v$VERSION."
+          else
+            echo "Tag v$VERSION already exists; left as is."
+          fi
 
   deploy:
     needs: build
