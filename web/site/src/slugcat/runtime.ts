@@ -32,6 +32,8 @@ export interface SlugcatApi {
   SetSlugcat(id: number, slugcat: string): void;
   /** "Small" | "Normal" | "Large" */
   SetSize(id: number, size: string): void;
+  /** CSS px per Rain World px for Small, Normal and Large (body included); 0s restore the defaults. */
+  SetSizeScales(small: number, normal: number, large: number): void;
   /** True when the Slugpup sprites (More Slugcats atlas) are loaded. */
   CanUsePup(): boolean;
   /** Slugpup look on/off; ignored when CanUsePup() is false. */

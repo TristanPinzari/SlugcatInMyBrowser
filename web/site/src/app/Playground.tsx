@@ -45,6 +45,7 @@ export default function Playground() {
   const [collide, setCollide] = useState(false);
   // Off by default: the sound clips are only downloaded once this is ticked.
   const [sound, setSound] = useState(false);
+  const [pixelGrid, setPixelGrid] = useState(false);
 
   const update = (key: string, change: Partial<PetConfig>) =>
     setPets((list) =>
@@ -81,6 +82,16 @@ export default function Playground() {
           onClick={() => setSound((on) => !on)}
         >
           {`Sound: ${sound ? "On" : "Off"}`}
+        </button>
+      </div>
+      <div className={`${styles.petRow} ${styles.fullRow}`}>
+        <button
+          type="button"
+          aria-pressed={pixelGrid}
+          onClick={() => setPixelGrid((on) => !on)}
+          title="Crisp: Rain World's even pixel grid (sizes snap to whole pixels)"
+        >
+          {`Pixels: ${pixelGrid ? "Crisp" : "Smooth"}`}
         </button>
       </div>
       <div className={styles.petList}>
@@ -140,6 +151,7 @@ export default function Playground() {
         pets={pets}
         collide={collide}
         sound={sound}
+        pixelGrid={pixelGrid}
         onReady={({ pupAvailable, maxSlugcats }) => {
           setPupAvailable(pupAvailable);
           setMaxPets(maxSlugcats);

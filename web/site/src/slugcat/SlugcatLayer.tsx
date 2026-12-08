@@ -15,6 +15,8 @@ interface Props {
   collide?: boolean;
   /** Sound effects on or off; left out, "sound.enabled" in config.json decides (off by default). */
   sound?: boolean;
+  /** Pixel grid mode: Rain World's even, chunky pixels (default false; see StartOptions.pixelGrid). */
+  pixelGrid?: boolean;
   /** Called once the simulation is running, with what the loaded atlases allow. */
   onReady?: (info: ReadyInfo) => void;
 }
@@ -25,7 +27,7 @@ interface Props {
  * "maxSlugcats" from config.json). Adding, removing or editing entries spawns,
  * removes or changes the matching Slugcat.
  */
-export default function SlugcatLayer({ pets, collide = false, sound, onReady }: Props) {
+export default function SlugcatLayer({ pets, collide = false, sound, pixelGrid = false, onReady }: Props) {
   const controllerRef = useRef<SlugcatController | null>(null);
   const onReadyRef = useRef(onReady);
   useEffect(() => {
@@ -58,6 +60,9 @@ export default function SlugcatLayer({ pets, collide = false, sound, onReady }: 
   useEffect(() => {
     if (sound !== undefined) controllerRef.current?.setSound(sound);
   }, [sound]);
+  useEffect(() => {
+    controllerRef.current?.setPixelGrid(pixelGrid);
+  }, [pixelGrid]);
 
   return status ? (
     <div role="status" style={{ position: "fixed", right: 12, bottom: 12, zIndex: 1001, font: "13px system-ui", opacity: 0.7 }}>

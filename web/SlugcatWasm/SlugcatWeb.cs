@@ -282,6 +282,19 @@ namespace SlugcatWasm
             if (petsById.TryGetValue(id, out pet)) pet.SetPupAppearance(pup && CanUsePup());
         }
 
+        /// <summary>
+        /// CSS pixels per Rain World pixel for each size (the page's pixel-grid
+        /// mode picks whole numbers of device pixels); applies to every Slugcat,
+        /// body included. Values of 0 or less restore the original scales.
+        /// </summary>
+        [JSExport]
+        public static void SetSizeScales(double small, double normal, double large)
+        {
+            if (small <= 0.0 || normal <= 0.0 || large <= 0.0) SlugcatSizeSettings.ResetRenderScales();
+            else SlugcatSizeSettings.SetRenderScales(small, normal, large);
+            for (int i = 0; i < pets.Count; i++) pets[i].SetSize(pets[i].Size);
+        }
+
         /// <param name="size">Small, Normal or Large</param>
         [JSExport]
         public static void SetSize(int id, string size)

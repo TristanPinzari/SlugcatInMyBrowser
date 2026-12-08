@@ -35,17 +35,27 @@ export class AtlasImages {
     return atlases;
   }
 
-  /** The atlas multiplied by an opaque RGB color (alpha is applied when drawing). */
-  get(atlasIndex: number, argb: number): CanvasImageSource | undefined {
+  /**
+   * The atlas multiplied by an opaque RGB color (alpha is applied when drawing).
+   * `cpu` asks for a copy kept in main memory, for drawing onto canvases that
+   * are read back (the pixel grid layers): drawing a GPU image onto one of
+   * those copies the whole atlas back from the GPU on every draw.
+   */
+  get(atlasIndex: number, argb: number, cpu = false): CanvasImageSource | undefined {
     const image = this.images[atlasIndex];
     if (!image) return undefined;
     const rgb = argb & 0xffffff;
-    if (rgb === 0xffffff) return image;
-    const key = `${atlasIndex}:${rgb}`;
+    if (rgb === 0xffffff && !cpu) return image;
+    const key = `${cpu ? "cpu:" : ""}${atlasIndex}:${rgb}`;
     let canvas = this.tinted.get(key);
     if (!canvas) {
       canvas = new OffscreenCanvas(image.width, image.height);
-      const ctx = canvas.getContext("2d")!;
+      const ctx = canvas.getContext("2d", { willReadFrequently: cpu })!;
+      if (rgb === 0xffffff) {
+        ctx.drawImage(image, 0, 0); // just the copy in main memory
+        this.tinted.set(key, canvas);
+        return canvas;
+      }
       ctx.drawImage(image, 0, 0);
       ctx.globalCompositeOperation = "multiply"; // color *= tint
       ctx.fillStyle = `#${rgb.toString(16).padStart(6, "0")}`;

@@ -105,6 +105,14 @@ export interface StartOptions {
    * downloaded until sound is on and the visitor has clicked or pressed a key.
    */
   sound?: boolean;
+  /**
+   * Pixel grid mode (default false): every Slugcat is drawn 1:1 in Rain World
+   * pixels and enlarged by a whole number of device pixels, so all of it,
+   * rotated limbs included, sits on one even pixel grid as in the game. The
+   * sizes become whole numbers of device pixels per Rain World pixel (see
+   * pixelGridScales), so they're slightly bigger or smaller than usual.
+   */
+  pixelGrid?: boolean;
   /** z-index of the overlay canvas (default 1000). */
   zIndex?: number;
   /** Status text for the page to show: loading, a problem, or "" when running. */
@@ -129,8 +137,26 @@ export interface SlugcatController {
   setSound(enabled: boolean): void;
   /** Sound volume, 0..1 (default "sound.volume" in the config, else 0.5). */
   setSoundVolume(volume: number): void;
+  /** Pixel grid mode on or off (see StartOptions.pixelGrid). */
+  setPixelGrid(enabled: boolean): void;
   /** Removes the overlay and stops the simulation. */
   destroy(): void;
+}
+
+/** The usual CSS pixels per Rain World pixel of Small, Normal and Large (SlugcatSize.cs). */
+const SIZE_SCALES = [1080 / 768, (1080 / 768 + 2.2) / 2, 2.2] as const;
+
+/**
+ * Pixel grid mode's CSS pixels per Rain World pixel for Small, Normal and
+ * Large: the nearest whole numbers of device pixels to the usual scales, each
+ * size at least one more than the one before (1, 2 and 3 device pixels on a
+ * standard screen).
+ */
+export function pixelGridScales(dpr: number): [number, number, number] {
+  const small = Math.max(1, Math.round(SIZE_SCALES[0] * dpr));
+  const normal = Math.max(small + 1, Math.round(SIZE_SCALES[1] * dpr));
+  const large = Math.max(normal + 1, Math.round(SIZE_SCALES[2] * dpr));
+  return [small / dpr, normal / dpr, large / dpr];
 }
 
 interface LivePet extends SlugcatSpec {
@@ -152,6 +178,17 @@ export function startSlugcats(options: StartOptions): SlugcatController {
   let api: SlugcatApi | null = null;
   let maxSlugcats = DEFAULT_MAX_PETS;
   let collide = options.collide ?? false;
+  let pixelGrid = options.pixelGrid ?? false;
+  let scalesForDpr = 0; // the devicePixelRatio the size scales were last set for (0: defaults)
+  /** Sets the sizes' scales for the mode and the screen's pixel density. */
+  const applySizeScales = () => {
+    const dpr = window.devicePixelRatio || 1;
+    const wanted = pixelGrid ? dpr : 0;
+    if (!api || wanted === scalesForDpr) return;
+    scalesForDpr = wanted;
+    if (pixelGrid) api.SetSizeScales(...pixelGridScales(dpr));
+    else api.SetSizeScales(0, 0, 0);
+  };
   // Sound: requests made before the config loads win over its defaults.
   let player: SoundPlayer | null = null;
   let soundWanted: boolean | undefined = options.sound;
@@ -227,6 +264,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     runtime.SetViewport(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
     runtime.SetPetCollision(collide);
     api = runtime;
+    applySizeScales();
     maxSlugcats = config.maxSlugcats;
     // Slugcats added before the config loaded were checked against the
     // default cap; drop the newest ones beyond the configured cap.
@@ -256,6 +294,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
+      applySizeScales(); // zooming or another screen changes the pixel density
     };
     resize();
     on("resize", resize);
@@ -331,7 +370,7 @@ export function startSlugcats(options: StartOptions): SlugcatController {
       runtime.SetViewport(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
       runtime.SetPointer(pointerX, pointerY, (buttons & 1) !== 0, (buttons & 2) !== 0, pressed);
       pressed = false;
-      renderFrame(ctx, runtime.Frame(elapsed, time / 1000), atlases, dpr, viewportTerrain());
+      renderFrame(ctx, runtime.Frame(elapsed, time / 1000), atlases, dpr, viewportTerrain(), pixelGrid);
       player?.frame();
       frame = requestAnimationFrame(tick);
     };
@@ -389,6 +428,10 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     setSoundVolume(volume) {
       soundVolume = volume;
       player?.setVolume(volume);
+    },
+    setPixelGrid(enabled) {
+      pixelGrid = enabled;
+      applySizeScales();
     },
     destroy() {
       if (destroyed) return;
