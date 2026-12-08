@@ -1,0 +1,75 @@
+# Writes the total download count at the top of the "extension" release's
+# notes, since GitHub's website doesn't show release download counts:
+#   Downloads so far: 57 (Chrome/Edge: 45 for this version + 12 earlier; Firefox: 0).
+# (Firefox there is all its versions.)
+# "Earlier versions: N downloads" in the notes is the Chrome/Edge total of
+# versions that were replaced (the deploy workflow carries it over). Firefox
+# works the same way on the "firefox" release, whose .xpi is replaced by hand
+# (gh release upload --clobber, which resets its count): its notes keep an
+# "Earlier versions" line too, plus a hidden note of the file last seen and its
+# count, added to the earlier total once the file has been replaced. (Downloads
+# between the last run and a replacement, at most 3 hours' worth, are missed.)
+#
+# Runs every 3 hours, and from the Actions tab ("Run workflow") whenever you
+# want it now. (GitHub pauses scheduled workflows in repos without activity
+# for 60 days; the Actions tab can turn it back on.)
+name: Update download count
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # to edit the release notes
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write the total into the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! RELEASE=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/extension" 2>/dev/null); then
+            echo "No extension release yet."
+            exit 0
+          fi
+          ID=$(jq .id <<<"$RELEASE")
+          BODY=$(jq -r '.body // ""' <<<"$RELEASE" | tr -d '\r')
+          NOW=$(jq '[.assets[].download_count] | add // 0' <<<"$RELEASE")
+          EARLIER=$(sed -n 's/.*Earlier versions: \([0-9][0-9]*\).*/\1/p' <<<"$BODY" | head -n 1)
+          EARLIER=${EARLIER:-0}
+
+          # Firefox: this file's downloads plus those of the files it replaced.
+          FIREFOX=0
+          if FREL=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/firefox" 2>/dev/null); then
+            FID=$(jq .id <<<"$FREL")
+            FBODY=$(jq -r '.body // ""' <<<"$FREL" | tr -d '\r')
+            FILE=$(jq '.assets[0].id // 0' <<<"$FREL")
+            FNOW=$(jq '[.assets[].download_count] | add // 0' <<<"$FREL")
+            FEARLIER=$(sed -n 's/.*Earlier versions: \([0-9][0-9]*\).*/\1/p' <<<"$FBODY" | head -n 1)
+            FEARLIER=${FEARLIER:-0}
+            read -r SEEN_FILE SEEN_COUNT < <(sed -n 's/.*<!-- file \([0-9]*\) had \([0-9]*\) -->.*/\1 \2/p' <<<"$FBODY" | head -n 1) || true
+            if [ -n "${SEEN_FILE:-}" ] && [ "$SEEN_FILE" != "$FILE" ]; then
+              FEARLIER=$((FEARLIER + SEEN_COUNT)) # the .xpi was replaced
+            fi
+            FREST=$(grep -v -e '^Earlier versions:' -e '^<!-- file ' <<<"$FBODY" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+            printf '%s\n\nEarlier versions: %s downloads.\n<!-- file %s had %s -->\n' "$FREST" "$FEARLIER" "$FILE" "$FNOW" > firefox-notes.md
+            if [ "$(cat firefox-notes.md)" != "$FBODY" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$FID" -f body="$(cat firefox-notes.md)" --silent
+            fi
+            FIREFOX=$((FNOW + FEARLIER))
+          fi
+
+          TOTAL=$((NOW + EARLIER + FIREFOX))
+          LINE="Downloads so far: $TOTAL (Chrome/Edge: $NOW for this version + $EARLIER earlier; Firefox: $FIREFOX)."
+          if grep -qxF "$LINE" <<<"$BODY"; then
+            echo "Unchanged: $LINE"
+            exit 0
+          fi
+          # The rest of the notes, without the previous count line.
+          REST=$(grep -v '^Downloads so far:' <<<"$BODY" | sed '/./,$!d')
+          printf '%s\n\n%s\n' "$LINE" "$REST" > notes.md
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -f body="$(cat notes.md)" --silent
+          echo "$LINE"
