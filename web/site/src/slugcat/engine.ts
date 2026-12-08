@@ -238,10 +238,24 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     reconcile();
     // Debug handle for the browser console, e.g. slugcatDebug.states()
     // -> { key: [centerX, centerY, standingOnElementId, isGrabbed, aiBehavior, opacity], ... }
+    // and slugcatDebug.timings() -> frames per second and milliseconds per frame
+    // spent on each step since the last call (to find what's slow in a browser).
+    const timing = { since: performance.now(), frames: 0, terrain: 0, simulation: 0, drawing: 0, sound: 0 };
     (window as unknown as { slugcatDebug: unknown }).slugcatDebug = {
       api: runtime,
       states: () => Object.fromEntries(
         [...live].map(([key, pet]) => [key, Array.from(runtime.GetPetState(pet.id))])),
+      timings: () => {
+        const now = performance.now(), n = Math.max(1, timing.frames);
+        const ms = (total: number) => Math.round((total / n) * 100) / 100;
+        const result = {
+          fps: Math.round(timing.frames / ((now - timing.since) / 1000)),
+          terrain: ms(timing.terrain), simulation: ms(timing.simulation),
+          drawing: ms(timing.drawing), sound: ms(timing.sound),
+        };
+        Object.assign(timing, { since: now, frames: 0, terrain: 0, simulation: 0, drawing: 0, sound: 0 });
+        return result;
+      },
     };
     status(atlases.count > 0 ? "" : "No atlases found: drawing the procedural Slugcat.");
     player = new SoundPlayer(runtime, options.baseUrl);
@@ -326,13 +340,24 @@ export function startSlugcats(options: StartOptions): SlugcatController {
     const tick = (time: number) => {
       const elapsed = (time - last) / 1000;
       last = time;
+      const t0 = performance.now();
       collectTerrain();
       runtime.SetElements(terrain);
       runtime.SetViewport(window.scrollX, window.scrollY, window.innerWidth, window.innerHeight);
       runtime.SetPointer(pointerX, pointerY, (buttons & 1) !== 0, (buttons & 2) !== 0, pressed);
       pressed = false;
-      renderFrame(ctx, runtime.Frame(elapsed, time / 1000), atlases, dpr, viewportTerrain());
+      const t1 = performance.now();
+      const commands = runtime.Frame(elapsed, time / 1000);
+      const t2 = performance.now();
+      renderFrame(ctx, commands, atlases, dpr, viewportTerrain());
+      const t3 = performance.now();
       player?.frame();
+      const t4 = performance.now();
+      timing.frames++;
+      timing.terrain += t1 - t0;
+      timing.simulation += t2 - t1;
+      timing.drawing += t3 - t2;
+      timing.sound += t4 - t3;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);

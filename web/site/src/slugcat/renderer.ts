@@ -16,9 +16,11 @@ function css(argb: number): string {
   return `rgba(${(v >>> 16) & 255},${(v >>> 8) & 255},${v & 255},${((v >>> 24) & 255) / 255})`;
 }
 
-// Scratch canvas for the pixel-art tail, reused (grown when needed).
+// Scratch canvas and pixels for the pixel-art tail, reused (grown when needed).
 let tailCanvas: OffscreenCanvas | null = null;
 let tailContext: OffscreenCanvasRenderingContext2D | null = null;
+let tailImage: ImageData | null = null;
+let tailPixels: Uint32Array | null = null;
 
 /**
  * Draws the tail triangles the way Rain World does: rasterized at 1 pixel per
@@ -26,6 +28,12 @@ let tailContext: OffscreenCanvasRenderingContext2D | null = null;
  * transform with smoothing off, so the tail gets the same chunky pixels as the
  * sprites instead of smooth vector edges.
  * `coords` holds `count` triangles as x1,y1,x2,y2,x3,y3 starting at `start`.
+ *
+ * The pixels are worked out here (a pixel is tail if its center is inside a
+ * triangle) and written in one go, rather than filling the triangles on a
+ * canvas (always anti-aliased) and reading the pixels back to harden them:
+ * reading a canvas back every frame is slow in some browsers (Firefox: most
+ * of its drawing time).
  */
 function drawPixelTail(
   ctx: CanvasRenderingContext2D, argb: number, coords: ArrayLike<number>, start: number, count: number,
@@ -41,39 +49,42 @@ function drawPixelTail(
 
   if (!tailCanvas || tailCanvas.width < width || tailCanvas.height < height) {
     tailCanvas = new OffscreenCanvas(Math.max(width, tailCanvas?.width ?? 0), Math.max(height, tailCanvas?.height ?? 0));
-    tailContext = tailCanvas.getContext("2d", { willReadFrequently: true });
+    tailContext = tailCanvas.getContext("2d");
+    tailImage = new ImageData(tailCanvas.width, tailCanvas.height);
+    tailPixels = new Uint32Array(tailImage.data.buffer);
   }
-  const t = tailContext!;
-  t.setTransform(1, 0, 0, 1, 0, 0);
+  const stride = tailCanvas.width, pixels = tailPixels!;
   // Clear the whole scratch canvas, not just this tail's box: scaled
   // nearest-neighbor drawImage can sample one pixel past the source rect, and
   // leftovers from a bigger previous tail there showed up as thin lines.
-  t.clearRect(0, 0, tailCanvas.width, tailCanvas.height);
-  t.fillStyle = "#fff";
-  t.beginPath();
-  for (let k = start; k < start + count * 6; k += 6) {
-    t.moveTo(coords[k] - left, coords[k + 1] - top);
-    t.lineTo(coords[k + 2] - left, coords[k + 3] - top);
-    t.lineTo(coords[k + 4] - left, coords[k + 5] - top);
-    t.closePath();
-  }
-  t.fill("nonzero");
+  pixels.fill(0);
 
-  // Canvas fills are always anti-aliased: snap every pixel to fully the
-  // tail color or fully transparent (the desktop uses aliased GDI fills).
+  // RGBA bytes in memory, read as one little-endian 32-bit number.
   const v = argb >>> 0;
-  const red = (v >>> 16) & 255, green = (v >>> 8) & 255, blue = v & 255, alpha = (v >>> 24) & 255;
-  const image = t.getImageData(0, 0, width, height);
-  const px = image.data;
-  for (let p = 0; p < px.length; p += 4) {
-    if (px[p + 3] >= 128) {
-      px[p] = red; px[p + 1] = green; px[p + 2] = blue; px[p + 3] = alpha;
-    } else {
-      px[p + 3] = 0;
+  const color = ((((v >>> 24) & 255) << 24) | ((v & 255) << 16) | (v & 0xff00) | ((v >>> 16) & 255)) >>> 0;
+  for (let k = start; k < start + count * 6; k += 6) {
+    const ax = coords[k] - left, ay = coords[k + 1] - top;
+    const bx = coords[k + 2] - left, by = coords[k + 3] - top;
+    const cx = coords[k + 4] - left, cy = coords[k + 5] - top;
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (area === 0) continue;
+    const sign = area > 0 ? 1 : -1; // either winding
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
+    for (let y = y0; y <= y1; y++) {
+      const py = y + 0.5;
+      for (let x = x0; x <= x1; x++) {
+        const px = x + 0.5;
+        // Inside when the pixel center is on the inner side of all three edges.
+        if (((bx - ax) * (py - ay) - (by - ay) * (px - ax)) * sign < 0) continue;
+        if (((cx - bx) * (py - by) - (cy - by) * (px - bx)) * sign < 0) continue;
+        if (((ax - cx) * (py - cy) - (ay - cy) * (px - cx)) * sign < 0) continue;
+        pixels[y * stride + x] = color;
+      }
     }
   }
-  t.putImageData(image, 0, 0);
-  ctx.drawImage(tailCanvas!, 0, 0, width, height, left, top, width, height);
+  tailContext!.putImageData(tailImage!, 0, 0);
+  ctx.drawImage(tailCanvas, 0, 0, width, height, left, top, width, height);
 }
 
 /**

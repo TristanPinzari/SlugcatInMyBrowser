@@ -7,7 +7,7 @@ import type { SlugcatApi } from "./runtime";
  */
 export class AtlasImages {
   private readonly images: ImageBitmap[] = [];
-  private readonly tinted = new Map<string, OffscreenCanvas>();
+  private readonly tinted = new Map<string, OffscreenCanvas | ImageBitmap>();
 
   get count(): number {
     return this.images.length;
@@ -53,6 +53,9 @@ export class AtlasImages {
       ctx.globalCompositeOperation = "destination-in"; // restore the sprite alpha
       ctx.drawImage(image, 0, 0);
       this.tinted.set(key, canvas);
+      // As an ImageBitmap, which some browsers (Firefox) draw much faster than
+      // a canvas; the canvas stands in until it's ready.
+      createImageBitmap(canvas).then((bitmap) => this.tinted.set(key, bitmap), () => {});
     }
     return canvas;
   }
