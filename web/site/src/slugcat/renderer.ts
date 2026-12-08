@@ -16,11 +16,19 @@ function css(argb: number): string {
   return `rgba(${(v >>> 16) & 255},${(v >>> 8) & 255},${v & 255},${((v >>> 24) & 255) / 255})`;
 }
 
-// Scratch canvas and pixels for the pixel-art tail, reused (grown when needed).
-let tailCanvas: OffscreenCanvas | null = null;
-let tailContext: OffscreenCanvasRenderingContext2D | null = null;
-let tailImage: ImageData | null = null;
-let tailPixels: Uint32Array | null = null;
+/** A scratch canvas and its pixels for drawing one pixel-art tail. */
+interface TailScratch {
+  canvas: OffscreenCanvas;
+  ctx: OffscreenCanvasRenderingContext2D;
+  image: ImageData;
+  pixels: Uint32Array;
+}
+// One scratch canvas per tail drawn in a frame (reused from frame to frame,
+// grown when needed), not one shared by all tails: Safari (WebKit, so every
+// iPhone browser) can copy a canvas drawn with drawImage later in the frame,
+// after the next tail has overwritten it, which swapped tails between Slugcats.
+const tailPool: TailScratch[] = [];
+let tailsThisFrame = 0;
 
 /**
  * Draws the tail triangles the way Rain World does: rasterized at 1 pixel per
@@ -47,13 +55,15 @@ function drawPixelTail(
   const width = Math.ceil(maxX) + 2 - left, height = Math.ceil(maxY) + 2 - top;
   if (!(width > 0 && height > 0) || width > 512 || height > 512) return;
 
-  if (!tailCanvas || tailCanvas.width < width || tailCanvas.height < height) {
-    tailCanvas = new OffscreenCanvas(Math.max(width, tailCanvas?.width ?? 0), Math.max(height, tailCanvas?.height ?? 0));
-    tailContext = tailCanvas.getContext("2d");
-    tailImage = new ImageData(tailCanvas.width, tailCanvas.height);
-    tailPixels = new Uint32Array(tailImage.data.buffer);
+  let scratch = tailPool[tailsThisFrame];
+  if (!scratch || scratch.canvas.width < width || scratch.canvas.height < height) {
+    const canvas = new OffscreenCanvas(Math.max(width, scratch?.canvas.width ?? 0), Math.max(height, scratch?.canvas.height ?? 0));
+    const image = new ImageData(canvas.width, canvas.height);
+    scratch = { canvas, ctx: canvas.getContext("2d")!, image, pixels: new Uint32Array(image.data.buffer) };
+    tailPool[tailsThisFrame] = scratch;
   }
-  const stride = tailCanvas.width, pixels = tailPixels!;
+  tailsThisFrame++;
+  const stride = scratch.canvas.width, pixels = scratch.pixels;
   // Clear the whole scratch canvas, not just this tail's box: scaled
   // nearest-neighbor drawImage can sample one pixel past the source rect, and
   // leftovers from a bigger previous tail there showed up as thin lines.
@@ -83,8 +93,8 @@ function drawPixelTail(
       }
     }
   }
-  tailContext!.putImageData(tailImage!, 0, 0);
-  ctx.drawImage(tailCanvas, 0, 0, width, height, left, top, width, height);
+  scratch.ctx.putImageData(scratch.image, 0, 0);
+  ctx.drawImage(scratch.canvas, 0, 0, width, height, left, top, width, height);
 }
 
 /**
@@ -123,6 +133,7 @@ export function renderFrame(
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.imageSmoothingEnabled = false; // pixel art, as in Rain World
+  tailsThisFrame = 0;
 
   let i = 0;
   const petCount = data[i++];
