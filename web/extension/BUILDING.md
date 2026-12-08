@@ -41,11 +41,13 @@ npm run build:extension
    website's `slugcat.js`, which the extension doesn't use).
 2. `build-extension.mjs`: bundles and minifies `web/extension/src/*.ts` (and
    the shared code they import from `web/site/src/slugcat`) with esbuild into
-   `content.js`, `popup.js` and `frame.js`, copies the manifest, HTML, icons and
-   the runtime from step 1, and writes two builds:
-   - `web/extension/dist`: Chrome and Edge
+   `content.js`, `auto.js`, `background.js`, `popup.js` and `frame.js`,
+   copies the manifest, HTML, icons and the runtime from step 1, and writes
+   two builds:
+   - `web/extension/dist`: Chrome and Edge (`background.js` as a service worker)
    - `web/extension/dist-firefox`: the same files, with Firefox's
-     `browser_specific_settings` added to `manifest.json`
+     `browser_specific_settings` added to `manifest.json` and `background.js`
+     as a background script (Firefox has no background service workers)
 3. `zip-extension.mjs`: zips them into
    `web/extension/slugcat-in-my-browser-<version>.zip` and
    `web/extension/slugcat-in-my-browser-firefox-<version>.zip`.
@@ -55,8 +57,8 @@ The Firefox add-on is `web/extension/dist-firefox`, zipped as
 
 ## What in the add-on is generated
 
-- `content.js`, `popup.js`, `frame.js`: esbuild bundles of the TypeScript in
-  `web/extension/src` and `web/site/src/slugcat`.
+- `content.js`, `auto.js`, `background.js`, `popup.js`, `frame.js`: esbuild
+  bundles of the TypeScript in `web/extension/src` and `web/site/src/slugcat`.
 - `slugcat/_framework/*`: the .NET WebAssembly runtime and the compiled
   simulation, produced by Microsoft's `dotnet publish`.
 

@@ -404,7 +404,7 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API                                                                                                     |
 | `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
-| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame and the page terrain detector (`src/terrain.ts`); built into `dist/` by `npm run extension` in `web/site` |
+| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`) and Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
 | `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle)                                                          |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 
