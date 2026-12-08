@@ -13,20 +13,42 @@ Based on the desktop pet [SlugcatInMyMonitor](https://github.com/leesiuuuu/Slugc
 reduced to the shared simulation plus a browser host. This is an unofficial fan
 project, not affiliated with Videocult or Akupara Games.
 
+## Contributing
+
+This is an open-source project, and contributions are very welcome: there are
+far more ideas than time to build them.
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/TristanPinzari/SlugcatInMyWebsite/issues/new).
+  Bug reports, feature suggestions and questions all help. For a bug, say what
+  you did, what happened, and which browser and device you were on (a
+  screenshot or the browser console's error helps a lot).
+- **Want to build something?** Pick an [open issue](https://github.com/TristanPinzari/SlugcatInMyWebsite/issues)
+  or suggest your own, fork the repository and open a pull request.
+  [Getting started](#getting-started) below sets everything up; you don't need
+  Rain World installed, since the sprites and sounds are already included.
+  For bigger changes, open an issue first so we can talk about the approach.
+- **Some ideas** people have asked for: pole and beam climbing, more of Rain World's movement and abilities, color customizations, DressMySlugcat integration, more advanced terrain editor, and more.
+
+Contributions are under the project's [MIT License](LICENSE) (Rain World's own
+assets aren't; see [License](#license)).
+
 ## Requirements
 
-- Windows with a purchased, locally installed copy of **Rain World**, only to
-  (re-)extract the sprites and sound effects; the extracted ones are committed
-  in assets/ingested
 - [.NET 9 SDK](https://dotnet.microsoft.com/download)
 - Node.js 20 or later
+
+That's all for working on the site or the extension, on Windows, macOS or
+Linux: the extracted sprites and sounds are committed in `assets/ingested`.
+Only re-extracting them needs Windows and a purchased, locally installed copy
+of **Rain World**.
 
 ## Getting started
 
 ```powershell
-# 1. Extract the Slugcat sprites and sound effects from your Rain World install
-#    (once). Finds the game through Steam; otherwise pass --rain-world "<game folder>".
-#    Add --no-sound to skip the sounds. Meows come from the Push To Meow mod, if
+# 1. (Optional: the extracted ones are already in assets/ingested.) Extract the
+#    Slugcat sprites and sound effects from your Rain World install. Finds the
+#    game through Steam; otherwise pass --rain-world "<game folder>". Add
+#    --no-sound to skip the sounds. Meows come from the Push To Meow mod, if
 #    installed (see "Meows" below).
 dotnet run --project tools/Ingest
 
