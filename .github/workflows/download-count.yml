@@ -4,20 +4,24 @@
 # (Firefox there is all its versions.)
 # "Earlier versions: N downloads" in the notes is the Chrome/Edge total of
 # versions that were replaced (the deploy workflow carries it over). Firefox
-# works the same way on the "firefox" release, whose .xpi is replaced by hand
-# (gh release upload --clobber, which resets its count): its notes keep an
-# "Earlier versions" line too, plus a hidden note of the file last seen and its
-# count, added to the earlier total once the file has been replaced. (Downloads
-# between the last run and a replacement, at most 3 hours' worth, are missed.)
+# works the same way on the "firefox" release (firefox.yml carries it over when
+# it replaces the .xpi); its notes also keep a hidden note of the file last seen
+# and its count, so a .xpi replaced by hand (gh release upload --clobber, which
+# resets its count) is counted too, minus downloads since the last run.
 #
-# Runs every 3 hours, and from the Actions tab ("Run workflow") whenever you
-# want it now. (GitHub pauses scheduled workflows in repos without activity
-# for 60 days; the Actions tab can turn it back on.)
+# Runs every 3 hours, right after a successful deploy or Firefox publish (so
+# the notes of a new release show the total straight away), and from the
+# Actions tab ("Run workflow") whenever you want it. (GitHub pauses scheduled
+# workflows in repos without activity for 60 days; the Actions tab can turn it
+# back on.)
 name: Update download count
 
 on:
   schedule:
     - cron: "17 */3 * * *"
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages", "Publish the Firefox add-on"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +29,8 @@ permissions:
 
 jobs:
   count:
+    # After another workflow: only when it succeeded.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Write the total into the release notes
