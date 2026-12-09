@@ -13,6 +13,340 @@ Based on the desktop pet [SlugcatInMyMonitor](https://github.com/leesiuuuu/Slugc
 reduced to the shared simulation plus a browser host. This is an unofficial fan
 project, not affiliated with Videocult or Akupara Games.
 
+It's open source, and contributions are very welcome: ideas, bug reports and
+code alike. See [Contributing](#contributing).
+
+## Contents
+
+- [Browser extension](#browser-extension): [install](#install-no-building-needed),
+  [using it](#using-it), [customization](#customization)
+- [Adding Slugcats to your own site](#adding-slugcats-to-your-own-site) and its
+  [settings](#settings-configjson)
+- [Contributing](#contributing), then for developers:
+  [requirements](#requirements), [getting started](#getting-started),
+  [when to rebuild](#when-to-rebuild), [using your own sprites](#using-your-own-sprites),
+  [building and releasing the extension](#building-and-releasing-the-extension),
+  [deploying](#deploying-to-github-pages), [layout](#layout)
+- [License](#license)
+
+## Browser extension
+
+![Slugcats added by the extension to a Reddit post, running and jumping across the page's header, sidebar and post](scugextensiondemo.gif)
+
+`web/extension` is **Slugcat In My Browser**, a browser extension that adds
+Slugcats to whatever page you're on. It's the same engine as the site; the
+difference is that it finds terrain by itself: elements that draw a visible box
+(a background, border or shadow), images, video and form controls. It skips
+text, invisible elements, page-wide wrappers and anything fixed or sticky on
+screen (headers that follow the scroll would fling the Slugcats around). Round
+elements are walked over their outline. It rescans the page once a second, so
+content that loads later becomes terrain too.
+
+It only runs where you ask: clicking its icon grants access to that one tab
+(`activeTab`), and nothing runs anywhere else, unless you turn on
+[Follow tabs](#using-it), which asks for access to all sites.
+
+### Install (no building needed)
+
+Chrome, Edge or another Chromium browser:
+
+1. Download
+   [slugcat-in-my-browser.zip](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/extension/slugcat-in-my-browser.zip)
+   (always the latest version) and extract it.
+2. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on
+   **Developer mode**.
+3. Click **Load unpacked** and pick the extracted folder.
+4. Click the extension's icon on any page. Pin it from the puzzle-piece menu
+   to keep it in the toolbar.
+
+To update, download the zip again, replace the folder's contents, and press the
+reload icon on the extension in `chrome://extensions`.
+
+Firefox (140 or later): open
+[slugcat-in-my-browser.xpi](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/firefox/slugcat-in-my-browser.xpi)
+in Firefox and click **Add**. It's signed by Mozilla, so it stays installed.
+Click its icon on any page; pin it from the puzzle-piece menu to keep it in the
+toolbar.
+
+### Using it
+
+Click the toolbar icon on any page and the Slugcats in its list (one of each,
+to start) drop in. The popup is the same control panel as the website's, and
+changes apply as you make them, up to 1000 Slugcats. Browser pages (like
+`chrome://` and `about:` pages) and the extension stores don't allow
+extensions. Sound always starts off: after a refresh the browser won't play
+audio until you click the page.
+
+When the automatic terrain gets a page wrong, **Edit terrain** in the popup
+outlines the terrain on the page and lets you click boxes to switch them on or
+off (↑/↓ pick a bigger or smaller box, **Clear all** switches all terrain off
+until the page reloads, Esc finishes). Your changes are saved per page address
+as CSS selectors (`src/editor.ts`), so pages that change constantly (a feed,
+say) may not keep them reliably; pages not used for 60 days are forgotten, and
+**Clear terrain** forgets them all.
+
+**Follow tabs** (off by default) makes the Slugcats come along to every tab
+you look at, carrying on from where they were on your screen in the tab you
+left: one sitting on a box stays put if the new page has a box there, and falls
+onto whatever is below if not. Turning it on asks the browser for access to all
+sites (declined, it stays off; turned off, the permission is given back).
+**This site: Hidden** hides them on a site, and keeps them from following you
+there.
+
+- Each tab runs its own simulation: leaving a tab saves each Slugcat's position
+  relative to the window, its velocity and facing (`src/handoff.ts`), and the
+  next tab starts from there. A jump in mid-ability, say, doesn't carry over.
+- They start on a page once you look at it (`src/auto.ts`), so background tabs
+  don't load anything; every tab with Slugcats has its own copy of the runtime
+  in memory.
+- A background script (`src/background.ts`) sets it up again after the
+  extension is updated or the browser restarts.
+
+### Customization
+
+![Dressing Slugcats on the extension's options page: picking skins for each body part and recoloring them, with a Slugcat beside the editor wearing each change](customizationdemo.gif)
+
+<sub>Skins in this demo: [Wolfycatt's Assorted Sprites](https://steamcommunity.com/sharedfiles/filedetails/?id=2964580987) by Wolfycatt.</sub>
+
+Each Slugcat can wear a look: the skin each body part comes from, part colors,
+and the tail's shape. Skins use the same format as the Rain World mod
+[Dress My Slugcat](https://steamcommunity.com/sharedfiles/filedetails/?id=2948971756)
+(DMS), so skins made for it work here as they are. The extension doesn't use or
+need DMS; it only reads files in the same format.
+
+1. Open the extension's options: the popup's **Customize** button, or
+   `chrome://extensions` → the extension's **Details** → **Extension options**
+   (in Firefox, `about:addons` → the extension → **Options**).
+2. Under **Skins**, click **Add skins from a folder…** and pick a skin's
+   folder, a pack holding several, or a mod's folder. Steam Workshop mods are
+   in `C:\Program Files (x86)\Steam\steamapps\workshop\content\312520` (on a
+   Mac, `~/Library/Application Support/Steam/steamapps/workshop/content/312520`),
+   one folder per mod; pick `312520` itself to add every mod's skins at once.
+   The page shows your system's path, with a button to copy it.
+3. Under **Looks**, click **New look**: choose the skin each body part comes
+   from (or hide it), recolor parts, and shape the tail (length, wideness and
+   roundness). **Use a skin for every part it has…** wears a whole skin. A
+   Slugcat beside the editor wears the look as you change it, and tries on any
+   skin you point at in a list before you pick it.
+4. In the popup, choose **Default** (the game's look) or a look for each
+   Slugcat. Changes to a look show on open pages straight away.
+
+Already dressed your Slugcats with DMS in the game? **Import from Dress My
+Slugcat…** reads its save file, `customization.dat` (on Windows, in
+`%USERPROFILE%\AppData\LocalLow\Videocult\Rain World\DressMySlugcat`; on a Mac,
+in `~/Library/Application Support/Videocult/Rain World/DressMySlugcat`), and
+makes a look for each character you dressed. In Chrome, Edge and Opera,
+**Import again** then re-reads the same file without the file picker.
+
+**Share** on a look copies it as a code to paste anywhere; **Add from code…**
+adds a shared look (with the same skins added, it looks the same). **Duplicate**
+starts a variation of a look.
+
+The files stay in the browser, kept by the extension (IndexedDB) and never
+uploaded. A skin's art belongs to its author: check its terms before using it.
+
+A skin is a folder with a `metadata.json` and sprite sheets (`.png` + `.txt`)
+using the game's sprite names; a folder of sprite sheets without one works as a
+skin too. A skin provides only the body parts it has every sprite of,
+left/right variants (`LeftHeadA0`, `RightHeadA0`) follow the way the Slugcat
+faces, and the tail uses the skin's `TailTexture`. A part's color is the look's
+if set, else the skin's default (from `metadata.json`), else the character's;
+sprites drawn in color keep their own. A page loads only the skins its
+Slugcats' looks use. Reading skins and looks: `src/skins.ts` (and
+`src/dmsImport.ts`); drawing them: `web/SlugcatWasm/WebSkin.cs` and `WebLook.cs`.
+
+Not supported from the format yet: asymmetric tails (a tail texture with a band
+for each side, of which DMS shows the one facing you; here the whole texture is
+stretched across the tail), and the tail "lift" setting, which DMS itself
+doesn't use.
+
+## Adding Slugcats to your own site
+
+Works on any site: plain HTML, React, Vue, WordPress and so on.
+
+1. **Get the `slugcat/` folder.** `npm run wasm` in `web/site` builds it into
+   `web/site/public/slugcat/`: `slugcat.js`, the .NET runtime (`_framework/`),
+   the sprites (`atlas/`), the settings (`config.json`) and the optional sound
+   effects (`sound/`, see [Optional: sound](#optional-sound); you can leave it
+   out).
+2. **Put it where your site serves static files**: next to your `index.html`,
+   or in `public/` (Next.js, Vite, Astro) or `static/` (SvelteKit, Hugo).
+3. **Add the script once**, in a layout shared by every page:
+
+   ```html
+   <script
+     src="/slugcat/slugcat.js"
+     data-slugcats="survivor saint:large rivulet:small:pup"
+     defer
+   ></script>
+   ```
+
+4. **Mark what they can walk on** with an attribute on any element:
+
+   ```html
+   <nav data-slugcat-terrain>…</nav>
+   <img data-slugcat-terrain="circle" src="avatar.png" />
+   ```
+
+5. **Optional: change the settings** in `slugcat/config.json`: the Slugcat cap,
+   how often they use their abilities, and how readily each character hops off
+   ledges (see [Settings](#settings-configjson)). Just reload the page after
+   editing; nothing needs rebuilding.
+
+The script draws a full-window canvas on top of the page; clicks pass through
+it, except on a Slugcat, which you can pick up and throw. It finds
+`_framework/`, `atlas/` and `config.json` next to itself, so the folder works
+at any path.
+
+When you update to a newer `slugcat/` folder, its `config.json` has the
+default values again: copy your edited one back over it, or keep your settings
+outside the folder and point `data-config` at them.
+
+### Optional: sound
+
+The Slugcats can play Rain World's sound effects: footsteps, jumps, landings and
+their abilities. Sound is **off by default**, and while it's off it costs
+nothing: no sound files are downloaded and no sound work runs.
+
+1. Keep the `sound/` folder inside `slugcat/` (about 1.5 MB, or 4 MB with the
+   meows). If you never want sound, you can delete it.
+2. Turn it on, either with `data-sound` on the script tag or with
+   `"sound": { "enabled": true }` in `config.json`. Set the volume there too
+   (`"volume"`, 0 to 1, default 0.5), or from code with `Slugcats.setSound(true)`
+   and `Slugcats.setSoundVolume(0.3)`.
+
+   ```html
+   <script src="/slugcat/slugcat.js" data-slugcats="survivor monk" data-sound defer></script>
+   ```
+
+Browsers block audio until the visitor has clicked or pressed a key on the page,
+so the sounds start (and the clips download) after their first interaction.
+Only the clips the page needs are downloaded: the shared movement sounds plus
+the abilities and meows of the characters on the page (a few hundred KB, not
+the whole folder), with more variations fetched as sounds get played.
+Sounds are panned left or right by where the Slugcat is on screen, and Slugcats
+scrolled far out of view are quieter. The clips are Rain World's audio, under
+the same terms as the sprites.
+
+#### Meows
+
+Picking up a Slugcat makes it meow, with the
+[Push To Meow](https://steamcommunity.com/sharedfiles/filedetails/?id=3257541402)
+mod's animation: a blink and a glance up (Spearmaster also wiggles its tail).
+Push To Meow is by andreweathan (idea and programming), cioss (meow sound
+design), vultumast and misname.
+The animation always plays. The meow *sound* comes from the mod itself, so it's
+only there if the mod was installed when the sounds were extracted:
+
+1. Subscribe to Push To Meow on the Steam Workshop (it doesn't need to be enabled
+   in the game).
+2. Run `dotnet run --project tools/Ingest` again (or point it at the mod with
+   `--push-to-meow "<mod folder>"`), then `npm run wasm`.
+
+Each character gets the mod's voice for it (pups included). The meow clips are
+the mod's work, licensed under the
+[GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) (see the mod's
+[source](https://github.com/Andrew-Eathan/push-to-meow)), not under this
+project's MIT License: if you publish them on your site, credit Push To Meow and
+its authors and keep them under the GPL-3.0.
+
+### Script options
+
+| Attribute       | Meaning                                                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`. Default: one Survivor |
+| `data-size`     | Default size: `small`, `normal` (default), `large`                                                                                                                                                                                         |
+| `data-collide`  | Slugcats bump into each other                                                                                                                                                                                                              |
+| `data-sound`    | Sound effects on (`data-sound="false"` forces them off); overrides `"sound"` in the config. Needs `sound/` (see [Optional: sound](#optional-sound))                                                                                         |
+| `data-config`   | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson))                                                                                                                               |
+| `data-z-index`  | z-index of the canvas (default 1000)                                                                                                                                                                                                       |
+
+### Terrain
+
+- `data-slugcat-terrain`: the element's top is a ledge and its sides are walls.
+- `data-slugcat-terrain="circle"` (or `"ellipse"`): they walk over the round outline.
+- The bottom of the window is the floor. Ledges stay put while the page scrolls.
+- Elements are re-measured every frame, so terrain added later (or by a
+  single-page app's navigation) works automatically.
+
+### From code
+
+The script exposes `window.Slugcats`:
+
+```js
+const key = Slugcats.add("artificer", { size: "Large", pup: false }); // null at the cap
+Slugcats.update(key, { slugcat: "saint" });
+Slugcats.remove(key);
+Slugcats.removeAll();
+Slugcats.list(); // [{ key, slugcat, size, pup }, ...]
+Slugcats.setCollide(true);
+Slugcats.setSound(true); // starts after the visitor's first click or key press
+Slugcats.setSoundVolume(0.3); // 0..1
+await Slugcats.ready; // { pupAvailable, maxSlugcats }
+Slugcats.destroy(); // remove the overlay
+```
+
+### In this repo's React code
+
+The demo page uses the same engine through a React component:
+
+```tsx
+import SlugcatLayer from "@/slugcat/SlugcatLayer";
+
+<SlugcatLayer
+  pets={[{ key: "a", slugcat: "saint", size: "Large", pup: false }]}
+  collide
+/>;
+```
+
+The sprites are Rain World's: keep it to personal, non-commercial sites, and
+credit the game and this project.
+
+## Settings (`config.json`)
+
+On your own site, this is `slugcat/config.json` (or whatever `data-config`
+points to). On this repo's demo site, it's `web/site/public/config.json`.
+Either way, reload the page after editing it. The file explains each setting
+in `"// ..."` keys: JSON has no comments, so keys starting with `//` are notes
+that the loader skips, and you can add your own.
+
+```json
+{
+  "maxSlugcats": 8,
+  "sound": { "enabled": false, "volume": 0.5 },
+  "abilityRest": {
+    "default": { "minSeconds": 20, "maxSeconds": 45 },
+    "artificer": { "minSeconds": 20, "maxSeconds": 45 },
+    "saint": { "minSeconds": 20, "maxSeconds": 45 },
+    "spearmaster": { "minSeconds": 20, "maxSeconds": 45 }
+  },
+  "dropOff": {
+    "default": { "minSeconds": 5, "maxSeconds": 11, "eagerness": 1 },
+    "monk": { "eagerness": 0.5 },
+    "rivulet": { "eagerness": 2 }
+  }
+}
+```
+
+- `maxSlugcats`: how many Slugcats can be active at once.
+- `sound`: whether sound effects start on (`enabled`, default `false`) and their
+  `volume` (0 to 1, default 0.5). See [Optional: sound](#optional-sound).
+- `abilityRest`: after an explosive jump, tongue shot, spear throw or (Watcher)
+  vanishing, a Slugcat waits a random time in this range before using its
+  ability again. `0`/`0` disables the rest.
+- `dropOff`: how readily a Slugcat hops off the edge of the element it's on.
+  - `minSeconds`/`maxSeconds`: the wait between hops (default 5–11).
+  - `eagerness`: `1` is the default, `0` means never. Higher values make hopping
+    more tempting and also let less confident Slugcats do it, and above `1` a
+    Slugcat in the middle of an element sometimes walks to the nearer edge just
+    to hop off (bold characters like Artificer and Rivulet already hop more than
+    cautious ones like Monk).
+  - Every field is optional: character entries fill gaps from `default`.
+- Character keys: `default`, `survivor`, `monk`, `hunter`, `gourmand`,
+  `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`.
+
+Problems in the file are reported in the browser console and fall back to defaults.
+
 ## Contributing
 
 This is an open-source project, and contributions are very welcome: there are
@@ -24,12 +358,12 @@ far more ideas than time to build them.
   screenshot or the browser console's error helps a lot).
 - **Want to build something?** Pick an [open issue](https://github.com/TristanPinzari/SlugcatInMyWebsite/issues)
   or suggest your own, fork the repository and open a pull request.
-  [Getting started](#getting-started) below sets everything up; you don't need
+  [Getting started](#getting-started) sets everything up; you don't need
   Rain World installed, since the sprites and sounds are already included.
   For bigger changes, open an issue first so we can talk about the approach.
 - **Some ideas** people have asked for: pole and beam climbing, more of Rain
-  World's movement and abilities, color customization, skins on the website
-  (the extension has them), a more advanced terrain editor, and more.
+  World's movement and abilities, customization on the website (the extension
+  has it), a more advanced terrain editor, and more.
 
 Contributions are under the project's [MIT License](LICENSE) (Rain World's own
 assets aren't; see [License](#license)).
@@ -132,12 +466,12 @@ Run the commands below from the repository's root folder (after
    `assets/ingested/mod-<mod id>-<sheet>.simmatlas` for each sheet it finds.
 2. See it, as in step 4 above.
 
-Mods whose sprites replace the game's by name work this way, Dress My Slugcat
-skins included (every Slugcat gets the skin; the browser extension can give
-each Slugcat its own look, see [Looks and skins](#looks-and-skins-dress-my-slugcat)). Mods that add new
-sprite names or body parts convert without errors, but the Slugcats won't use
-their sprites. Sprites stored rotated in a sheet aren't supported; they're left
-out, with a warning.
+Mods whose sprites replace the game's by name work this way, skins in the
+Dress My Slugcat format included (every Slugcat gets the skin; the browser
+extension can give each Slugcat its own look, see
+[Customization](#customization)). Mods that add new sprite names or body
+parts convert without errors, but the Slugcats won't use their sprites. Sprites
+stored rotated in a sheet aren't supported; they're left out, with a warning.
 
 A mod's sprites belong to its author: check its terms before using them, and
 before publishing them anywhere (a site, a fork, a pull request).
@@ -150,276 +484,7 @@ game's own sheet instead of adding one, give `pack` an `--out`, such as
 `--out assets/ingested/rainWorld.simmatlas`; `git checkout
 assets/ingested/rainWorld.simmatlas` puts the original back.)
 
-## Adding Slugcats to your own site
-
-Works on any site: plain HTML, React, Vue, WordPress and so on.
-
-1. **Get the `slugcat/` folder.** `npm run wasm` in `web/site` builds it into
-   `web/site/public/slugcat/`: `slugcat.js`, the .NET runtime (`_framework/`),
-   the sprites (`atlas/`), the settings (`config.json`) and the optional sound
-   effects (`sound/`, see [Optional: sound](#optional-sound); you can leave it
-   out).
-2. **Put it where your site serves static files**: next to your `index.html`,
-   or in `public/` (Next.js, Vite, Astro) or `static/` (SvelteKit, Hugo).
-3. **Add the script once**, in a layout shared by every page:
-
-   ```html
-   <script
-     src="/slugcat/slugcat.js"
-     data-slugcats="survivor saint:large rivulet:small:pup"
-     defer
-   ></script>
-   ```
-
-4. **Mark what they can walk on** with an attribute on any element:
-
-   ```html
-   <nav data-slugcat-terrain>…</nav>
-   <img data-slugcat-terrain="circle" src="avatar.png" />
-   ```
-
-5. **Optional: change the settings** in `slugcat/config.json`: the Slugcat cap,
-   how often they use their abilities, and how readily each character hops off
-   ledges (see [Settings](#settings-configjson)). Just reload the page after
-   editing; nothing needs rebuilding.
-
-The script draws a full-window canvas on top of the page; clicks pass through
-it, except on a Slugcat, which you can pick up and throw. It finds
-`_framework/`, `atlas/` and `config.json` next to itself, so the folder works
-at any path.
-
-When you update to a newer `slugcat/` folder, its `config.json` has the
-default values again: copy your edited one back over it, or keep your settings
-outside the folder and point `data-config` at them.
-
-### Optional: sound
-
-The Slugcats can play Rain World's sound effects: footsteps, jumps, landings and
-their abilities. Sound is **off by default**, and while it's off it costs
-nothing: no sound files are downloaded and no sound work runs.
-
-1. Keep the `sound/` folder inside `slugcat/` (about 1.5 MB, or 4 MB with the
-   meows). If you never want
-   sound, you can delete it.
-2. Turn it on, either with `data-sound` on the script tag or with
-   `"sound": { "enabled": true }` in `config.json`. Set the volume there too
-   (`"volume"`, 0 to 1, default 0.5), or from code with `Slugcats.setSound(true)`
-   and `Slugcats.setSoundVolume(0.3)`.
-
-   ```html
-   <script src="/slugcat/slugcat.js" data-slugcats="survivor monk" data-sound defer></script>
-   ```
-
-Browsers block audio until the visitor has clicked or pressed a key on the page,
-so the sounds start (and the clips download) after their first interaction.
-Only the clips the page needs are downloaded: the shared movement sounds plus
-the abilities and meows of the characters on the page (a few hundred KB, not
-the whole folder), with more variations fetched as sounds get played.
-Sounds are panned left or right by where the Slugcat is on screen, and Slugcats
-scrolled far out of view are quieter. The clips are Rain World's audio, under
-the same terms as the sprites.
-
-#### Meows
-
-Picking up a Slugcat makes it meow, with the
-[Push To Meow](https://steamcommunity.com/sharedfiles/filedetails/?id=3257541402)
-mod's animation: a blink and a glance up (Spearmaster also wiggles its tail).
-Push To Meow is by andreweathan (idea and programming), cioss (meow sound
-design), vultumast and misname.
-The animation always plays. The meow *sound* comes from the mod itself, so it's
-only there if the mod was installed when the sounds were extracted:
-
-1. Subscribe to Push To Meow on the Steam Workshop (it doesn't need to be enabled
-   in the game).
-2. Run `dotnet run --project tools/Ingest` again (or point it at the mod with
-   `--push-to-meow "<mod folder>"`), then `npm run wasm`.
-
-Each character gets the mod's voice for it (pups included). The meow clips are
-the mod's work, licensed under the
-[GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) (see the mod's
-[source](https://github.com/Andrew-Eathan/push-to-meow)), not under this
-project's MIT License: if you publish them on your site, credit Push To Meow and
-its authors and keep them under the GPL-3.0.
-
-### Script options
-
-| Attribute       | Meaning                                                                                                                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `data-slugcats` | Slugcats to start with, separated by spaces: `name[:size][:pup]`. Names: `survivor` (or `white`), `monk` (`yellow`), `hunter` (`red`), `gourmand`, `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`. Default: one Survivor |
-| `data-size`     | Default size: `small`, `normal` (default), `large`                                                                                                                                                                                         |
-| `data-collide`  | Slugcats bump into each other                                                                                                                                                                                                              |
-| `data-sound`    | Sound effects on (`data-sound="false"` forces them off); overrides `"sound"` in the config. Needs `sound/` (see [Optional: sound](#optional-sound))                                                                                         |
-| `data-config`   | URL of the settings file (default: `config.json` next to `slugcat.js`; see [Settings](#settings-configjson))                                                                                                                               |
-| `data-z-index`  | z-index of the canvas (default 1000)                                                                                                                                                                                                       |
-
-### Terrain
-
-- `data-slugcat-terrain`: the element's top is a ledge and its sides are walls.
-- `data-slugcat-terrain="circle"` (or `"ellipse"`): they walk over the round outline.
-- The bottom of the window is the floor. Ledges stay put while the page scrolls.
-- Elements are re-measured every frame, so terrain added later (or by a
-  single-page app's navigation) works automatically.
-
-### From code
-
-The script exposes `window.Slugcats`:
-
-```js
-const key = Slugcats.add("artificer", { size: "Large", pup: false }); // null at the cap
-Slugcats.update(key, { slugcat: "saint" });
-Slugcats.remove(key);
-Slugcats.removeAll();
-Slugcats.list(); // [{ key, slugcat, size, pup }, ...]
-Slugcats.setCollide(true);
-Slugcats.setSound(true); // starts after the visitor's first click or key press
-Slugcats.setSoundVolume(0.3); // 0..1
-await Slugcats.ready; // { pupAvailable, maxSlugcats }
-Slugcats.destroy(); // remove the overlay
-```
-
-### In this repo's React code
-
-The demo page uses the same engine through a React component:
-
-```tsx
-import SlugcatLayer from "@/slugcat/SlugcatLayer";
-
-<SlugcatLayer
-  pets={[{ key: "a", slugcat: "saint", size: "Large", pup: false }]}
-  collide
-/>;
-```
-
-The sprites are Rain World's: keep it to personal, non-commercial sites, and
-credit the game and this project.
-
-## Browser extension
-
-![Slugcats added by the extension to a Reddit post, running and jumping across the page's header, sidebar and post](scugextensiondemo.gif)
-
-`web/extension` is **Slugcat In My Browser**, a browser extension that adds
-Slugcats to whatever page you're on. It's the same engine as the site; the
-difference is that it finds terrain by itself: elements that draw a visible box
-(a background, border or shadow), images, video and form controls. It skips
-text, invisible elements, page-wide wrappers and anything fixed or sticky on
-screen (headers that follow the scroll would fling the Slugcats around). Round
-elements are walked over their outline. It rescans the page once a second, so
-content that loads later becomes terrain too.
-
-It only runs where you ask: clicking its icon grants access to that one tab
-(`activeTab`), and nothing runs anywhere else, unless you turn on
-[Follow tabs](#using-it), which asks for access to all sites.
-
-### Install (no building needed)
-
-Chrome, Edge or another Chromium browser:
-
-1. Download
-   [slugcat-in-my-browser.zip](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/extension/slugcat-in-my-browser.zip)
-   (always the latest version) and extract it.
-2. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on
-   **Developer mode**.
-3. Click **Load unpacked** and pick the extracted folder.
-4. Click the extension's icon on any page. Pin it from the puzzle-piece menu
-   to keep it in the toolbar.
-
-To update, download the zip again, replace the folder's contents, and press the
-reload icon on the extension in `chrome://extensions`.
-
-Firefox (140 or later): open
-[slugcat-in-my-browser.xpi](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/firefox/slugcat-in-my-browser.xpi)
-in Firefox and click **Add**. It's signed by Mozilla, so it stays installed.
-Click its icon on any page; pin it from the puzzle-piece menu to keep it in the
-toolbar.
-
-### Using it
-
-Click the toolbar icon on any page and the Slugcats in its list (one of each,
-to start) drop in. The popup is the same control panel as the website's, and
-changes apply as you make them, up to 1000 Slugcats. Browser pages (like
-`chrome://` and `about:` pages) and the extension stores don't allow
-extensions. Sound always starts off: after a refresh the browser won't play
-audio until you click the page.
-
-When the automatic terrain gets a page wrong, **Edit terrain** in the popup
-outlines the terrain on the page and lets you click boxes to switch them on or
-off (↑/↓ pick a bigger or smaller box, **Clear all** switches all terrain off
-until the page reloads, Esc finishes). Your changes are saved per page address
-as CSS selectors (`src/editor.ts`), so pages that change constantly (a feed,
-say) may not keep them reliably; pages not used for 60 days are forgotten, and
-**Clear terrain** forgets them all.
-
-**Follow tabs** (off by default) makes the Slugcats come along to every tab
-you look at, carrying on from where they were on your screen in the tab you
-left: one sitting on a box stays put if the new page has a box there, and falls
-onto whatever is below if not. Turning it on asks the browser for access to all
-sites (declined, it stays off; turned off, the permission is given back).
-**This site: Hidden** hides them on a site, and keeps them from following you there.
-
-- Each tab runs its own simulation: leaving a tab saves each Slugcat's position
-  relative to the window, its velocity and facing (`src/handoff.ts`), and the
-  next tab starts from there. A jump in mid-ability, say, doesn't carry over.
-- They start on a page once you look at it (`src/auto.ts`), so background tabs
-  don't load anything; every tab with Slugcats has its own copy of the runtime
-  in memory.
-- A background script (`src/background.ts`) sets it up again after the
-  extension is updated or the browser restarts.
-
-#### Looks and skins (Dress My Slugcat)
-
-![Dressing Slugcats on the extension's options page: picking skins for each body part and recoloring them, with a Slugcat beside the editor wearing each change](customizationdemo.gif)
-
-<sub>Skins in this demo: [Wolfycatt's Assorted Sprites](https://steamcommunity.com/sharedfiles/filedetails/?id=2964580987) by Wolfycatt.</sub>
-
-Each Slugcat can wear a look made from skins for
-[Dress My Slugcat](https://steamcommunity.com/sharedfiles/filedetails/?id=2948971756)
-(DMS). DMS itself isn't needed: the extension reads its skins' format.
-
-1. Open the extension's options: the popup's **Customize** button, or
-   `chrome://extensions` → the extension's **Details** → **Extension options**
-   (in Firefox, `about:addons` → the extension → **Options**).
-2. Under **Skins**, click **Add skins from a folder…** and pick a skin's
-   folder, a pack holding several, or a mod's folder. Steam Workshop mods are
-   in `C:\Program Files (x86)\Steam\steamapps\workshop\content\312520` (on a
-   Mac, `~/Library/Application Support/Steam/steamapps/workshop/content/312520`),
-   one folder per mod; pick `312520` itself to add every mod's skins at once.
-   The page shows your system's path, with a button to copy it.
-3. Under **Looks**, click **New look** and dress it as in DMS: choose the skin
-   each body part comes from (or hide it), recolor parts, and shape the tail
-   (DMS's length, wideness and roundness). **Use a skin for every part it
-   has…** wears a whole skin. A Slugcat beside the editor wears the look as you
-   change it, and tries on any skin you point at in a list before you pick it.
-4. In the popup, choose **Default** (the game's look) or a look for each
-   Slugcat. Changes to a look show on open pages straight away.
-
-Already dressed your Slugcats in DMS? **Import from Dress My Slugcat…** makes a
-look for each character you dressed, from DMS's `customization.dat` (on
-Windows, in `%USERPROFILE%\AppData\LocalLow\Videocult\Rain World\DressMySlugcat`;
-on a Mac, in `~/Library/Application Support/Videocult/Rain World/DressMySlugcat`).
-In Chrome, Edge and Opera, **Import again** then re-reads the same file without
-the file picker.
-
-**Share** on a look copies it as a code to paste anywhere; **Add from code…**
-adds a shared look (with the same skins added, it looks the same). **Duplicate**
-starts a variation of a look.
-
-The files stay in the browser, kept by the extension (IndexedDB) and never
-uploaded. A skin's art belongs to its author: check its terms before using it.
-
-A skin is a folder with a `metadata.json` and sprite sheets (`.png` + `.txt`)
-using the game's sprite names; a folder of sprite sheets without one works as a
-skin too. As in DMS, a skin provides only the body parts it has every sprite
-of, left/right variants (`LeftHeadA0`, `RightHeadA0`) follow the way the
-Slugcat faces, and the tail uses the skin's `TailTexture`. A part's color is
-the look's if set, else the skin's default (from `metadata.json`), else the
-character's; sprites drawn in color keep their own. A page loads only the skins
-its Slugcats' looks use. Reading skins and looks: `src/skins.ts` (and
-`src/dmsImport.ts`); drawing them: `web/SlugcatWasm/WebSkin.cs` and `WebLook.cs`.
-
-Not supported from DMS yet: asymmetric tails (a tail texture with a band for
-each side, of which DMS shows the one facing you; here the whole texture is
-stretched across the tail), and the tail "lift" setting, which DMS itself
-doesn't use.
+## Building and releasing the extension
 
 ### How it works
 
@@ -494,51 +559,6 @@ it's shared from this repo's releases (and signed but unlisted on
 addons.mozilla.org) while permission to publish it on the extension stores is
 pending.
 
-## Settings (`config.json`)
-
-On your own site, this is `slugcat/config.json` (or whatever `data-config`
-points to). On this repo's demo site, it's `web/site/public/config.json`.
-Either way, reload the page after editing it. The file explains each setting
-in `"// ..."` keys: JSON has no comments, so keys starting with `//` are notes
-that the loader skips, and you can add your own.
-
-```json
-{
-  "maxSlugcats": 8,
-  "sound": { "enabled": false, "volume": 0.5 },
-  "abilityRest": {
-    "default": { "minSeconds": 20, "maxSeconds": 45 },
-    "artificer": { "minSeconds": 20, "maxSeconds": 45 },
-    "saint": { "minSeconds": 20, "maxSeconds": 45 },
-    "spearmaster": { "minSeconds": 20, "maxSeconds": 45 }
-  },
-  "dropOff": {
-    "default": { "minSeconds": 5, "maxSeconds": 11, "eagerness": 1 },
-    "monk": { "eagerness": 0.5 },
-    "rivulet": { "eagerness": 2 }
-  }
-}
-```
-
-- `maxSlugcats`: how many Slugcats can be active at once.
-- `sound`: whether sound effects start on (`enabled`, default `false`) and their
-  `volume` (0 to 1, default 0.5). See [Optional: sound](#optional-sound).
-- `abilityRest`: after an explosive jump, tongue shot, spear throw or (Watcher)
-  vanishing, a Slugcat waits a random time in this range before using its
-  ability again. `0`/`0` disables the rest.
-- `dropOff`: how readily a Slugcat hops off the edge of the element it's on.
-  - `minSeconds`/`maxSeconds`: the wait between hops (default 5–11).
-  - `eagerness`: `1` is the default, `0` means never. Higher values make hopping
-    more tempting and also let less confident Slugcats do it, and above `1` a
-    Slugcat in the middle of an element sometimes walks to the nearer edge just
-    to hop off (bold characters like Artificer and Rivulet already hop more than
-    cautious ones like Monk).
-  - Every field is optional: character entries fill gaps from `default`.
-- Character keys: `default`, `survivor`, `monk`, `hunter`, `gourmand`,
-  `artificer`, `spearmaster`, `rivulet`, `saint`, `inv`, `watcher`.
-
-Problems in the file are reported in the browser console and fall back to defaults.
-
 ## Deploying to GitHub Pages
 
 `.github/workflows/deploy.yml` builds and publishes the site on every push to
@@ -559,10 +579,10 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | Path                   | What                                                                                                                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/SlugcatCore`      | The simulation: AI, movement, physics, collision, pose, draw order                                                                                                              |
-| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API, and draws Dress My Slugcat skins and looks (`WebSkin.cs`, `WebLook.cs`)                            |
+| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API, and draws skins and looks (`WebSkin.cs`, `WebLook.cs`)                                             |
 | `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
-| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`), Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`) and looks and skins (`src/skins.ts`, `src/dmsImport.ts`, the options page and its `src/preview.ts`); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
+| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`), Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`) and customization (`src/skins.ts`, `src/dmsImport.ts`, the options page and its `src/preview.ts`); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
 | `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle), and the `unpack`, `pack` and `mod` sprite sheet commands ([Using your own sprites](#using-your-own-sprites)) |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 
