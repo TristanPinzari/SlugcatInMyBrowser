@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Slugcat In My Browser",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Unofficial Rain World fan project: add Slugcats to the page you're on. They run, climb and jump on its boxes and images.",
   "permissions": ["activeTab", "scripting", "storage"],
   "optional_host_permissions": ["<all_urls>"],
