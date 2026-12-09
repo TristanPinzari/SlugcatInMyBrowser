@@ -25,11 +25,13 @@ namespace SlugcatWasm
     ///   5 CIRCLE    argb, x, y, radius
     ///   6 EMBED     on (1/0): while on, hide what falls inside terrain elements
     ///               (a spear lodged in a wall or the ground)
-    ///   7 TEXTURED_TAIL  atlas, fx, fy, fw, fh, argb, 15 * (x, y)
-    ///               the tail mesh (SlugcatSpriteComposer.TailTriangles) with a
-    ///               skin's TailTexture (atlas source fx,fy,fw,fh) stretched
-    ///               over it: vertex i < 14 at u = (i / 2) / 7, v = i % 2, the
-    ///               tip (14) at u = 1, v = 0.5; tinted (multiplied) by argb
+    ///   7 TEXTURED_TAIL  atlas, fx, fy, fw, fh, argb, n, n * (x, y)
+    ///               the tail mesh (SlugcatSpriteComposer.TailTrianglesFor its
+    ///               segment count, (n + 1) / 4; n is 15 for the game's four)
+    ///               with a skin's TailTexture (atlas source fx,fy,fw,fh)
+    ///               stretched over it: vertex i < n - 1 at
+    ///               u = floor(i / 2) / ((n - 1) / 2), v = i % 2, the tip
+    ///               (n - 1) at u = 1, v = 0.5; tinted (multiplied) by argb
     /// </summary>
     internal sealed class DrawCommandBuffer : ISlugcatSpriteSink
     {
@@ -47,10 +49,12 @@ namespace SlugcatWasm
         private Vec2 viewOrigin;
         private double opacity = 1.0;
         private Color eyeColor;
-        // The current pet's DMS skin (null: the game's sprites) and the id its
-        // sprite names map from (WebSkin.TryGetSprite).
-        private WebSkin skin;
-        private string skinSlugcatId;
+        // The current pet's look (null: the game's sprites and colors) and the
+        // id its sprite names map from (WebLook.Resolve).
+        private WebLook look;
+        private string lookSlugcatId;
+        // The plain tail's triangles by segment count.
+        private readonly Dictionary<int, int[,]> tailTriangles = new Dictionary<int, int[,]>();
 
         public DrawCommandBuffer(WebSpriteCatalog catalog)
         {
@@ -66,10 +70,10 @@ namespace SlugcatWasm
             data.Add(petCount);
         }
 
-        public void BeginPet(SlugcatPose pose, WebSkin petSkin)
+        public void BeginPet(SlugcatPose pose, WebLook petLook)
         {
-            skin = petSkin;
-            skinSlugcatId = pose.RenderAsPup ? "Slugpup" : pose.OriginalSlugcatId;
+            look = petLook;
+            lookSlugcatId = pose.RenderAsPup ? "Slugpup" : pose.OriginalSlugcatId;
             Vec2 offset = pose.CharacterRenderOffset - viewOrigin;
             opacity = Math.Max(0.0, Math.Min(1.0, pose.Opacity));
             eyeColor = pose.VisualEyeColor;
@@ -85,7 +89,7 @@ namespace SlugcatWasm
             data[petLengthIndex] = data.Count - petLengthIndex - 1;
             petLengthIndex = -1;
             opacity = 1.0;
-            skin = null;
+            look = null;
         }
 
         /// <summary>
@@ -114,12 +118,15 @@ namespace SlugcatWasm
             // Futile allows zero-scale sprites; they draw nothing.
             if (Math.Abs(scaleX) < 0.000001 || Math.Abs(scaleY) < 0.000001) return;
             WebSpriteCatalog.Entry entry;
-            WebSkin.Sprite skinned;
-            string part;
-            if (skin != null && skin.TryGetSprite(element, skinSlugcatId, side, out skinned, out part))
+            if (look != null)
             {
-                entry = skinned.Entry;
-                tint = skin.ResolveTint(skinned, part, tint);
+                string part;
+                WebSkin skin;
+                WebSkin.Sprite skinned;
+                if (look.Resolve(element, lookSlugcatId, side, out part, out skin, out skinned)) entry = skinned.Entry;
+                else if (look.IsHidden(part)) return;
+                else if (!catalog.TryGet(element, out entry)) return;
+                tint = look.Tint(part, skin, skinned, tint);
             }
             else if (!catalog.TryGet(element, out entry)) return;
             Rectangle frame = entry.Element.Frame;
@@ -143,9 +150,16 @@ namespace SlugcatWasm
         public void DrawTail(SlugcatPose pose, Color color)
         {
             Vec2[] vertices = SlugcatSpriteComposer.BuildOriginalTailMeshVertices(pose);
-            WebSkin.Sprite texture;
-            string part;
-            if (skin != null && skin.TryGetSprite("TailTexture", skinSlugcatId, DmsSpriteSide.None, out texture, out part))
+            string part = null;
+            WebSkin skin = null;
+            WebSkin.Sprite texture = null;
+            if (look != null)
+            {
+                look.Resolve("TailTexture", lookSlugcatId, DmsSpriteSide.None, out part, out skin, out texture);
+                if (look.IsHidden(part)) return;
+                color = look.Tint(part, skin, texture, color);
+            }
+            if (texture != null)
             {
                 Rectangle frame = texture.Entry.Element.Frame;
                 data.Add(OpTexturedTail);
@@ -154,7 +168,8 @@ namespace SlugcatWasm
                 data.Add(frame.Y);
                 data.Add(frame.Width);
                 data.Add(frame.Height);
-                data.Add(Argb(skin.ResolveTint(texture, part, color)));
+                data.Add(Argb(color));
+                data.Add(vertices.Length);
                 for (int i = 0; i < vertices.Length; i++)
                 {
                     data.Add(vertices[i].X);
@@ -162,7 +177,13 @@ namespace SlugcatWasm
                 }
                 return;
             }
-            int[,] triangles = SlugcatSpriteComposer.TailTriangles;
+            int segments = (vertices.Length + 1) / 4;
+            int[,] triangles;
+            if (!tailTriangles.TryGetValue(segments, out triangles))
+            {
+                triangles = SlugcatSpriteComposer.TailTrianglesFor(segments);
+                tailTriangles[segments] = triangles;
+            }
             int count = triangles.GetLength(0);
             data.Add(OpTriangles);
             data.Add(Argb(color));

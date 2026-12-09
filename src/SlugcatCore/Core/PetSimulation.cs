@@ -62,6 +62,13 @@ namespace RainWorldDesktopPet.Core
         /// <summary>Fills the pose's extra debug fields (see SlugcatGraphics.BuildPose).</summary>
         public bool DebugEnabled { get; set; }
         public bool Paused { get; set; }
+
+        /// <summary>
+        /// Keeps the Slugcat where it is: it still decides what to do and looks
+        /// around, and can be picked up, but it doesn't walk, run or jump.
+        /// </summary>
+        public bool StayPut { get; set; }
+        private int previousStayPutY;
         public double Interpolation { get { return fixedTimeStep.Alpha; } }
         public long SimulationTick { get { return simulationTick; } }
         public int SimulationStepsLastFrame { get { return simulationStepsLastFrame; } }
@@ -106,6 +113,14 @@ namespace RainWorldDesktopPet.Core
                 VirtualInput input = Slugcat.IsGrabbed
                     ? VirtualInput.Neutral
                     : AI.Step(Slugcat, World, mouse, mouseAttention);
+                if (StayPut)
+                {
+                    input = VirtualInput.Neutral;
+                    // Standing up, as a player does: a tap of up (Y < 0 is up)
+                    // when it's on all fours; repeated until it stands.
+                    if (!Slugcat.IsGrabbed && !Slugcat.State.Standing && previousStayPutY >= 0) input.Y = -1;
+                    previousStayPutY = input.Y;
+                }
                 Slugcat.Step(input, World, visualPointer, visualPointerVelocity);
                 PetCollisionGroup collisions = CollisionGroup;
                 if (collisions != null) collisions.ResolveFor(this);
@@ -342,6 +357,18 @@ namespace RainWorldDesktopPet.Core
             // the next fixed update or render.
             Slugcat.SetSelectedSlugcat(id);
             Graphics.SetGraphicsProfile(next.Graphics, atlas);
+            // The new tail starts at adult proportions.
+            SynchronizePupGraphics();
+        }
+
+        /// <summary>
+        /// Gives the Slugcat a custom tail (Dress My Slugcat's tail shape: its
+        /// own segment count and radii), or its character's own with null.
+        /// </summary>
+        public void SetTailShape(SlugcatTailProfile profile)
+        {
+            Graphics.SetTailOverride(profile);
+            SynchronizePupGraphics();
         }
 
         private Vec2 ScreenToCharacter(Vec2 screenPoint)

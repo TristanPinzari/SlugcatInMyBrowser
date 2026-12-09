@@ -27,6 +27,14 @@ export type ToFrame =
   /** The Slugcats to show (by key, as on the website), with character, size and pup look. */
   | { type: "slugcats"; slugcats: KeyedSlugcat[] }
   | { type: "collide"; enabled: boolean }
+  /** Holds every Slugcat in place (the options page's dresser): it still looks around and can be picked up. */
+  | { type: "still"; enabled: boolean }
+  /**
+   * The options page's dresser: wear this look (a Look, see skins.ts) in place
+   * of the saved one with its id, e.g. an option being hovered; null: the
+   * saved looks again. Only this frame sees it; nothing is saved.
+   */
+  | { type: "tryLook"; look: unknown }
   | { type: "sound"; enabled: boolean }
   | { type: "pointerdown"; x: number; y: number }
   | { type: "pointerup" }

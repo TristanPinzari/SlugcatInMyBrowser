@@ -18,6 +18,7 @@ namespace RainWorldDesktopPet.Graphics
         private readonly BodyPart head;
         private readonly BodyPart legs;
         private ProceduralTail tail;
+        private SlugcatTailProfile tailOverride;
         private SlugcatGraphicsProfile graphicsProfile;
         private ISlugcatGraphicsExtension[] extensions;
         private ISpriteCatalog atlas;
@@ -120,7 +121,6 @@ namespace RainWorldDesktopPet.Graphics
         public void SetGraphicsProfile(SlugcatGraphicsProfile profile, ISpriteCatalog sourceAtlas)
         {
             if (profile == null) throw new ArgumentNullException("profile");
-            ProceduralTail previous = tail;
             graphicsProfile = profile;
             atlas = sourceAtlas;
             pendingMeowAnimationTicks = 0;
@@ -130,27 +130,53 @@ namespace RainWorldDesktopPet.Graphics
             meowLookTicks = 0;
             pendingSpearmasterMeowWiggle = false;
             spearmasterMeowSecondPhaseTicks = 0;
-            tail = new ProceduralTail(slugcat.BodyChunks[1].Position, profile.Tail);
-            if (previous != null && previous.Segments.Length == tail.Segments.Length)
+            RebuildTail();
+
+            extensions = SlugcatGraphicsExtensionFactory.Create(profile, slugcat, atlas);
+            int extraCount = 0;
+            for (int i = 0; i < extensions.Length; i++) extraCount += extensions[i].SpriteCount;
+            renderPose.ExtraParts = new ExtraGraphicsPartPose[extraCount];
+            for (int i = 0; i < extraCount; i++) renderPose.ExtraParts[i] = new ExtraGraphicsPartPose();
+        }
+
+        /// <summary>The tail in use: the custom one (SetTailOverride), else the character's.</summary>
+        private SlugcatTailProfile TailProfile { get { return tailOverride ?? graphicsProfile.Tail; } }
+
+        /// <summary>
+        /// A custom tail (Dress My Slugcat's tail shape: its own segment count
+        /// and radii) in place of the character's, or null for the character's.
+        /// Kept when the character changes.
+        /// </summary>
+        public void SetTailOverride(SlugcatTailProfile profile)
+        {
+            if (profile == tailOverride) return;
+            tailOverride = profile;
+            RebuildTail();
+        }
+
+        /// <summary>
+        /// Makes a new tail from TailProfile, keeping the old one's segments
+        /// where they were (a longer tail's extra segments start out from the hips).
+        /// </summary>
+        private void RebuildTail()
+        {
+            ProceduralTail previous = tail;
+            tail = new ProceduralTail(slugcat.BodyChunks[1].Position, TailProfile);
+            if (previous != null)
             {
-                for (int i = 0; i < tail.Segments.Length; i++)
+                int shared = Math.Min(previous.Segments.Length, tail.Segments.Length);
+                for (int i = 0; i < shared; i++)
                 {
                     tail.Segments[i].Position = previous.Segments[i].Position;
                     tail.Segments[i].LastPosition = previous.Segments[i].LastPosition;
                     tail.Segments[i].Velocity = previous.Segments[i].Velocity;
                 }
             }
-
-            extensions = SlugcatGraphicsExtensionFactory.Create(profile, slugcat, atlas);
             int count = tail.Segments.Length;
             renderPose.Tail = new Vec2[count];
             renderPose.TailLast = new Vec2[count];
             renderPose.TailCurrent = new Vec2[count];
             renderPose.TailRadii = new double[count];
-            int extraCount = 0;
-            for (int i = 0; i < extensions.Length; i++) extraCount += extensions[i].SpriteCount;
-            renderPose.ExtraParts = new ExtraGraphicsPartPose[extraCount];
-            for (int i = 0; i < extraCount; i++) renderPose.ExtraParts[i] = new ExtraGraphicsPartPose();
         }
 
         private void UpdateSpearmasterMeowWiggle()
@@ -641,8 +667,8 @@ namespace RainWorldDesktopPet.Graphics
                 ? (graphicsProfile.ExtensionNames.Length == 0
                     ? "none" : string.Join(", ", graphicsProfile.ExtensionNames))
                 : string.Empty;
-            pose.TailProfileName = graphicsProfile.Tail.Name;
-            pose.TailRootRadius = graphicsProfile.Tail.RootRadius;
+            pose.TailProfileName = TailProfile.Name;
+            pose.TailRootRadius = TailProfile.RootRadius;
             pose.VisualBodyColor = GetPartColor("Body");
             pose.VisualEyeColor = GetPartColor("Face");
             pose.VisualHeadColor = GetPartColor("Head");
@@ -821,7 +847,7 @@ namespace RainWorldDesktopPet.Graphics
             pose.HeadRotation = face.HeadRotation;
             pose.HeadScaleX = face.HeadScaleX;
             pose.TailRenderMode = "OriginalTriangleMesh";
-            pose.TailMeshVertexCount = 15;
+            pose.TailMeshVertexCount = SlugcatSpriteComposer.TailMeshVertexCountFor(pose.Tail.Length);
             for (int i = 0; i < 2; i++)
             {
                 pose.ArmShoulders[i] = SlugcatSpriteMath.ComputeArmShoulder(pose, i);

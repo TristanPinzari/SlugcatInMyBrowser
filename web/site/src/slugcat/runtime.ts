@@ -36,6 +36,8 @@ export interface SlugcatApi {
   CanUsePup(): boolean;
   /** Slugpup look on/off; ignored when CanUsePup() is false. */
   SetPup(id: number, pup: boolean): void;
+  /** Holds a Slugcat in place: it looks around and can be picked up, but doesn't walk about. */
+  SetPetStill(id: number, still: boolean): void;
   /** Flat [id, x, y, width, height, ...] in page pixels, front to back. */
   SetElements(data: number[]): void;
   SetPointer(x: number, y: number, left: boolean, right: boolean, pressedSinceLastFrame: boolean): void;
@@ -65,8 +67,13 @@ export interface SlugcatApi {
   /** Returns the body parts the skin provides, comma-separated. */
   FinishSkin(skinId: string): string;
   RemoveSkin(skinId: string): void;
-  /** "" (or an unknown id) for the game's sprites. */
-  SetPetSkin(id: number, skinId: string): void;
+  /**
+   * A Slugcat's look. Per part (DMS names: HEAD, BODY, TAIL, ...): the loaded
+   * skin it's drawn from ("" or an unknown id: the game's sprites) and its
+   * color (ARGB; 0: the default). tailShape: DMS's tail length (segments),
+   * wideness and roundness, or empty for the character's own tail.
+   */
+  SetPetLook(id: number, parts: string[], skinIds: string[], colors: number[], tailShape: number[]): void;
 }
 
 /** Slugcat cap until public/config.json says otherwise ("maxSlugcats"). */

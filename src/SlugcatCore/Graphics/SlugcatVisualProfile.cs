@@ -19,8 +19,10 @@ namespace RainWorldDesktopPet.Graphics
     {
         public SlugcatTailProfile(string name, double[] radii, double[] lengths, double rootRadius)
         {
-            if (radii == null || lengths == null || radii.Length != lengths.Length || radii.Length != 4)
-                throw new ArgumentException("PlayerGraphics tails require four matching radius and length values.");
+            // PlayerGraphics' tails have four segments; Dress My Slugcat's
+            // custom tails (see the web build's WebLook) have 2 to 15.
+            if (radii == null || lengths == null || radii.Length != lengths.Length || radii.Length < 2)
+                throw new ArgumentException("A tail needs at least two segments, each with a radius and a length.");
             Name = name;
             Radii = (double[])radii.Clone();
             Lengths = (double[])lengths.Clone();

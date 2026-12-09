@@ -104,29 +104,58 @@ function nextTailScratch(width: number, height: number): TailScratch {
   return scratch;
 }
 
-/** The tail mesh's triangles (SlugcatSpriteComposer.TailTriangles), as vertex indices. */
-const TAIL_TRIANGLES = [
-  [0, 1, 2], [1, 2, 3], [4, 5, 6], [5, 6, 7], [8, 9, 10], [9, 10, 11], [12, 13, 14],
-  [2, 3, 4], [3, 4, 5], [6, 7, 8], [7, 8, 9], [10, 11, 12], [11, 12, 13],
-];
-/** Where each tail vertex sits on the texture: along it from root (0) to tip (1), across from one edge to the other. */
-const TAIL_U = Array.from({ length: 15 }, (_, i) => (i === 14 ? 1 : Math.floor(i / 2) / 7));
-const TAIL_V = Array.from({ length: 15 }, (_, i) => (i === 14 ? 0.5 : i % 2));
+interface TailMesh {
+  /** Vertex indices, three per triangle. */
+  triangles: number[][];
+  /** Where each vertex sits on the texture: along it from root (0) to tip (1), across from one edge to the other. */
+  u: number[];
+  v: number[];
+}
+const tailMeshes = new Map<number, TailMesh>();
+
+/**
+ * The tail mesh for `count` vertices (15 for the game's four segments; a
+ * custom tail shape has more or fewer): its triangles, as
+ * SlugcatSpriteComposer.TailTrianglesFor gives them, and texture coordinates.
+ */
+function tailMesh(count: number): TailMesh {
+  let mesh = tailMeshes.get(count);
+  if (mesh) return mesh;
+  const segments = (count + 1) / 4, tip = count - 1, last = (count - 1) / 2;
+  const triangles: number[][] = [];
+  for (let i = 0; i < segments; i++) {
+    const b = i * 4;
+    triangles.push([b, b + 1, b + 2]);
+    if (i < segments - 1) triangles.push([b + 1, b + 2, b + 3]);
+  }
+  for (let i = 0; i < segments - 1; i++) {
+    const b = i * 4 + 2;
+    triangles.push([b, b + 1, b + 2], [b + 1, b + 2, b + 3]);
+  }
+  mesh = {
+    triangles,
+    u: Array.from({ length: count }, (_, i) => (i === tip ? 1 : Math.floor(i / 2) / last)),
+    v: Array.from({ length: count }, (_, i) => (i === tip ? 0.5 : i % 2)),
+  };
+  tailMeshes.set(count, mesh);
+  return mesh;
+}
 
 /**
  * A Dress My Slugcat skin's tail: the tail mesh with its TailTexture stretched
  * over it, rasterized at 1 pixel per character-space unit like the plain tail
  * (each pixel takes the texture's pixel at its spot, nearest), tinted
- * (multiplied) by argb. `vertices` holds the 15 vertices as x, y from `start`;
- * the texture is the atlas's region fx, fy, fw, fh.
+ * (multiplied) by argb. `vertices` holds `count` vertices (15 for the game's
+ * tail) as x, y from `start`; the texture is the atlas's region fx, fy, fw, fh.
  */
 function drawTexturedTail(
   ctx: CanvasRenderingContext2D, texture: ImageData | undefined, fx: number, fy: number, fw: number, fh: number,
-  argb: number, vertices: ArrayLike<number>, start: number,
+  argb: number, count: number, vertices: ArrayLike<number>, start: number,
 ): void {
-  if (!texture || fw < 1 || fh < 1) return;
+  if (!texture || fw < 1 || fh < 1 || count < 7 || (count + 1) % 4 !== 0) return;
+  const { triangles, u: texU, v: texV } = tailMesh(count);
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (let k = start; k < start + 30; k += 2) {
+  for (let k = start; k < start + count * 2; k += 2) {
     minX = Math.min(minX, vertices[k]); maxX = Math.max(maxX, vertices[k]);
     minY = Math.min(minY, vertices[k + 1]); maxY = Math.max(maxY, vertices[k + 1]);
   }
@@ -139,7 +168,7 @@ function drawTexturedTail(
   const v = argb >>> 0;
   const tintA = ((v >>> 24) & 255) / 255, tintR = ((v >>> 16) & 255) / 255, tintG = ((v >>> 8) & 255) / 255, tintB = (v & 255) / 255;
   const texels = texture.data, textureWidth = texture.width;
-  for (const [ia, ib, ic] of TAIL_TRIANGLES) {
+  for (const [ia, ib, ic] of triangles) {
     const ax = vertices[start + ia * 2] - left, ay = vertices[start + ia * 2 + 1] - top;
     const bx = vertices[start + ib * 2] - left, by = vertices[start + ib * 2 + 1] - top;
     const cx = vertices[start + ic * 2] - left, cy = vertices[start + ic * 2 + 1] - top;
@@ -156,8 +185,8 @@ function drawTexturedTail(
         const wb = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
         const wc = 1 - wa - wb;
         if (wa < 0 || wb < 0 || wc < 0) continue;
-        const u = wa * TAIL_U[ia] + wb * TAIL_U[ib] + wc * TAIL_U[ic];
-        const vv = wa * TAIL_V[ia] + wb * TAIL_V[ib] + wc * TAIL_V[ic];
+        const u = wa * texU[ia] + wb * texU[ib] + wc * texU[ic];
+        const vv = wa * texV[ia] + wb * texV[ib] + wc * texV[ic];
         const tx = fx + Math.min(fw - 1, Math.max(0, Math.floor(u * fw)));
         const ty = fy + Math.min(fh - 1, Math.max(0, Math.floor(vv * fh)));
         const t = (ty * textureWidth + tx) * 4;
@@ -279,9 +308,9 @@ export function renderFrame(
         case TEXTURED_TAIL: { // a skin's tail
           const atlas = data[i++];
           const fx = data[i++], fy = data[i++], fw = data[i++], fh = data[i++];
-          const argb = data[i++];
-          drawTexturedTail(ctx, atlases.pixels(atlas), fx, fy, fw, fh, argb, data, i);
-          i += 30;
+          const argb = data[i++], count = data[i++];
+          drawTexturedTail(ctx, atlases.pixels(atlas), fx, fy, fw, fh, argb, count, data, i);
+          i += count * 2;
           break;
         }
         case EMBED: {

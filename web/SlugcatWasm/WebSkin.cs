@@ -11,9 +11,9 @@ namespace SlugcatWasm
     /// A Dress My Slugcat (DMS) skin loaded by the page: its sprites by DMS's
     /// generic names (HeadA0, BodyA, PlayerArm3, TailTexture, ...), the
     /// "Left"/"Right"-prefixed variants of asymmetric parts, which body parts it
-    /// fully provides, and its default colors. A Slugcat wearing it draws each
-    /// part from the skin when the skin has the whole part, otherwise from the
-    /// game's sprites, as DMS does.
+    /// fully provides, and its default colors. A Slugcat's look (WebLook) says
+    /// which parts it draws from which skin; a skin only provides the parts it
+    /// has whole, as in DMS.
     ///
     /// Ported from SlugcatInMyMonitor's DmsSkinCatalog (its desktop skin loader).
     /// </summary>
@@ -95,13 +95,13 @@ namespace SlugcatWasm
             }
         }
 
-        /// <summary>The skin's sprite for a sprite the Slugcat draws, if the skin provides its part.</summary>
-        /// <param name="slugcatId">The pose's OriginalSlugcatId, or "Slugpup" for the pup look.</param>
-        public bool TryGetSprite(string element, string slugcatId, DmsSpriteSide side, out Sprite sprite, out string part)
+        /// <summary>
+        /// The skin's sprite for one of DMS's generic sprite names
+        /// (DmsParts.ToGenericElement) of the given part, if the skin provides the part.
+        /// </summary>
+        public bool TryGetSprite(string generic, string part, DmsSpriteSide side, out Sprite sprite)
         {
             sprite = null;
-            string generic = DmsParts.ToGenericElement(element, slugcatId);
-            part = DmsParts.PartForElement(generic);
             if (part == null || !parts.Contains(part)) return false;
             if (asymmetricParts.Contains(part))
             {
@@ -111,17 +111,11 @@ namespace SlugcatWasm
             return sprites.TryGetValue(generic, out sprite) || left.TryGetValue(generic, out sprite);
         }
 
-        /// <summary>
-        /// The color to tint a skin sprite with: the part's default color from
-        /// the skin if it has one, white for sprites drawn in color (they keep
-        /// their own colors), else the Slugcat's own color.
-        /// </summary>
-        public Color ResolveTint(Sprite sprite, string part, Color fallback)
+        /// <summary>The part's default color from the skin's metadata.json, if it has one.</summary>
+        public bool TryGetPartColor(string part, out Color color)
         {
-            Color color;
-            if (part != null && partColors.TryGetValue(part, out color))
-                return Color.FromArgb(fallback.A, color.R, color.G, color.B);
-            return sprite.Authored ? Color.FromArgb(fallback.A, 255, 255, 255) : fallback;
+            color = Color.Empty;
+            return part != null && partColors.TryGetValue(part, out color);
         }
     }
 

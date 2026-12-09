@@ -79,8 +79,9 @@ export interface SlugcatSpec {
   /** Slugpup look (needs the More Slugcats atlas; see ReadyInfo.pupAvailable). */
   pup: boolean;
   /**
-   * A Dress My Slugcat skin's id (the browser extension loads skins; the
-   * website doesn't use this yet). Left out: the game's sprites.
+   * What it wears, in the browser extension: "look:" and the id of a look
+   * made on its options page (skins.ts). Left out: the game's look. (Named
+   * "skin" from before looks; the website doesn't use it yet.)
    */
   skin?: string;
 }

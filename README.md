@@ -134,7 +134,7 @@ Run the commands below from the repository's root folder (after
 
 Mods whose sprites replace the game's by name work this way, Dress My Slugcat
 skins included (every Slugcat gets the skin; the browser extension can give
-each Slugcat its own, see [Skins](#skins-dress-my-slugcat)). Mods that add new
+each Slugcat its own look, see [Looks and skins](#looks-and-skins-dress-my-slugcat)). Mods that add new
 sprite names or body parts convert without errors, but the Slugcats won't use
 their sprites. Sprites stored rotated in a sheet aren't supported; they're left
 out, with a warning.
@@ -354,7 +354,7 @@ you look at, carrying on from where they were on your screen in the tab you
 left: one sitting on a box stays put if the new page has a box there, and falls
 onto whatever is below if not. Turning it on asks the browser for access to all
 sites (declined, it stays off; turned off, the permission is given back).
-**This site: Skipped** keeps them off a site.
+**This site: Hidden** hides them on a site, and keeps them from following you there.
 
 - Each tab runs its own simulation: leaving a tab saves each Slugcat's position
   relative to the window, its velocity and facing (`src/handoff.ts`), and the
@@ -365,33 +365,57 @@ sites (declined, it stays off; turned off, the permission is given back).
 - A background script (`src/background.ts`) sets it up again after the
   extension is updated or the browser restarts.
 
-#### Skins (Dress My Slugcat)
+#### Looks and skins (Dress My Slugcat)
 
-The extension can dress each Slugcat in a skin made for
+Each Slugcat can wear a look made from skins for
 [Dress My Slugcat](https://steamcommunity.com/sharedfiles/filedetails/?id=2948971756)
-(DMS). DMS itself isn't needed or used: the extension reads its skins' format,
-following the same conventions.
+(DMS). DMS itself isn't needed: the extension reads its skins' format.
 
-1. Open the extension's options: the popup's **Skins…** button, or
+1. Open the extension's options: the popup's **Customize** button, or
    `chrome://extensions` → the extension's **Details** → **Extension options**
    (in Firefox, `about:addons` → the extension → **Options**).
-2. Click **Add skins from a folder…** and pick a skin's folder, a pack holding
-   several, or a mod's folder (Steam Workshop mods are in
-   `steamapps\workshop\content\312520\<id>`).
-3. In the popup, each Slugcat's row now has a **Skin** choice.
+2. Under **Skins**, click **Add skins from a folder…** and pick a skin's
+   folder, a pack holding several, or a mod's folder. Steam Workshop mods are
+   in `C:\Program Files (x86)\Steam\steamapps\workshop\content\312520` (on a
+   Mac, `~/Library/Application Support/Steam/steamapps/workshop/content/312520`),
+   one folder per mod; pick `312520` itself to add every mod's skins at once.
+   The page shows your system's path, with a button to copy it.
+3. Under **Looks**, click **New look** and dress it as in DMS: choose the skin
+   each body part comes from (or hide it), recolor parts, and shape the tail
+   (DMS's length, wideness and roundness). **Use a skin for every part it
+   has…** wears a whole skin. A Slugcat beside the editor wears the look as you
+   change it, and tries on any skin you point at in a list before you pick it.
+4. In the popup, choose **Default** (the game's look) or a look for each
+   Slugcat. Changes to a look show on open pages straight away.
+
+Already dressed your Slugcats in DMS? **Import from Dress My Slugcat…** makes a
+look for each character you dressed, from DMS's `customization.dat` (on
+Windows, in `%USERPROFILE%\AppData\LocalLow\Videocult\Rain World\DressMySlugcat`;
+on a Mac, in `~/Library/Application Support/Videocult/Rain World/DressMySlugcat`).
+In Chrome, Edge and Opera, **Import again** then re-reads the same file without
+the file picker.
+
+**Share** on a look copies it as a code to paste anywhere; **Add from code…**
+adds a shared look (with the same skins added, it looks the same). **Duplicate**
+starts a variation of a look.
 
 The files stay in the browser, kept by the extension (IndexedDB) and never
 uploaded. A skin's art belongs to its author: check its terms before using it.
 
 A skin is a folder with a `metadata.json` and sprite sheets (`.png` + `.txt`)
 using the game's sprite names; a folder of sprite sheets without one works as a
-skin too. As in DMS, a Slugcat wears each body part (head, face, body, arms,
-hips, legs, tail, ...) from the skin when the skin has the whole part, and the
-game's otherwise; left/right variants (`LeftHeadA0`, `RightHeadA0`) follow the
-way it faces, the tail uses the skin's `TailTexture`, and the skin's default
-colors and colored sprites keep their colors (grayscale ones take the
-character's). Reading skins: `src/skins.ts`; drawing them:
-`web/SlugcatWasm/WebSkin.cs`.
+skin too. As in DMS, a skin provides only the body parts it has every sprite
+of, left/right variants (`LeftHeadA0`, `RightHeadA0`) follow the way the
+Slugcat faces, and the tail uses the skin's `TailTexture`. A part's color is
+the look's if set, else the skin's default (from `metadata.json`), else the
+character's; sprites drawn in color keep their own. A page loads only the skins
+its Slugcats' looks use. Reading skins and looks: `src/skins.ts` (and
+`src/dmsImport.ts`); drawing them: `web/SlugcatWasm/WebSkin.cs` and `WebLook.cs`.
+
+Not supported from DMS yet: asymmetric tails (a tail texture with a band for
+each side, of which DMS shows the one facing you; here the whole texture is
+stretched across the tail), and the tail "lift" setting, which DMS itself
+doesn't use.
 
 ### How it works
 
@@ -531,10 +555,10 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | Path                   | What                                                                                                                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/SlugcatCore`      | The simulation: AI, movement, physics, collision, pose, draw order                                                                                                              |
-| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API, and draws Dress My Slugcat skins (`WebSkin.cs`)                                                      |
+| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API, and draws Dress My Slugcat skins and looks (`WebSkin.cs`, `WebLook.cs`)                            |
 | `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
-| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`), Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`) and skins (`src/skins.ts`, the options page); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
+| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`), Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`) and looks and skins (`src/skins.ts`, `src/dmsImport.ts`, the options page and its `src/preview.ts`); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
 | `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle), and the `unpack`, `pack` and `mod` sprite sheet commands ([Using your own sprites](#using-your-own-sprites)) |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 

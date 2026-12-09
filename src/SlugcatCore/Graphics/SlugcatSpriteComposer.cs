@@ -25,7 +25,8 @@ namespace RainWorldDesktopPet.Graphics
 
         /// <summary>
         /// Draws the tail mesh. SlugcatSpriteComposer.BuildOriginalTailMeshVertices
-        /// gives the 15 vertices, TailTriangles the 13 triangles.
+        /// gives the vertices (15 for the game's four segments), and
+        /// TailTrianglesFor the triangles (TailTriangles, 13, for four).
         /// </summary>
         void DrawTail(SlugcatPose pose, Color color);
 
@@ -56,17 +57,52 @@ namespace RainWorldDesktopPet.Graphics
         public static readonly Color OutlineColor = Color.FromArgb(255, 28, 39, 51);
         /// <summary>A Spearmaster needle that is no longer fresh fades to this: pretty much black, as in Downpour.</summary>
         public static readonly Color SpentNeedleColor = Color.FromArgb(255, 8, 8, 10);
-        public const int OriginalTailMeshVertexCount = 15;
-        public const int OriginalTailMeshTriangleCount = 13;
 
         /// <summary>PlayerGraphics' TriangleMesh: 13 triangles over the 15 tail vertices.</summary>
-        public static readonly int[,] TailTriangles =
+        public static readonly int[,] TailTriangles = TailTrianglesFor(4);
+
+        /// <summary>
+        /// The tail mesh's vertex count for a tail of this many segments: two
+        /// per cross-section and the tip (15 for the game's four segments).
+        /// </summary>
+        public static int TailMeshVertexCountFor(int segments)
         {
-            { 0, 1, 2 }, { 1, 2, 3 }, { 4, 5, 6 }, { 5, 6, 7 },
-            { 8, 9, 10 }, { 9, 10, 11 }, { 12, 13, 14 },
-            { 2, 3, 4 }, { 3, 4, 5 }, { 6, 7, 8 }, { 7, 8, 9 },
-            { 10, 11, 12 }, { 11, 12, 13 }
-        };
+            return segments * 4 - 1;
+        }
+
+        /// <summary>
+        /// The tail mesh's triangles for a tail of this many segments, in
+        /// PlayerGraphics' order (for four segments, TailTriangles): each
+        /// segment's two (the last one's single triangle to the tip), then the
+        /// two joining each segment to the next. Dress My Slugcat's custom
+        /// tails use the same layout.
+        /// </summary>
+        public static int[,] TailTrianglesFor(int segments)
+        {
+            if (segments < 2) throw new ArgumentOutOfRangeException("segments");
+            int[,] triangles = new int[segments * 4 - 3, 3];
+            int k = 0;
+            for (int i = 0; i < segments; i++)
+            {
+                int b = i * 4;
+                SetTriangle(triangles, k++, b, b + 1, b + 2);
+                if (i < segments - 1) SetTriangle(triangles, k++, b + 1, b + 2, b + 3);
+            }
+            for (int i = 0; i < segments - 1; i++)
+            {
+                int b = i * 4 + 2;
+                SetTriangle(triangles, k++, b, b + 1, b + 2);
+                SetTriangle(triangles, k++, b + 1, b + 2, b + 3);
+            }
+            return triangles;
+        }
+
+        private static void SetTriangle(int[,] triangles, int index, int a, int b, int c)
+        {
+            triangles[index, 0] = a;
+            triangles[index, 1] = b;
+            triangles[index, 2] = c;
+        }
 
         /// <param name="atlasAvailable">False draws the procedural fallback body.</param>
         public static void ComposeCharacter(SlugcatPose pose, bool atlasAvailable, ISlugcatSpriteSink sink)
@@ -426,22 +462,34 @@ namespace RainWorldDesktopPet.Graphics
         public static Vec2[] BuildOriginalTailMeshVertices(SlugcatPose pose)
         {
             if (pose == null) throw new ArgumentNullException("pose");
-            if (pose.Tail == null || pose.Tail.Length < 4 ||
-                pose.TailRadii == null || pose.TailRadii.Length < 4)
-                throw new ArgumentException("The original PlayerGraphics tail requires four segments.", "pose");
+            if (pose.Tail == null || pose.Tail.Length < 2 ||
+                pose.TailRadii == null || pose.TailRadii.Length < pose.Tail.Length)
+                throw new ArgumentException("The tail mesh requires at least two segments, each with a radius.", "pose");
 
-            Vec2[] vertices = new Vec2[OriginalTailMeshVertexCount];
+            Vec2[] vertices = new Vec2[TailMeshVertexCountFor(pose.Tail.Length)];
             PopulateOriginalTailMeshVertices(pose, vertices);
             return vertices;
         }
 
-        /// <summary>Fills 15 tail vertices and records the cross-sections on the pose.</summary>
+        /// <summary>
+        /// Fills the tail's vertices (TailMeshVertexCountFor its segment count:
+        /// 15 for the game's four) and records the cross-sections on the pose.
+        /// </summary>
         public static void PopulateOriginalTailMeshVertices(SlugcatPose pose, Vec2[] vertices)
         {
+            int segments = pose.Tail.Length;
+            if (pose.TailCrossSectionCenters.Length != segments)
+            {
+                pose.TailCrossSectionCenters = new Vec2[segments];
+                pose.TailTangents = new Vec2[segments];
+                pose.TailPerpendiculars = new Vec2[segments];
+            }
+            if (pose.TailMeshVertices.Length != vertices.Length)
+                pose.TailMeshVertices = new Vec2[vertices.Length];
             Vec2 previous = (pose.Hips * 3.0 + pose.Chest) / 4.0;
             pose.TailRoot = previous;
             double previousRadius = pose.TailRootRadius;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < segments; i++)
             {
                 Vec2 current = pose.Tail[i];
                 Vec2 direction = (current - previous).Normalized;
@@ -453,7 +501,7 @@ namespace RainWorldDesktopPet.Graphics
                 Vec2 previousWidth = perpendicular * previousRadius;
                 vertices[i * 4] = previous - previousWidth + direction * halfAdvance;
                 vertices[i * 4 + 1] = previous + previousWidth + direction * halfAdvance;
-                if (i < 3)
+                if (i < segments - 1)
                 {
                     Vec2 currentWidth = perpendicular * pose.TailRadii[i];
                     vertices[i * 4 + 2] = current - currentWidth - direction * halfAdvance;
@@ -461,14 +509,13 @@ namespace RainWorldDesktopPet.Graphics
                 }
                 else
                 {
-                    vertices[14] = current;
+                    vertices[i * 4 + 2] = current;
                 }
                 previousRadius = pose.TailRadii[i];
                 previous = current;
             }
-            pose.TailTip = pose.Tail[3];
-            Array.Copy(vertices, pose.TailMeshVertices,
-                OriginalTailMeshVertexCount);
+            pose.TailTip = pose.Tail[segments - 1];
+            Array.Copy(vertices, pose.TailMeshVertices, vertices.Length);
         }
 
         public static DmsSpriteSide SelectTorsoSide(SlugcatPose pose)
@@ -490,7 +537,7 @@ namespace RainWorldDesktopPet.Graphics
 
         private static void DrawTail(ISlugcatSpriteSink sink, SlugcatPose pose, Color bodyColor)
         {
-            if (pose.Tail == null || pose.Tail.Length != SimulationConstants.TailSegmentCount)
+            if (pose.Tail == null || pose.Tail.Length < 2)
                 return;
             // TailSegment is simulation-only. Atlas and procedural body paths
             // both submit this one continuous PlayerGraphics-equivalent mesh;

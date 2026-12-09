@@ -1,7 +1,9 @@
 // Dress My Slugcat (DMS) skins for the extension: reading them from a folder
 // the user picks (options.ts), keeping them in the extension's own database
 // (IndexedDB: only the extension can read it; nothing is uploaded), and
-// loading them into the simulation (frame.ts), where each Slugcat can wear one.
+// loading them into the simulation (frame.ts); and looks, made on the options
+// page as in DMS (per body part, the skin it's drawn from and its color, and
+// the tail's shape), which are what Slugcats wear.
 //
 // A DMS skin is a folder with a metadata.json (id, name, author, default
 // colors) and sprite sheets: .png images with .txt sprite lists, whose sprites
@@ -22,8 +24,47 @@ export interface StoredSkin {
   colors: Record<string, string>;
   /** The body parts it fully provides (DMS names). */
   parts: string[];
+  /** Its default tail shape (metadata.json "defaults" → "tail"), if it has one. */
+  tail?: TailShape;
   added: number;
 }
+
+/** A tail shape, as Dress My Slugcat's sliders give it. */
+export interface TailShape {
+  /** Segments, 2 to 15 (the game's tails have 4). */
+  length: number;
+  /** 0.1 to 10: higher keeps the tail wide further along. */
+  wideness: number;
+  /** 0.1 to 1.5: higher bulges the middle. */
+  roundness: number;
+}
+export const TAIL_DEFAULT: TailShape = { length: 4, wideness: 1, roundness: 0.1 };
+export const TAIL_RANGES: Record<keyof TailShape, { min: number; max: number; step: number }> = {
+  length: { min: 2, max: 15, step: 1 },
+  wideness: { min: 0.1, max: 10, step: 0.1 },
+  roundness: { min: 0.1, max: 1.5, step: 0.05 },
+};
+
+/**
+ * A look: per body part (DMS names), the skin it's drawn from (none: the
+ * game's) and its color (none: the skin's default, or the Slugcat's own); and
+ * the tail's shape (none: the tail skin's default shape if it has one, else
+ * the character's own tail).
+ */
+export interface Look {
+  id: string;
+  name: string;
+  parts: Record<string, { skin?: string; color?: string }>;
+  tail?: TailShape;
+}
+
+/** DMS's built-in empty sheet, as a part's skin: the part isn't drawn. */
+export const EMPTY_SKIN = "dressmyslugcat.empty";
+
+/** chrome.storage.local key holding the looks (Look[]). */
+export const LOOKS_KEY = "looks";
+/** A Slugcat's `skin` setting is a skin's id, or this followed by a look's id. */
+export const LOOK_PREFIX = "look:";
 
 /** Bumped in chrome.storage.local whenever the skins change, so open pages reload them. */
 export const SKINS_VERSION_KEY = "skinsVersion";
@@ -51,6 +92,11 @@ const PART_NAMES: Record<string, string> = {
   FACESCAR: "face scar", GILLS: "gills", TAILSPECKLES: "tail speckles", ASCENSION: "ascension", PIXEL: "pixel",
 };
 
+/** DMS's body parts, in the order DMS lists them. */
+export const PART_IDS = Object.keys(PARTS);
+/** The parts a look can color (the others are drawn by the game in their own colors). */
+export const COLOR_PARTS = ["HEAD", "FACE", "BODY", "ARMS", "HIPS", "LEGS", "TAIL"];
+
 /** A part's name for people ("head", "legs", ...). */
 export function partName(part: string): string {
   return PART_NAMES[part] ?? part.toLowerCase();
@@ -73,10 +119,20 @@ function partsOf(names: Iterable<string>): string[] {
 
 // --- Reading a picked folder ---
 
-/** JSON as skin makers write it: trailing commas and // comments are allowed. */
+/**
+ * JSON as skin makers write it (and DMS reads it): trailing commas, // comments
+ * and a missing comma at the end of a line are allowed.
+ */
 function looseJson(text: string): unknown {
   const cleaned = text.replace(/^﻿/, "").replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1");
-  return JSON.parse(cleaned);
+  try {
+    return JSON.parse(cleaned);
+  } catch (error) {
+    // A value, then a new line starting the next "key" or value with no comma between.
+    const commas = cleaned.replace(/(["\d\]}]|true|false|null)([ \t]*\r?\n\s*)(["{[])/g, "$1,$2$3");
+    if (commas === cleaned) throw error;
+    return JSON.parse(commas);
+  }
 }
 
 /** A sprite list's frames object, or null if the text isn't a sprite list. */
@@ -113,6 +169,43 @@ function colorsOf(metadata: unknown): Record<string, string> {
   };
   visit(metadata);
   return colors;
+}
+
+/** The value under a key, any letter case. */
+function entry(value: unknown, key: string): unknown {
+  if (!value || typeof value !== "object") return undefined;
+  const found = Object.keys(value).find((k) => k.toLowerCase() === key);
+  return found === undefined ? undefined : (value as Record<string, unknown>)[found];
+}
+
+/**
+ * The default tail shape from metadata.json ("defaults": {"tail": {"length",
+ * "wideness", "roundness"}}). As in DMS: none if all three are missing or 0,
+ * and a missing or 0 one takes the usual value.
+ */
+function tailOf(metadata: unknown): TailShape | undefined {
+  const tail = entry(entry(metadata, "defaults"), "tail");
+  const value = (key: keyof TailShape) => {
+    const n = entry(tail, key);
+    return typeof n === "number" && Number.isFinite(n) && n !== 0 ? n : 0;
+  };
+  const shape = { length: value("length"), wideness: value("wideness"), roundness: value("roundness") };
+  if (shape.length === 0 && shape.wideness === 0 && shape.roundness === 0) return undefined;
+  return clampTail({
+    length: shape.length || TAIL_DEFAULT.length,
+    wideness: shape.wideness || TAIL_DEFAULT.wideness,
+    roundness: shape.roundness || TAIL_DEFAULT.roundness,
+  });
+}
+
+/** A tail shape within DMS's ranges (and a whole number of segments). */
+export function clampTail(shape: TailShape): TailShape {
+  const clamp = (key: keyof TailShape) => {
+    const { min, max } = TAIL_RANGES[key];
+    const n = Number.isFinite(shape[key]) ? shape[key] : TAIL_DEFAULT[key];
+    return Math.min(max, Math.max(min, key === "length" ? Math.round(n) : n));
+  };
+  return { length: clamp("length"), wideness: clamp("wideness"), roundness: clamp("roundness") };
 }
 
 const dirOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf("/")));
@@ -174,6 +267,7 @@ export async function readSkinFolder(files: File[]): Promise<{ skins: StoredSkin
       sheets,
       colors: colorsOf(metadata),
       parts,
+      tail: tailOf(metadata),
       added: Date.now(),
     });
   }
@@ -234,6 +328,104 @@ export async function saveSkins(skins: StoredSkin[]): Promise<void> {
 export async function removeSkin(id: string | null): Promise<void> {
   await transaction("readwrite", (store) => (id === null ? store.clear() : store.delete(id)));
   await chrome.storage.local.set({ [SKINS_VERSION_KEY]: Date.now() });
+}
+
+// --- Looks (chrome.storage.local: small, and open pages hear of changes) ---
+
+const isColor = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+
+/** The looks, sorted by name (anything malformed left out). */
+export async function listLooks(): Promise<Look[]> {
+  const stored = (await chrome.storage.local.get(LOOKS_KEY))[LOOKS_KEY];
+  return Array.isArray(stored) ? parseLooks(stored) : [];
+}
+
+/** Looks from storage, checked. */
+export function parseLooks(stored: unknown[]): Look[] {
+  const looks: Look[] = [];
+  for (const item of stored) {
+    if (!item || typeof item !== "object") continue;
+    const { id, name, parts, tail } = item as Record<string, unknown>;
+    if (typeof id !== "string" || typeof name !== "string") continue;
+    const look: Look = { id, name, parts: {} };
+    if (parts && typeof parts === "object") {
+      for (const [part, choice] of Object.entries(parts as Record<string, unknown>)) {
+        if (!PARTS[part] || !choice || typeof choice !== "object") continue;
+        const { skin, color } = choice as Record<string, unknown>;
+        look.parts[part] = {
+          ...(typeof skin === "string" && skin ? { skin } : {}),
+          ...(isColor(color) && COLOR_PARTS.includes(part) ? { color: color.toLowerCase() } : {}),
+        };
+      }
+    }
+    if (tail && typeof tail === "object") look.tail = clampTail(tail as TailShape);
+    looks.push(look);
+  }
+  return looks.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function saveLooks(looks: Look[]): Promise<void> {
+  await chrome.storage.local.set({ [LOOKS_KEY]: looks });
+}
+
+// --- Sharing a look as text ---
+
+const LOOK_CODE_PREFIX = "slugcat-look:";
+
+/**
+ * A look as a code to paste anywhere (a message, a post): LOOK_CODE_PREFIX
+ * and its name, parts and tail as base64 JSON. It names skins by id, so
+ * whoever adds it needs the same skins.
+ */
+export function lookToCode(look: Look): string {
+  const json = JSON.stringify({ name: look.name, parts: look.parts, ...(look.tail ? { tail: look.tail } : {}) });
+  let binary = "";
+  for (const byte of new TextEncoder().encode(json)) binary += String.fromCharCode(byte);
+  return LOOK_CODE_PREFIX + btoa(binary);
+}
+
+/** The look in a pasted code (text around it is ignored), with a new id; null if there's none. */
+export function lookFromCode(text: string): Look | null {
+  const at = text.indexOf(LOOK_CODE_PREFIX);
+  if (at < 0) return null;
+  const data = text.slice(at + LOOK_CODE_PREFIX.length).match(/^[A-Za-z0-9+/=]+/)?.[0];
+  if (!data) return null;
+  try {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const json = JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
+    return parseLooks([{ ...json, id: crypto.randomUUID() }])[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What a Slugcat wears, for SlugcatWeb.SetPetLook: per part, the skin it's
+ * drawn from ("": the game's) and its color (ARGB, 0: the default), and the
+ * tail shape (length, wideness, roundness; empty: the character's). `choice`
+ * is the Slugcat's `skin` setting: LOOK_PREFIX and a look's id; anything else
+ * (nothing, or a whole skin's id from before looks) is the game's look.
+ */
+export function lookFor(
+  choice: string | undefined, skins: Array<Pick<StoredSkin, "id" | "parts" | "tail">>, looks: Look[],
+): { parts: string[]; skins: string[]; colors: number[]; tail: number[] } {
+  const result = { parts: [] as string[], skins: [] as string[], colors: [] as number[], tail: [] as number[] };
+  // (Only looks: a whole skin is worn through a look made from it.)
+  if (!choice?.startsWith(LOOK_PREFIX)) return result;
+  const look = looks.find((l) => l.id === choice.slice(LOOK_PREFIX.length));
+  if (!look) return result;
+  for (const [part, { skin, color }] of Object.entries(look.parts)) {
+    const hidden = skin === EMPTY_SKIN;
+    const from = skin && !hidden ? skins.find((s) => s.id === skin && s.parts.includes(part)) : undefined;
+    if (!from && !color && !hidden) continue;
+    result.parts.push(part);
+    result.skins.push(hidden ? EMPTY_SKIN : from?.id ?? "");
+    result.colors.push(color ? (0xff000000 | parseInt(color.slice(1), 16)) | 0 : 0);
+  }
+  const tailSkin = skins.find((s) => s.id === look.parts.TAIL?.skin && s.parts.includes("TAIL"));
+  const tail = look.tail ?? tailSkin?.tail;
+  if (tail) result.tail = [tail.length, tail.wideness, tail.roundness];
+  return result;
 }
 
 // --- Loading into the simulation ---

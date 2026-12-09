@@ -1,7 +1,7 @@
 // "Follow tabs": registered by the popup to run on every page (it needs the
 // all-sites permission you grant when turning it on). It starts the Slugcats
 // with your saved list once the page is actually visible, so background tabs
-// don't each load the runtime, unless this site is skipped or the list is
+// don't each load the runtime, unless this site is hidden or the list is
 // empty. From there, content.ts and handoff.ts carry on as usual: the Slugcats
 // pick up from where they were in the tab you came from.
 import { run } from "./content";

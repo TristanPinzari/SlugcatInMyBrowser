@@ -11,7 +11,7 @@ import type { ContentCommand } from "./content";
 import {
   ALL_SITES, CHARACTERS, DEFAULTS, SIZES, loadSettings, saveSettings, setFollowScript,
 } from "./settings";
-import { listSkins, type StoredSkin } from "./skins";
+import { listLooks, LOOK_PREFIX, type Look } from "./skins";
 import { clearTerrainEdits, countTerrainEdits, pruneTerrainEdits } from "./terrainEdits";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -88,14 +88,14 @@ async function main(): Promise<void> {
   } catch {
     running = false;
   }
-  const skipped = () => site !== undefined && settings.excludedSites.includes(site);
+  const hidden = () => site !== undefined && settings.excludedSites.includes(site);
 
   const command = (action: ContentCommand["action"]): ContentCommand =>
     ({ action, slugcats: settings.slugcats, collide: settings.collide, sound: soundOn });
 
-  /** Puts the list on the page (or takes them all off when it's empty or the site is skipped). */
+  /** Puts the list on the page (or takes them all off when it's empty or the site is hidden). */
   const apply = async () => {
-    if (settings.slugcats.length === 0 || skipped()) {
+    if (settings.slugcats.length === 0 || hidden()) {
       if (running && (await send(command("stop")))) running = false;
     } else if (await send(command("start"))) {
       running = true;
@@ -122,8 +122,8 @@ async function main(): Promise<void> {
   const clearTerrain = $<HTMLButtonElement>("clearTerrain");
   const skinsButton = $<HTMLButtonElement>("skins");
   const controls = document.querySelector<HTMLDivElement>(".controls")!;
-  // Dress My Slugcat skins added on the options page (skins.ts).
-  let skins: StoredSkin[] = [];
+  // The looks made on the options page (skins.ts), to choose from per Slugcat.
+  let looks: Look[] = [];
   skinsButton.addEventListener("click", () => {
     // (Falls back to opening the page directly, e.g. while the browser still
     // has an older manifest loaded: unpacked extensions only reread it on reload.)
@@ -167,7 +167,7 @@ async function main(): Promise<void> {
   });
   thisSite.addEventListener("click", () => {
     if (site === undefined) return;
-    settings.excludedSites = skipped()
+    settings.excludedSites = hidden()
       ? settings.excludedSites.filter((s) => s !== site)
       : [...settings.excludedSites, site];
     changed();
@@ -197,7 +197,8 @@ async function main(): Promise<void> {
   };
 
   function render(): void {
-    controls.classList.toggle("withSkins", skins.length > 0);
+    const dressing = looks.length > 0;
+    controls.classList.toggle("withLooks", dressing);
     add.disabled = settings.slugcats.length >= maxPets;
     add.textContent = settings.slugcats.length >= maxPets ? `Maximum ${maxPets} Slugcats` : "Add Slugcat";
     removeAll.textContent = `Remove all (${settings.slugcats.length})`;
@@ -207,8 +208,8 @@ async function main(): Promise<void> {
     sound.setAttribute("aria-pressed", String(soundOn));
     follow.textContent = `Follow tabs: ${settings.follow ? "On" : "Off"}`;
     follow.setAttribute("aria-pressed", String(settings.follow));
-    thisSite.textContent = `This site: ${skipped() ? "Skipped" : "Shown"}`;
-    thisSite.setAttribute("aria-pressed", String(!skipped()));
+    thisSite.textContent = `This site: ${hidden() ? "Hidden" : "Shown"}`;
+    thisSite.setAttribute("aria-pressed", String(!hidden()));
     thisSite.disabled = site === undefined;
 
     list.replaceChildren(...settings.slugcats.map((pet, index) => {
@@ -247,22 +248,23 @@ async function main(): Promise<void> {
       });
 
       row.append(number, character, size);
-      if (skins.length > 0) {
-        const skin = document.createElement("select");
-        skin.setAttribute("aria-label", "Skin");
-        skin.add(new Option("Rain World", "", false, !pet.skin));
-        for (const s of skins) skin.add(new Option(s.name, s.id, false, s.id === pet.skin));
-        skin.addEventListener("change", () => update(pet.key, { skin: skin.value || undefined }));
-        row.append(skin);
+      if (dressing) {
+        // Its look: the game's (Default), or one of the looks made on the options page.
+        const choice = document.createElement("select");
+        choice.setAttribute("aria-label", "Look");
+        choice.add(new Option("Default", "", false, !pet.skin));
+        for (const look of looks) choice.add(new Option(look.name, LOOK_PREFIX + look.id, false, LOOK_PREFIX + look.id === pet.skin));
+        choice.addEventListener("change", () => update(pet.key, { skin: choice.value || undefined }));
+        row.append(choice);
       }
       row.append(pupLabel, remove);
       return row;
     }));
   }
 
-  skins = await listSkins().catch(() => []);
+  looks = await listLooks().catch(() => []);
   render();
-  void apply(); // opening the popup puts the list on the page (unless the site is skipped)
+  void apply(); // opening the popup puts the list on the page (unless the site is hidden)
 }
 
 void main();

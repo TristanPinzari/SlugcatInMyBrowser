@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Slugcat In My Browser: skins</title>
+    <title>Slugcat In My Browser: looks and skins</title>
     <style>
       /* The same look as the popup (and the website's control panel). */
       * {
@@ -17,7 +17,7 @@
         letter-spacing: 0.02em;
       }
       main {
-        max-width: 640px;
+        max-width: 980px;
         margin: 0 auto;
       }
       h1 {
@@ -69,12 +69,23 @@
         gap: 8px;
         margin: 16px 0;
       }
-      #picker {
+      #picker,
+      #importer {
         display: none;
       }
-      #status {
+      #status,
+      #lookStatus {
         min-height: 1.5em;
         white-space: pre-line;
+      }
+      button.small {
+        height: 18px;
+        padding: 0 6px;
+        font-size: 10px;
+        vertical-align: middle;
+      }
+      button[hidden] {
+        display: none;
       }
       ul {
         margin: 12px 0;
@@ -98,18 +109,350 @@
         color: #8d8b96;
         font-size: 12px;
       }
-      #empty {
+      #empty,
+      #noMatches,
+      #noLooks {
         color: #8d8b96;
+      }
+      h2 {
+        margin: 32px 0 6px;
+        font-size: 14px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .rowActions {
+        display: flex;
+        gap: 6px;
+      }
+      select,
+      input[type="text"] {
+        height: 26px;
+        color: #e6e6eb;
+        background: #08080a;
+        border: 1px solid #6e6c78;
+        border-radius: 3px;
+        font: inherit;
+      }
+      /* The dresser: the look's parts on the left, the Slugcat wearing it on the right. */
+      #editor {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 20px;
+        align-items: start;
+        margin: 12px 0;
+        padding: 14px;
+        border: 1px solid #6e6c78;
+        border-radius: 3px;
+      }
+      #editor[hidden] {
+        display: none;
+      }
+      #dresserView {
+        position: sticky;
+        top: 16px;
+      }
+      @media (max-width: 760px) {
+        #editor {
+          grid-template-columns: 1fr;
+        }
+        #dresserView {
+          position: static;
+        }
+      }
+      .codeRow {
+        display: flex;
+        gap: 8px;
+        margin: -6px 0 16px;
+      }
+      .codeRow[hidden] {
+        display: none;
+      }
+      .codeRow input {
+        flex: 1;
+        padding: 0 8px;
+      }
+      .editorActions {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .editorHead {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .editorHead input {
+        flex: 1;
+        padding: 0 8px;
+      }
+      .parts {
+        display: grid;
+        grid-template-columns: max-content 1fr max-content;
+        gap: 6px 12px;
+        align-items: center;
+        margin: 14px 0;
+      }
+      .partName {
+        text-transform: capitalize;
+      }
+      /* Dropdowns that show the hovered option on the dresser's Slugcat (options.ts). */
+      .dropdown {
+        position: relative;
+        min-width: 0;
+      }
+      .dropdown.fill {
+        width: 280px;
+      }
+      .dropdownButton {
+        display: block;
+        width: 100%;
+        height: 26px;
+        padding: 0 22px 0 8px;
+        overflow: hidden;
+        background:
+          linear-gradient(45deg, transparent 50%, #e6e6eb 50%) right 11px center / 4px 4px no-repeat,
+          linear-gradient(135deg, #e6e6eb 50%, transparent 50%) right 7px center / 4px 4px no-repeat,
+          #08080a;
+        font-size: 13px;
+        letter-spacing: normal;
+        line-height: 24px;
+        text-align: left;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+      }
+      .dropdownButton:active {
+        color: #e6e6eb;
+      }
+      .dropdownPanel {
+        position: absolute;
+        z-index: 10;
+        top: 100%;
+        left: 0;
+        min-width: 100%;
+        margin-top: 2px;
+        background: #0c0c0f;
+        border: 1px solid #6e6c78;
+        border-radius: 3px;
+      }
+      .dropdownPanel[hidden] {
+        display: none;
+      }
+      input.dropdownSearch,
+      input.search {
+        width: 100%;
+        height: 26px;
+        padding: 0 8px;
+        color: #e6e6eb;
+        background: #08080a;
+        border: 1px solid #6e6c78;
+        border-radius: 3px;
+        font: inherit;
+      }
+      input.dropdownSearch {
+        display: block;
+        border-width: 0 0 1px;
+        border-radius: 3px 3px 0 0;
+      }
+      .dropdownNone {
+        margin: 0;
+        padding: 6px 8px;
+        color: #8d8b96;
+      }
+      ul.dropdownList {
+        max-height: 300px;
+        margin: 0;
+        padding: 2px 0;
+        overflow-y: auto;
+      }
+      ul.dropdownList li[hidden] {
+        display: none;
+      }
+      ul.dropdownList li {
+        display: block;
+        max-width: 360px;
+        margin: 0;
+        padding: 3px 8px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        cursor: pointer;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      ul.dropdownList li.active {
+        background: #2c2b34;
+      }
+      ul.dropdownList li[aria-selected="true"] {
+        font-weight: bold;
+      }
+      .partsHeading {
+        color: #8d8b96;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .color {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        color: #b8b6c0;
+      }
+      .color input[type="color"] {
+        width: 36px;
+        height: 22px;
+        padding: 0;
+        background: transparent;
+        border: 1px solid #6e6c78;
+      }
+      .colorAll {
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .color .hex {
+        width: 72px;
+        height: 22px;
+        padding: 0 6px;
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      .color .hex.invalid {
+        border-color: #d05050;
+      }
+      /* A part not recolored: its color shown dimmed (picking one turns it on). */
+      .color.off input[type="color"],
+      .color.off .hex {
+        opacity: 0.4;
+      }
+      .tailHead {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .slider {
+        display: grid;
+        grid-template-columns: 90px 1fr 40px;
+        gap: 12px;
+        align-items: center;
+        margin-top: 6px;
+      }
+      .slider output {
+        text-align: right;
+      }
+      /* Checkboxes as in the popup: a small square, filled when on. */
+      input[type="checkbox"] {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        width: 12px;
+        height: 12px;
+        margin: 0;
+        border: 1px solid #6e6c78;
+        border-radius: 2px;
+        cursor: pointer;
+      }
+      input[type="checkbox"]:checked::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: #e6e6eb;
+      }
+      input[type="checkbox"]:hover,
+      input[type="checkbox"]:focus-visible {
+        border-color: #fff;
+        outline: none;
+      }
+      .previewControls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      #stage {
+        position: relative;
+        height: 470px;
+        overflow: hidden;
+        background: #111116;
+        border: 1px solid #3a3942;
+        border-radius: 3px;
+        touch-action: none;
+        user-select: none;
+      }
+      #ledge {
+        position: absolute;
+        /* Centered, and wider than where a Slugcat appears (the middle half,
+           dropped from the top: frame.ts), so it lands on it. */
+        left: 20%;
+        bottom: 200px;
+        width: 60%;
+        height: 12px;
+        background: #3a3942;
+        border-radius: 2px;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>Skins</h1>
+      <h1>Looks</h1>
+      <p>
+        Mix parts as in Dress My Slugcat: choose which skin each body part comes from, recolor parts, and
+        change the tail's shape. Then choose the look for a Slugcat in the popup.
+      </p>
+      <div class="actions">
+        <button type="button" id="newLook">New look</button>
+        <button type="button" id="importDms">Import from Dress My Slugcat…</button>
+        <button type="button" id="reimportDms" hidden>Import again</button>
+        <input type="file" id="importer" accept=".dat" />
+        <button type="button" id="addCode">Add from code…</button>
+      </div>
+      <div id="codeRow" class="codeRow" hidden>
+        <input type="text" id="codeInput" placeholder="Paste a look code (from Share)" aria-label="Look code"
+          spellcheck="false" />
+        <button type="button" id="confirmCode">Add</button>
+        <button type="button" id="cancelCode">Cancel</button>
+      </div>
+      <p class="note">
+        To bring over the Slugcats you dressed in DMS, import its <code>customization.dat</code>.
+        <!-- (Only the user's system's part shows: options.ts.) -->
+        <span data-os="windows">
+          It's in <code>%USERPROFILE%\AppData\LocalLow\Videocult\Rain World\DressMySlugcat</code>
+          <button type="button" class="small" data-status="lookStatus"
+            data-copy="%USERPROFILE%\AppData\LocalLow\Videocult\Rain World\DressMySlugcat">Copy path</button>:
+          paste that into the file picker's address bar.
+        </span>
+        <span data-os="mac" hidden>
+          It's in <code>~/Library/Application Support/Videocult/Rain World/DressMySlugcat</code>
+          <button type="button" class="small" data-status="lookStatus"
+            data-copy="~/Library/Application Support/Videocult/Rain World/DressMySlugcat">Copy path</button>:
+          in the file picker, press Cmd+Shift+G and paste that.
+        </span>
+        Add the skins' folders below too.
+      </p>
+      <p id="lookStatus" role="status"></p>
+      <section id="editor" aria-label="Look editor" hidden>
+        <div id="editorFields"></div>
+        <!-- A Slugcat wearing the look, updated as it changes. -->
+        <div id="dresserView">
+          <div class="previewControls">
+            <select id="previewCharacter" aria-label="Character"></select>
+            <select id="previewSize" aria-label="Size"></select>
+            <button type="button" id="previewPup" aria-pressed="false">Pup: Off</button>
+            <button type="button" id="previewStill" aria-pressed="true">Hold still: On</button>
+          </div>
+          <div id="stage">
+            <div id="ledge"></div>
+          </div>
+          <p class="note">Pick it up to see it from other angles. Hold still keeps it from walking about.</p>
+        </div>
+      </section>
+      <ul id="looks"></ul>
+      <p id="noLooks">No looks yet.</p>
+
+      <h2>Skins</h2>
       <p>
         Add skins made for <strong>Dress My Slugcat</strong> (DMS isn't needed), or any folder of sprite
-        sheets (<code>.png</code> images with their <code>.txt</code> sprite lists), and choose one per Slugcat
-        in the extension's popup. Pick a skin's folder, a pack holding several, or a mod's folder.
+        sheets (<code>.png</code> images with their <code>.txt</code> sprite lists), and use their parts in
+        looks above. Pick a skin's folder, a pack holding several, or a mod's folder.
       </p>
       <p class="note">
         The files stay in your browser: they're kept by this extension only, never uploaded. A skin's art
@@ -121,10 +464,32 @@
         <input type="file" id="picker" webkitdirectory multiple />
         <button type="button" id="removeAll">Remove all</button>
       </div>
+      <p class="note">
+        <span data-os="windows">
+          Steam Workshop mods are in <code>C:\Program Files (x86)\Steam\steamapps\workshop\content\312520</code>
+          <button type="button" class="small" data-status="status"
+            data-copy="C:\Program Files (x86)\Steam\steamapps\workshop\content\312520">Copy path</button>
+          (if your Steam library is on another drive, the same folders inside it): paste that into the folder
+          picker's address bar.
+        </span>
+        <span data-os="mac" hidden>
+          Steam Workshop mods are in
+          <code>~/Library/Application Support/Steam/steamapps/workshop/content/312520</code>
+          <button type="button" class="small" data-status="status"
+            data-copy="~/Library/Application Support/Steam/steamapps/workshop/content/312520">Copy path</button>
+          (if your Steam library is elsewhere, the same folders inside it): in the folder picker, press
+          Cmd+Shift+G and paste that.
+        </span>
+        Each folder in it is one mod, named by the number in its Workshop page's address; pick the whole
+        <code>312520</code> folder to add every mod's skins at once.
+      </p>
       <p id="status" role="status"></p>
 
+      <input type="search" id="skinSearch" class="search" placeholder="Search skins (name, author or part)"
+        aria-label="Search skins" hidden />
       <ul id="list"></ul>
       <p id="empty">No skins yet.</p>
+      <p id="noMatches" hidden>No skins match.</p>
     </main>
     <script src="options.js"></script>
   </body>

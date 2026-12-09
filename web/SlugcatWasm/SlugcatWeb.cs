@@ -39,10 +39,11 @@ namespace SlugcatWasm
             maximumPets = Math.Max(1, maximum);
         }
 
-        // Dress My Slugcat skins the page loaded (by id), and which Slugcat wears which.
+        // Dress My Slugcat skins the page loaded (by id), and each Slugcat's look
+        // (which parts it draws from which skin, part colors, tail shape).
         private static readonly Dictionary<string, WebSkin> skins =
             new Dictionary<string, WebSkin>(StringComparer.OrdinalIgnoreCase);
-        private static readonly Dictionary<PetSimulation, WebSkin> petSkins = new Dictionary<PetSimulation, WebSkin>();
+        private static readonly Dictionary<PetSimulation, WebLook> petLooks = new Dictionary<PetSimulation, WebLook>();
 
         // Draw/update order (oldest first) plus stable ids for the page.
         private static readonly List<PetSimulation> pets = new List<PetSimulation>();
@@ -95,7 +96,7 @@ namespace SlugcatWasm
             floorY = DesktopWorldTransform.ToSimulationLength(environment.FloorY);
             pets.Clear();
             petsById.Clear();
-            petSkins.Clear();
+            petLooks.Clear();
             petCollisions.Clear();
             spawnCount = 0;
             grabbed = null;
@@ -260,7 +261,7 @@ namespace SlugcatWasm
             pets.Remove(pet);
             petsById.Remove(id);
             petCollisions.Remove(pet);
-            petSkins.Remove(pet);
+            petLooks.Remove(pet);
         }
 
         /// <summary>
@@ -274,8 +275,7 @@ namespace SlugcatWasm
             WebSkin skin = new WebSkin(skinId);
             WebSkin old;
             if (skins.TryGetValue(skinId, out old))
-                foreach (PetSimulation pet in new List<PetSimulation>(petSkins.Keys))
-                    if (petSkins[pet] == old) petSkins[pet] = skin;
+                foreach (WebLook look in petLooks.Values) look.ReplaceSkin(old, skin);
             skins[skinId] = skin;
         }
 
@@ -322,19 +322,44 @@ namespace SlugcatWasm
             WebSkin skin;
             if (!skins.TryGetValue(skinId, out skin)) return;
             skins.Remove(skinId);
-            foreach (PetSimulation pet in new List<PetSimulation>(petSkins.Keys))
-                if (petSkins[pet] == skin) petSkins.Remove(pet);
+            foreach (WebLook look in petLooks.Values) look.ReplaceSkin(skin, null);
         }
 
-        /// <summary>Which loaded skin a Slugcat wears ("" or an unknown id: the game's sprites).</summary>
+        /// <summary>
+        /// A Slugcat's look. Per part (DMS names: HEAD, BODY, TAIL, ...): the
+        /// loaded skin it's drawn from ("" or an unknown id: the game's sprites;
+        /// WebLook.EmptySkinId: not drawn) and its color (ARGB; 0: the default). tailShape is DMS's tail
+        /// length (segments), wideness and roundness, or empty for the
+        /// character's own tail. All empty: the game's look.
+        /// </summary>
         [JSExport]
-        public static void SetPetSkin(int id, string skinId)
+        public static void SetPetLook(int id,
+            [JSMarshalAs<JSType.Array<JSType.String>>] string[] parts,
+            [JSMarshalAs<JSType.Array<JSType.String>>] string[] skinIds,
+            [JSMarshalAs<JSType.Array<JSType.Number>>] int[] colors,
+            [JSMarshalAs<JSType.Array<JSType.Number>>] double[] tailShape)
         {
             PetSimulation pet;
             if (!petsById.TryGetValue(id, out pet)) return;
-            WebSkin skin;
-            if (!string.IsNullOrEmpty(skinId) && skins.TryGetValue(skinId, out skin)) petSkins[pet] = skin;
-            else petSkins.Remove(pet);
+            WebLook previous;
+            petLooks.TryGetValue(pet, out previous);
+            WebLook look = new WebLook();
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (i < skinIds.Length && string.Equals(skinIds[i], WebLook.EmptySkinId, StringComparison.OrdinalIgnoreCase))
+                {
+                    look.HidePart(parts[i]);
+                    continue;
+                }
+                WebSkin skin = null;
+                if (i < skinIds.Length && !string.IsNullOrEmpty(skinIds[i])) skins.TryGetValue(skinIds[i], out skin);
+                Color? color = i < colors.Length && colors[i] != 0 ? Color.FromArgb(colors[i]) : (Color?)null;
+                look.SetPart(parts[i], skin, color);
+            }
+            look.SetTailShape(tailShape, previous);
+            pet.SetTailShape(look.Tail);
+            if (look.IsEmpty) petLooks.Remove(pet);
+            else petLooks[pet] = look;
         }
 
         [JSExport]
@@ -362,6 +387,17 @@ namespace SlugcatWasm
         {
             PetSimulation pet;
             if (petsById.TryGetValue(id, out pet)) pet.SetPupAppearance(pup && CanUsePup());
+        }
+
+        /// <summary>
+        /// Holds a Slugcat in place (PetSimulation.StayPut): it looks around and
+        /// can be picked up, but doesn't walk about.
+        /// </summary>
+        [JSExport]
+        public static void SetPetStill(int id, bool still)
+        {
+            PetSimulation pet;
+            if (petsById.TryGetValue(id, out pet)) pet.StayPut = still;
         }
 
         /// <param name="size">Small, Normal or Large</param>
@@ -470,9 +506,9 @@ namespace SlugcatWasm
                 SlugcatPose pose = pets[i].BuildPose();
                 Slugcat slugcat = pets[i].Slugcat;
                 ISpriteCatalog atlas = catalog.IsEmpty ? null : catalog;
-                WebSkin skin;
-                petSkins.TryGetValue(pets[i], out skin);
-                draw.BeginPet(pose, skin);
+                WebLook look;
+                petLooks.TryGetValue(pets[i], out look);
+                draw.BeginPet(pose, look);
                 // Draw order: spears behind, body, then
                 // Saint's tongue, spears in front and particles.
                 SlugcatSpriteComposer.ComposeSpears(slugcat, pose, pose.TimeStacker, false, atlas, draw);
