@@ -27,7 +27,9 @@ far more ideas than time to build them.
   [Getting started](#getting-started) below sets everything up; you don't need
   Rain World installed, since the sprites and sounds are already included.
   For bigger changes, open an issue first so we can talk about the approach.
-- **Some ideas** people have asked for: pole and beam climbing, more of Rain World's movement and abilities, color customizations, DressMySlugcat integration, more advanced terrain editor, and more.
+- **Some ideas** people have asked for: pole and beam climbing, more of Rain
+  World's movement and abilities, color customization, skins on the website
+  (the extension has them), a more advanced terrain editor, and more.
 
 Contributions are under the project's [MIT License](LICENSE) (Rain World's own
 assets aren't; see [License](#license)).
@@ -130,12 +132,12 @@ Run the commands below from the repository's root folder (after
    `assets/ingested/mod-<mod id>-<sheet>.simmatlas` for each sheet it finds.
 2. See it, as in step 4 above.
 
-Mods whose sprites replace the game's by name work this way (a converted Dress
-My Slugcat skin too, for every Slugcat at once; the browser extension can give
-each Slugcat its own skin, with its tail and colors: see
-[Skins](#skins-dress-my-slugcat)). Mods that add new sprite names or body parts
-convert without errors, but the Slugcats won't use their sprites. Sprites stored
-rotated in a sheet aren't supported; they're left out, with a warning.
+Mods whose sprites replace the game's by name work this way, Dress My Slugcat
+skins included (every Slugcat gets the skin; the browser extension can give
+each Slugcat its own, see [Skins](#skins-dress-my-slugcat)). Mods that add new
+sprite names or body parts convert without errors, but the Slugcats won't use
+their sprites. Sprites stored rotated in a sheet aren't supported; they're left
+out, with a warning.
 
 A mod's sprites belong to its author: check its terms before using them, and
 before publishing them anywhere (a site, a fork, a pull request).
@@ -305,7 +307,8 @@ elements are walked over their outline. It rescans the page once a second, so
 content that loads later becomes terrain too.
 
 It only runs where you ask: clicking its icon grants access to that one tab
-(`activeTab`), and nothing runs anywhere else.
+(`activeTab`), and nothing runs anywhere else, unless you turn on
+[Follow tabs](#using-it), which asks for access to all sites.
 
 ### Install (no building needed)
 
@@ -347,20 +350,20 @@ say) may not keep them reliably; pages not used for 60 days are forgotten, and
 **Clear terrain** forgets them all.
 
 **Follow tabs** (off by default) makes the Slugcats come along to every tab
-you look at. Turning it on asks the browser for access to all sites (declined,
-it stays off; turned off, the permission is given back). Then the Slugcats
-start by themselves on each page once you look at it (`src/auto.ts`, also
-started in the tabs already open; a background script, `src/background.ts`,
-registers it again after the extension is updated or the browser restarts), and
-carry on from where they were in the tab you left (`src/handoff.ts`): leaving
-a tab saves each Slugcat's position on the screen, relative to the viewport,
-with its velocity and facing, and the next tab puts them there in its own page.
-One sitting on a box stays put if the new page has a box there, falls onto
-whatever is below if not, and is put on top of a box it would otherwise land
-inside. **This site: Skipped** keeps them off a site. Each tab still runs its
-own simulation, so only the body's position and motion carry over (not a jump
-in mid-ability, say), and every tab with Slugcats has its own copy of the
-runtime in memory.
+you look at, carrying on from where they were on your screen in the tab you
+left: one sitting on a box stays put if the new page has a box there, and falls
+onto whatever is below if not. Turning it on asks the browser for access to all
+sites (declined, it stays off; turned off, the permission is given back).
+**This site: Skipped** keeps them off a site.
+
+- Each tab runs its own simulation: leaving a tab saves each Slugcat's position
+  relative to the window, its velocity and facing (`src/handoff.ts`), and the
+  next tab starts from there. A jump in mid-ability, say, doesn't carry over.
+- They start on a page once you look at it (`src/auto.ts`), so background tabs
+  don't load anything; every tab with Slugcats has its own copy of the runtime
+  in memory.
+- A background script (`src/background.ts`) sets it up again after the
+  extension is updated or the browser restarts.
 
 #### Skins (Dress My Slugcat)
 
@@ -449,7 +452,8 @@ and push to `main`. Then:
   workflow writes with the version in `manifest.json`; Firefox checks it about
   once a day and downloads the `.xpi` from the release.
 - The "Update download count" workflow writes the total downloads of both into
-  the `extension` release's notes every 3 hours.
+  the `extension` release's notes after each release and about hourly (GitHub's
+  schedules are best-effort), or when run from the Actions tab.
 
 To sign by hand instead: `npm run build:extension`, zip the source
 (`git archive --format=zip -o web/extension/slugcat-in-my-browser-firefox-source.zip HEAD -- . ':!*.gif'`),
@@ -527,10 +531,10 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | Path                   | What                                                                                                                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/SlugcatCore`      | The simulation: AI, movement, physics, collision, pose, draw order                                                                                                              |
-| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API                                                                                                     |
+| `web/SlugcatWasm`      | Browser host: compiles SlugcatCore to WebAssembly, exposes a JavaScript API, and draws Dress My Slugcat skins (`WebSkin.cs`)                                                      |
 | `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
-| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`) and Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
+| `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`), Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`) and skins (`src/skins.ts`, the options page); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
 | `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle), and the `unpack`, `pack` and `mod` sprite sheet commands ([Using your own sprites](#using-your-own-sprites)) |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 
