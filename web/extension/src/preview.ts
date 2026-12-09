@@ -2,8 +2,9 @@
 // simulation frame (frame.html) the extension lays over web pages, fed by this
 // instead of the content script. The box's bottom is the floor and a ledge in
 // it is terrain to climb; the Slugcat can be picked up. It wears what
-// show() says, and the frame reloads skins and looks when they change, so
-// edits show straight away.
+// show() says, or a look given to tryLook (the one being edited, or an
+// option being hovered), so edits show straight away. Messages sent before
+// the frame has loaded wait in the channel and arrive in order.
 import type { KeyedSlugcat } from "../../site/src/slugcat/engine";
 import type { FromFrame, ToFrame } from "./protocol";
 import type { Look } from "./skins";
@@ -40,9 +41,7 @@ export function createPreview(stage: HTMLElement, ledge: HTMLElement): Preview {
   const port = channel.port1;
   const send = (message: ToFrame) => port.postMessage(message);
   let hits: number[] = [];
-  let current: KeyedSlugcat | null = null;
-  let still = false;
-  let tried: Look | null = null;
+  let shown = false;
   port.onmessage = (event: MessageEvent<FromFrame>) => {
     if (event.data.type === "tick") hits = event.data.hits;
     else console.warn(`The preview failed to start: ${event.data.message}`);
@@ -52,11 +51,8 @@ export function createPreview(stage: HTMLElement, ledge: HTMLElement): Preview {
     const canvas = iframe.contentDocument?.querySelector("canvas");
     if (canvas) canvas.style.imageRendering = "pixelated";
     iframe.contentWindow?.postMessage({ type: "connect" }, new URL(frameUrl).origin, [channel.port2]);
-    send({ type: "collide", enabled: false });
-    send({ type: "still", enabled: still });
-    if (tried) send({ type: "tryLook", look: tried });
-    if (current) send({ type: "slugcats", slugcats: [current] });
   }, { once: true });
+  send({ type: "collide", enabled: false });
 
   // Pointer, in the frame's pixels: the Slugcat looks at it, and a press on it picks it up.
   let pointerX = -1000, pointerY = -1000, buttons = 0, pressed = false, dragging = false;
@@ -110,7 +106,8 @@ export function createPreview(stage: HTMLElement, ledge: HTMLElement): Preview {
 
   return {
     show(slugcat) {
-      if (!current) {
+      if (!shown) {
+        shown = true;
         // The first time: standing in the middle of the ledge, facing right
         // (SlugcatWeb.SetPetMotion's layout: chest, hips, their velocities,
         // facing). Otherwise a new Slugcat drops in somewhere at random.
@@ -118,15 +115,12 @@ export function createPreview(stage: HTMLElement, ledge: HTMLElement): Preview {
         const x = (l.left + l.width / 2 - box.left) / ZOOM, top = (l.top - box.top) / ZOOM;
         send({ type: "place", motions: { preview: [x + 2, top - 30, x - 2, top - 14, 0, 0, 0, 0, 1] } });
       }
-      current = { key: "preview", ...slugcat };
-      send({ type: "slugcats", slugcats: [current] });
+      send({ type: "slugcats", slugcats: [{ key: "preview", ...slugcat }] });
     },
     setStill(on) {
-      still = on;
       send({ type: "still", enabled: on });
     },
     tryLook(look) {
-      tried = look;
       send({ type: "tryLook", look });
     },
   };

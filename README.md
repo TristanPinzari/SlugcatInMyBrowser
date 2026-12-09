@@ -367,6 +367,10 @@ sites (declined, it stays off; turned off, the permission is given back).
 
 #### Looks and skins (Dress My Slugcat)
 
+![Dressing Slugcats on the extension's options page: picking skins for each body part and recoloring them, with a Slugcat beside the editor wearing each change](customizationdemo.gif)
+
+<sub>Skins in this demo: [Wolfycatt's Assorted Sprites](https://steamcommunity.com/sharedfiles/filedetails/?id=2964580987) by Wolfycatt.</sub>
+
 Each Slugcat can wear a look made from skins for
 [Dress My Slugcat](https://steamcommunity.com/sharedfiles/filedetails/?id=2948971756)
 (DMS). DMS itself isn't needed: the extension reads its skins' format.

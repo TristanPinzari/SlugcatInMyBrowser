@@ -260,8 +260,10 @@ export function looksFromDms(bytes: Uint8Array): Look[] {
       const tailColor = colorOf(tail.ColorHex);
       if (tailColor && !look.parts.TAIL?.color) look.parts.TAIL = { ...look.parts.TAIL, color: tailColor };
       if (tail.CustTailShape === true) {
+        // (DMS keeps these as 32-bit floats: 1.6 is saved as 1.60000002…, so round.)
+        const value = (n: unknown, fallback: number) => Math.round((Number(n) || fallback) * 1000) / 1000;
         const shape: TailShape = {
-          length: Number(tail.Length) || 4, wideness: Number(tail.Wideness) || 1, roundness: Number(tail.Roundness) || 0.1,
+          length: value(tail.Length, 4), wideness: value(tail.Wideness, 1), roundness: value(tail.Roundness, 0.1),
         };
         look.tail = clampTail(shape);
       }
