@@ -32,6 +32,15 @@ namespace SlugcatWasm
             return index;
         }
 
+        /// <summary>
+        /// An atlas index for an image whose sprites are kept elsewhere (a DMS
+        /// skin's sheet: WebSkin), not looked up by name here.
+        /// </summary>
+        public int ReserveAtlas()
+        {
+            return AtlasCount++;
+        }
+
         public bool TryGet(string name, out Entry entry)
         {
             return entries.TryGetValue(name, out entry) ||

@@ -78,6 +78,11 @@ export interface SlugcatSpec {
   size: SlugcatSize;
   /** Slugpup look (needs the More Slugcats atlas; see ReadyInfo.pupAvailable). */
   pup: boolean;
+  /**
+   * A Dress My Slugcat skin's id (the browser extension loads skins; the
+   * website doesn't use this yet). Left out: the game's sprites.
+   */
+  skin?: string;
 }
 
 /** A Slugcat plus the key that identifies it (like a React key). */

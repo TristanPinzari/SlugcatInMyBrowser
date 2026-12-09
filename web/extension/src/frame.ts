@@ -2,13 +2,15 @@
 // site. It runs the .NET simulation and draws the Slugcats, fed by the content
 // script with the page's terrain, scroll and pointer (see protocol.ts). Being
 // an extension page, it can compile WebAssembly even on sites whose Content
-// Security Policy forbids it on the page itself.
+// Security Policy forbids it on the page itself. It also loads the Dress My
+// Slugcat skins added on the options page (skins.ts), for Slugcats that wear one.
 import { AtlasImages } from "../../site/src/slugcat/atlas";
 import { loadConfig } from "../../site/src/slugcat/config";
 import type { KeyedSlugcat, SlugcatSpec } from "../../site/src/slugcat/engine";
 import { renderFrame } from "../../site/src/slugcat/renderer";
 import { loadSlugcatRuntime, type SlugcatApi } from "../../site/src/slugcat/runtime";
 import type { FromFrame, ToFrame } from "./protocol";
+import { listSkins, loadSkinsInto, SKINS_VERSION_KEY, type LoadedSkin } from "./skins";
 
 /** Pointer presses within this distance of a Slugcat's center count as on it (CSS px), by size. */
 const HIT_RADIUS = { Small: 24, Normal: 34, Large: 48 } as const;
@@ -29,6 +31,8 @@ let wanted: KeyedSlugcat[] = [];
 const live = new Map<string, SlugcatSpec & { id: number }>();
 // Bodies to put in place (from another tab) once their Slugcat exists.
 const pendingPlace = new Map<string, number[]>();
+// The skins loaded into the simulation, by id.
+const loadedSkins = new Map<string, LoadedSkin>();
 
 const post = (message: FromFrame) => port?.postMessage(message);
 
@@ -53,7 +57,8 @@ function reconcile(): void {
       if (id === 0) continue; // maxSlugcats reached
       api.SetSize(id, spec.size);
       if (spec.pup) api.SetPup(id, true);
-      live.set(spec.key, { id, slugcat: spec.slugcat, size: spec.size, pup: spec.pup });
+      if (spec.skin) api.SetPetSkin(id, spec.skin);
+      live.set(spec.key, { id, slugcat: spec.slugcat, size: spec.size, pup: spec.pup, skin: spec.skin });
       const motion = pendingPlace.get(spec.key);
       if (motion) api.SetPetMotion(id, motion);
       pendingPlace.delete(spec.key);
@@ -62,7 +67,24 @@ function reconcile(): void {
     if (pet.slugcat !== spec.slugcat) api.SetSlugcat(pet.id, (pet.slugcat = spec.slugcat));
     if (pet.size !== spec.size) api.SetSize(pet.id, (pet.size = spec.size));
     if (pet.pup !== spec.pup) api.SetPup(pet.id, (pet.pup = spec.pup));
+    if ((pet.skin ?? "") !== (spec.skin ?? "")) api.SetPetSkin(pet.id, (pet.skin = spec.skin) ?? "");
   }
+}
+
+/** Loads the skins from the extension's database (again, after they change), then reapplies them. */
+// One load at a time: changes that come in during a load wait for it.
+let skinsLoading: Promise<void> = Promise.resolve();
+function loadSkins(): Promise<void> {
+  skinsLoading = skinsLoading.then(async () => {
+    if (!api || !atlases) return;
+    try {
+      await loadSkinsInto(api, atlases, await listSkins(), loadedSkins);
+    } catch (error) {
+      console.warn("Slugcat skins couldn't be loaded:", error);
+    }
+    for (const pet of live.values()) api.SetPetSkin(pet.id, pet.skin ?? "");
+  });
+  return skinsLoading;
 }
 
 function handle(message: ToFrame): void {
@@ -120,8 +142,12 @@ async function start(): Promise<void> {
     runtime.SetSound(sound);
     runtime.SetPetCollision(collide);
     api = runtime;
+    await loadSkins();
     reconcile();
     requestAnimationFrame(tick);
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && SKINS_VERSION_KEY in changes) void loadSkins();
+    });
   } catch (error) {
     post({ type: "error", message: error instanceof Error ? error.message : String(error) });
   }

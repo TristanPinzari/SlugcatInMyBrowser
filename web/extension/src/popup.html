@@ -28,6 +28,16 @@
         font-size: 11px;
         letter-spacing: 0.06em;
       }
+      /* Rows with a Skin choice need more room. */
+      .controls.withSkins {
+        width: 470px;
+      }
+      /* (Long skin names are cut off here; the open list shows them in full.) */
+      .petList select[aria-label="Skin"] {
+        width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .petRow {
         display: flex;
         gap: 6px;
@@ -167,6 +177,9 @@
       <div class="petRow fullRow">
         <button type="button" id="edit" title="Click boxes on the page to make them terrain or not">Edit terrain</button>
         <button type="button" id="clearTerrain" disabled>Clear terrain (0)</button>
+      </div>
+      <div class="petRow fullRow">
+        <button type="button" id="skins" title="Add Dress My Slugcat skins, then choose one per Slugcat below">Skins…</button>
       </div>
       <div class="petList" id="list"></div>
       <p id="status"></p>

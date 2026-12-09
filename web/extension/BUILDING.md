@@ -41,7 +41,7 @@ npm run build:extension
    website's `slugcat.js`, which the extension doesn't use).
 2. `build-extension.mjs`: bundles and minifies `web/extension/src/*.ts` (and
    the shared code they import from `web/site/src/slugcat`) with esbuild into
-   `content.js`, `auto.js`, `background.js`, `popup.js` and `frame.js`,
+   `content.js`, `auto.js`, `background.js`, `popup.js`, `options.js` and `frame.js`,
    copies the manifest, HTML, icons and the runtime from step 1, and writes
    two builds:
    - `web/extension/dist`: Chrome and Edge (`background.js` as a service worker)
@@ -57,11 +57,11 @@ The Firefox add-on is `web/extension/dist-firefox`, zipped as
 
 ## What in the add-on is generated
 
-- `content.js`, `auto.js`, `background.js`, `popup.js`, `frame.js`: esbuild
+- `content.js`, `auto.js`, `background.js`, `popup.js`, `options.js`, `frame.js`: esbuild
   bundles of the TypeScript in `web/extension/src` and `web/site/src/slugcat`.
 - `slugcat/_framework/*`: the .NET WebAssembly runtime and the compiled
   simulation, produced by Microsoft's `dotnet publish`.
 
-Everything else (`manifest.json`, `popup.html`, `frame.html`, `icons/`, and
+Everything else (`manifest.json`, `popup.html`, `options.html`, `frame.html`, `icons/`, and
 `slugcat/atlas`, `slugcat/sound`, `slugcat/config.json`) is copied from the
 source as is (`config.json` with `maxSlugcats` raised to 1000).

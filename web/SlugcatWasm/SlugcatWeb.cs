@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
@@ -37,6 +38,11 @@ namespace SlugcatWasm
         {
             maximumPets = Math.Max(1, maximum);
         }
+
+        // Dress My Slugcat skins the page loaded (by id), and which Slugcat wears which.
+        private static readonly Dictionary<string, WebSkin> skins =
+            new Dictionary<string, WebSkin>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<PetSimulation, WebSkin> petSkins = new Dictionary<PetSimulation, WebSkin>();
 
         // Draw/update order (oldest first) plus stable ids for the page.
         private static readonly List<PetSimulation> pets = new List<PetSimulation>();
@@ -89,6 +95,7 @@ namespace SlugcatWasm
             floorY = DesktopWorldTransform.ToSimulationLength(environment.FloorY);
             pets.Clear();
             petsById.Clear();
+            petSkins.Clear();
             petCollisions.Clear();
             spawnCount = 0;
             grabbed = null;
@@ -253,6 +260,81 @@ namespace SlugcatWasm
             pets.Remove(pet);
             petsById.Remove(id);
             petCollisions.Remove(pet);
+            petSkins.Remove(pet);
+        }
+
+        /// <summary>
+        /// Starts (or replaces) a Dress My Slugcat skin. Then AddSkinSheet for
+        /// each of its sprite sheets, SetSkinPartColor for its default colors,
+        /// and FinishSkin.
+        /// </summary>
+        [JSExport]
+        public static void BeginSkin(string skinId)
+        {
+            WebSkin skin = new WebSkin(skinId);
+            WebSkin old;
+            if (skins.TryGetValue(skinId, out old))
+                foreach (PetSimulation pet in new List<PetSimulation>(petSkins.Keys))
+                    if (petSkins[pet] == old) petSkins[pet] = skin;
+            skins[skinId] = skin;
+        }
+
+        /// <summary>
+        /// One of a skin's sprite sheets: its sprite names and, per sprite, frame
+        /// x, y, w, h; spriteSourceSize x, y, w, h; sourceSize w, h, plus whether
+        /// it's drawn in color (1) or grayscale (0). Returns the atlas index the
+        /// page shows the sheet's image under.
+        /// </summary>
+        [JSExport]
+        public static int AddSkinSheet(string skinId,
+            [JSMarshalAs<JSType.Array<JSType.String>>] string[] names,
+            [JSMarshalAs<JSType.Array<JSType.Number>>] int[] rects,
+            [JSMarshalAs<JSType.Array<JSType.Number>>] int[] authored)
+        {
+            WebSkin skin;
+            if (!skins.TryGetValue(skinId, out skin)) return -1;
+            int index = catalog.ReserveAtlas();
+            skin.AddSheet(index, names, rects, authored);
+            return index;
+        }
+
+        /// <summary>A part's default color (ARGB) from the skin's metadata.json, e.g. "BODY" or "TAIL".</summary>
+        [JSExport]
+        public static void SetSkinPartColor(string skinId, string part, int argb)
+        {
+            WebSkin skin;
+            if (skins.TryGetValue(skinId, out skin)) skin.SetPartColor(part, Color.FromArgb(argb));
+        }
+
+        /// <summary>Finishes loading a skin; returns the body parts it provides, comma-separated.</summary>
+        [JSExport]
+        public static string FinishSkin(string skinId)
+        {
+            WebSkin skin;
+            if (!skins.TryGetValue(skinId, out skin)) return "";
+            skin.Finish();
+            return string.Join(",", skin.Parts);
+        }
+
+        [JSExport]
+        public static void RemoveSkin(string skinId)
+        {
+            WebSkin skin;
+            if (!skins.TryGetValue(skinId, out skin)) return;
+            skins.Remove(skinId);
+            foreach (PetSimulation pet in new List<PetSimulation>(petSkins.Keys))
+                if (petSkins[pet] == skin) petSkins.Remove(pet);
+        }
+
+        /// <summary>Which loaded skin a Slugcat wears ("" or an unknown id: the game's sprites).</summary>
+        [JSExport]
+        public static void SetPetSkin(int id, string skinId)
+        {
+            PetSimulation pet;
+            if (!petsById.TryGetValue(id, out pet)) return;
+            WebSkin skin;
+            if (!string.IsNullOrEmpty(skinId) && skins.TryGetValue(skinId, out skin)) petSkins[pet] = skin;
+            else petSkins.Remove(pet);
         }
 
         [JSExport]
@@ -388,7 +470,9 @@ namespace SlugcatWasm
                 SlugcatPose pose = pets[i].BuildPose();
                 Slugcat slugcat = pets[i].Slugcat;
                 ISpriteCatalog atlas = catalog.IsEmpty ? null : catalog;
-                draw.BeginPet(pose);
+                WebSkin skin;
+                petSkins.TryGetValue(pets[i], out skin);
+                draw.BeginPet(pose, skin);
                 // Draw order: spears behind, body, then
                 // Saint's tongue, spears in front and particles.
                 SlugcatSpriteComposer.ComposeSpears(slugcat, pose, pose.TimeStacker, false, atlas, draw);

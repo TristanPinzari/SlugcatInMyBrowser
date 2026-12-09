@@ -52,6 +52,21 @@ export interface SlugcatApi {
   GetPetMotion(id: number): ArrayLike<number>;
   /** Puts the body where GetPetMotion described it (ignored while it's being carried). */
   SetPetMotion(id: number, motion: number[]): void;
+  /** Starts (or replaces) a Dress My Slugcat skin; then AddSkinSheet, SetSkinPartColor, FinishSkin. */
+  BeginSkin(skinId: string): void;
+  /**
+   * A skin's sprite sheet: names, per sprite 10 numbers (frame x, y, w, h;
+   * spriteSourceSize x, y, w, h; sourceSize w, h) and 1/0 for drawn in color.
+   * Returns the atlas index to show the sheet's image under (AtlasImages.setImage).
+   */
+  AddSkinSheet(skinId: string, names: string[], rects: number[], authored: number[]): number;
+  /** A part's default color (ARGB) from the skin's metadata.json, e.g. "BODY". */
+  SetSkinPartColor(skinId: string, part: string, argb: number): void;
+  /** Returns the body parts the skin provides, comma-separated. */
+  FinishSkin(skinId: string): string;
+  RemoveSkin(skinId: string): void;
+  /** "" (or an unknown id) for the game's sprites. */
+  SetPetSkin(id: number, skinId: string): void;
 }
 
 /** Slugcat cap until public/config.json says otherwise ("maxSlugcats"). */

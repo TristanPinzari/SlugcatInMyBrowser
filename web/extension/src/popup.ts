@@ -11,6 +11,7 @@ import type { ContentCommand } from "./content";
 import {
   ALL_SITES, CHARACTERS, DEFAULTS, SIZES, loadSettings, saveSettings, setFollowScript,
 } from "./settings";
+import { listSkins, type StoredSkin } from "./skins";
 import { clearTerrainEdits, countTerrainEdits, pruneTerrainEdits } from "./terrainEdits";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -119,6 +120,15 @@ async function main(): Promise<void> {
   const list = $<HTMLDivElement>("list");
   const edit = $<HTMLButtonElement>("edit");
   const clearTerrain = $<HTMLButtonElement>("clearTerrain");
+  const skinsButton = $<HTMLButtonElement>("skins");
+  const controls = document.querySelector<HTMLDivElement>(".controls")!;
+  // Dress My Slugcat skins added on the options page (skins.ts).
+  let skins: StoredSkin[] = [];
+  skinsButton.addEventListener("click", () => {
+    // (Falls back to opening the page directly, e.g. while the browser still
+    // has an older manifest loaded: unpacked extensions only reread it on reload.)
+    chrome.runtime.openOptionsPage().catch(() => chrome.tabs.create({ url: chrome.runtime.getURL("options.html") }));
+  });
 
   add.addEventListener("click", () => {
     // A new Slugcat copies the last one's settings, so "same kind" is one click.
@@ -187,6 +197,7 @@ async function main(): Promise<void> {
   };
 
   function render(): void {
+    controls.classList.toggle("withSkins", skins.length > 0);
     add.disabled = settings.slugcats.length >= maxPets;
     add.textContent = settings.slugcats.length >= maxPets ? `Maximum ${maxPets} Slugcats` : "Add Slugcat";
     removeAll.textContent = `Remove all (${settings.slugcats.length})`;
@@ -235,11 +246,21 @@ async function main(): Promise<void> {
         changed();
       });
 
-      row.append(number, character, size, pupLabel, remove);
+      row.append(number, character, size);
+      if (skins.length > 0) {
+        const skin = document.createElement("select");
+        skin.setAttribute("aria-label", "Skin");
+        skin.add(new Option("Rain World", "", false, !pet.skin));
+        for (const s of skins) skin.add(new Option(s.name, s.id, false, s.id === pet.skin));
+        skin.addEventListener("change", () => update(pet.key, { skin: skin.value || undefined }));
+        row.append(skin);
+      }
+      row.append(pupLabel, remove);
       return row;
     }));
   }
 
+  skins = await listSkins().catch(() => []);
   render();
   void apply(); // opening the popup puts the list on the page (unless the site is skipped)
 }

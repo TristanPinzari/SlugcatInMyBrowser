@@ -8,6 +8,7 @@ import type { SlugcatApi } from "./runtime";
 export class AtlasImages {
   private readonly images: ImageBitmap[] = [];
   private readonly tinted = new Map<string, OffscreenCanvas | ImageBitmap>();
+  private readonly pixelData = new Map<number, ImageData>();
 
   get count(): number {
     return this.images.length;
@@ -33,6 +34,37 @@ export class AtlasImages {
       atlases.images[atlasIndex] = await createImageBitmap(png);
     }
     return atlases;
+  }
+
+  /**
+   * The image for an atlas index the simulation handed out (a Dress My
+   * Slugcat skin's sprite sheet, SlugcatWeb.AddSkinSheet).
+   */
+  setImage(atlasIndex: number, image: ImageBitmap): void {
+    this.images[atlasIndex] = image;
+    this.pixelData.delete(atlasIndex);
+    for (const key of [...this.tinted.keys()]) if (key.startsWith(`${atlasIndex}:`)) this.tinted.delete(key);
+  }
+
+  /** Forgets an atlas's image (a skin that was removed or replaced). */
+  clearImage(atlasIndex: number): void {
+    delete this.images[atlasIndex];
+    this.pixelData.delete(atlasIndex);
+    for (const key of [...this.tinted.keys()]) if (key.startsWith(`${atlasIndex}:`)) this.tinted.delete(key);
+  }
+
+  /** The atlas's pixels (read once, then kept), for drawing a skin's tail texture. */
+  pixels(atlasIndex: number): ImageData | undefined {
+    let data = this.pixelData.get(atlasIndex);
+    const image = this.images[atlasIndex];
+    if (!data && image) {
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+      ctx.drawImage(image, 0, 0);
+      data = ctx.getImageData(0, 0, image.width, image.height);
+      this.pixelData.set(atlasIndex, data);
+    }
+    return data;
   }
 
   /** The atlas multiplied by an opaque RGB color (alpha is applied when drawing). */

@@ -130,10 +130,12 @@ Run the commands below from the repository's root folder (after
    `assets/ingested/mod-<mod id>-<sheet>.simmatlas` for each sheet it finds.
 2. See it, as in step 4 above.
 
-Mods whose sprites replace the game's by name work this way. Mods that add new
-sprite names or body parts, or Dress My Slugcat skins, convert without errors,
-but the Slugcats won't use their sprites. Sprites stored rotated in a sheet
-aren't supported; they're left out, with a warning.
+Mods whose sprites replace the game's by name work this way (a converted Dress
+My Slugcat skin too, for every Slugcat at once; the browser extension can give
+each Slugcat its own skin, with its tail and colors: see
+[Skins](#skins-dress-my-slugcat)). Mods that add new sprite names or body parts
+convert without errors, but the Slugcats won't use their sprites. Sprites stored
+rotated in a sheet aren't supported; they're left out, with a warning.
 
 A mod's sprites belong to its author: check its terms before using them, and
 before publishing them anywhere (a site, a fork, a pull request).
@@ -359,6 +361,34 @@ inside. **This site: Skipped** keeps them off a site. Each tab still runs its
 own simulation, so only the body's position and motion carry over (not a jump
 in mid-ability, say), and every tab with Slugcats has its own copy of the
 runtime in memory.
+
+#### Skins (Dress My Slugcat)
+
+The extension can dress each Slugcat in a skin made for
+[Dress My Slugcat](https://steamcommunity.com/sharedfiles/filedetails/?id=2948971756)
+(DMS). DMS itself isn't needed or used: the extension reads its skins' format,
+following the same conventions.
+
+1. Open the extension's options: the popup's **Skins…** button, or
+   `chrome://extensions` → the extension's **Details** → **Extension options**
+   (in Firefox, `about:addons` → the extension → **Options**).
+2. Click **Add skins from a folder…** and pick a skin's folder, a pack holding
+   several, or a mod's folder (Steam Workshop mods are in
+   `steamapps\workshop\content\312520\<id>`).
+3. In the popup, each Slugcat's row now has a **Skin** choice.
+
+The files stay in the browser, kept by the extension (IndexedDB) and never
+uploaded. A skin's art belongs to its author: check its terms before using it.
+
+A skin is a folder with a `metadata.json` and sprite sheets (`.png` + `.txt`)
+using the game's sprite names; a folder of sprite sheets without one works as a
+skin too. As in DMS, a Slugcat wears each body part (head, face, body, arms,
+hips, legs, tail, ...) from the skin when the skin has the whole part, and the
+game's otherwise; left/right variants (`LeftHeadA0`, `RightHeadA0`) follow the
+way it faces, the tail uses the skin's `TailTexture`, and the skin's default
+colors and colored sprites keep their colors (grayscale ones take the
+character's). Reading skins: `src/skins.ts`; drawing them:
+`web/SlugcatWasm/WebSkin.cs`.
 
 ### How it works
 

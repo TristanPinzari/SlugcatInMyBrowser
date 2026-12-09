@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Slugcat In My Browser: skins</title>
+    <style>
+      /* The same look as the popup (and the website's control panel). */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 20px;
+        color: #e6e6eb;
+        background: #08080a;
+        font: 13px/1.5 Arial, Helvetica, sans-serif;
+        letter-spacing: 0.02em;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      p {
+        margin: 6px 0;
+        color: #b8b6c0;
+      }
+      .note {
+        color: #8d8b96;
+        font-size: 12px;
+      }
+      button,
+      label.button {
+        display: inline-flex;
+        align-items: center;
+        height: 26px;
+        padding: 0 12px;
+        color: #e6e6eb;
+        background: transparent;
+        border: 1px solid #6e6c78;
+        border-radius: 3px;
+        font: inherit;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      button:hover,
+      label.button:hover {
+        border-color: #fff;
+      }
+      button:active,
+      label.button:active {
+        color: #000;
+        background: #fff;
+      }
+      button:disabled {
+        color: #8d8b96;
+        border-color: rgba(110, 108, 120, 0.5);
+        cursor: default;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin: 16px 0;
+      }
+      #picker {
+        display: none;
+      }
+      #status {
+        min-height: 1.5em;
+        white-space: pre-line;
+      }
+      ul {
+        margin: 12px 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border: 1px solid #3a3942;
+        border-radius: 3px;
+        margin-bottom: 6px;
+      }
+      li strong {
+        display: block;
+      }
+      li span {
+        color: #8d8b96;
+        font-size: 12px;
+      }
+      #empty {
+        color: #8d8b96;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Skins</h1>
+      <p>
+        Add skins made for <strong>Dress My Slugcat</strong> (DMS isn't needed), or any folder of sprite
+        sheets (<code>.png</code> images with their <code>.txt</code> sprite lists), and choose one per Slugcat
+        in the extension's popup. Pick a skin's folder, a pack holding several, or a mod's folder.
+      </p>
+      <p class="note">
+        The files stay in your browser: they're kept by this extension only, never uploaded. A skin's art
+        belongs to its author; check its terms before using it.
+      </p>
+
+      <div class="actions">
+        <label class="button" for="picker">Add skins from a folder…</label>
+        <input type="file" id="picker" webkitdirectory multiple />
+        <button type="button" id="removeAll">Remove all</button>
+      </div>
+      <p id="status" role="status"></p>
+
+      <ul id="list"></ul>
+      <p id="empty">No skins yet.</p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

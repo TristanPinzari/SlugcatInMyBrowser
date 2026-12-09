@@ -7,6 +7,7 @@ const POLYGON = 3;
 const POLYLINE = 4;
 const CIRCLE = 5;
 const EMBED = 6;
+const TEXTURED_TAIL = 7;
 
 const DEG = Math.PI / 180;
 
@@ -55,19 +56,8 @@ function drawPixelTail(
   const width = Math.ceil(maxX) + 2 - left, height = Math.ceil(maxY) + 2 - top;
   if (!(width > 0 && height > 0) || width > 512 || height > 512) return;
 
-  let scratch = tailPool[tailsThisFrame];
-  if (!scratch || scratch.canvas.width < width || scratch.canvas.height < height) {
-    const canvas = new OffscreenCanvas(Math.max(width, scratch?.canvas.width ?? 0), Math.max(height, scratch?.canvas.height ?? 0));
-    const image = new ImageData(canvas.width, canvas.height);
-    scratch = { canvas, ctx: canvas.getContext("2d")!, image, pixels: new Uint32Array(image.data.buffer) };
-    tailPool[tailsThisFrame] = scratch;
-  }
-  tailsThisFrame++;
+  const scratch = nextTailScratch(width, height);
   const stride = scratch.canvas.width, pixels = scratch.pixels;
-  // Clear the whole scratch canvas, not just this tail's box: scaled
-  // nearest-neighbor drawImage can sample one pixel past the source rect, and
-  // leftovers from a bigger previous tail there showed up as thin lines.
-  pixels.fill(0);
 
   // RGBA bytes in memory, read as one little-endian 32-bit number.
   const v = argb >>> 0;
@@ -90,6 +80,93 @@ function drawPixelTail(
         if (((cx - bx) * (py - by) - (cy - by) * (px - bx)) * sign < 0) continue;
         if (((ax - cx) * (py - cy) - (ay - cy) * (px - cx)) * sign < 0) continue;
         pixels[y * stride + x] = color;
+      }
+    }
+  }
+  scratch.ctx.putImageData(scratch.image, 0, 0);
+  ctx.drawImage(scratch.canvas, 0, 0, width, height, left, top, width, height);
+}
+
+/** This frame's next tail scratch canvas, at least width x height, cleared. */
+function nextTailScratch(width: number, height: number): TailScratch {
+  let scratch = tailPool[tailsThisFrame];
+  if (!scratch || scratch.canvas.width < width || scratch.canvas.height < height) {
+    const canvas = new OffscreenCanvas(Math.max(width, scratch?.canvas.width ?? 0), Math.max(height, scratch?.canvas.height ?? 0));
+    const image = new ImageData(canvas.width, canvas.height);
+    scratch = { canvas, ctx: canvas.getContext("2d")!, image, pixels: new Uint32Array(image.data.buffer) };
+    tailPool[tailsThisFrame] = scratch;
+  }
+  tailsThisFrame++;
+  // Clear the whole scratch canvas, not just this tail's box: scaled
+  // nearest-neighbor drawImage can sample one pixel past the source rect, and
+  // leftovers from a bigger previous tail there showed up as thin lines.
+  scratch.pixels.fill(0);
+  return scratch;
+}
+
+/** The tail mesh's triangles (SlugcatSpriteComposer.TailTriangles), as vertex indices. */
+const TAIL_TRIANGLES = [
+  [0, 1, 2], [1, 2, 3], [4, 5, 6], [5, 6, 7], [8, 9, 10], [9, 10, 11], [12, 13, 14],
+  [2, 3, 4], [3, 4, 5], [6, 7, 8], [7, 8, 9], [10, 11, 12], [11, 12, 13],
+];
+/** Where each tail vertex sits on the texture: along it from root (0) to tip (1), across from one edge to the other. */
+const TAIL_U = Array.from({ length: 15 }, (_, i) => (i === 14 ? 1 : Math.floor(i / 2) / 7));
+const TAIL_V = Array.from({ length: 15 }, (_, i) => (i === 14 ? 0.5 : i % 2));
+
+/**
+ * A Dress My Slugcat skin's tail: the tail mesh with its TailTexture stretched
+ * over it, rasterized at 1 pixel per character-space unit like the plain tail
+ * (each pixel takes the texture's pixel at its spot, nearest), tinted
+ * (multiplied) by argb. `vertices` holds the 15 vertices as x, y from `start`;
+ * the texture is the atlas's region fx, fy, fw, fh.
+ */
+function drawTexturedTail(
+  ctx: CanvasRenderingContext2D, texture: ImageData | undefined, fx: number, fy: number, fw: number, fh: number,
+  argb: number, vertices: ArrayLike<number>, start: number,
+): void {
+  if (!texture || fw < 1 || fh < 1) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let k = start; k < start + 30; k += 2) {
+    minX = Math.min(minX, vertices[k]); maxX = Math.max(maxX, vertices[k]);
+    minY = Math.min(minY, vertices[k + 1]); maxY = Math.max(maxY, vertices[k + 1]);
+  }
+  const left = Math.floor(minX) - 2, top = Math.floor(minY) - 2;
+  const width = Math.ceil(maxX) + 2 - left, height = Math.ceil(maxY) + 2 - top;
+  if (!(width > 0 && height > 0) || width > 512 || height > 512) return;
+  const scratch = nextTailScratch(width, height);
+  const stride = scratch.canvas.width, pixels = scratch.pixels;
+
+  const v = argb >>> 0;
+  const tintA = ((v >>> 24) & 255) / 255, tintR = ((v >>> 16) & 255) / 255, tintG = ((v >>> 8) & 255) / 255, tintB = (v & 255) / 255;
+  const texels = texture.data, textureWidth = texture.width;
+  for (const [ia, ib, ic] of TAIL_TRIANGLES) {
+    const ax = vertices[start + ia * 2] - left, ay = vertices[start + ia * 2 + 1] - top;
+    const bx = vertices[start + ib * 2] - left, by = vertices[start + ib * 2 + 1] - top;
+    const cx = vertices[start + ic * 2] - left, cy = vertices[start + ic * 2 + 1] - top;
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (area === 0) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
+    const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
+    for (let y = y0; y <= y1; y++) {
+      const py = y + 0.5;
+      for (let x = x0; x <= x1; x++) {
+        const px = x + 0.5;
+        // Barycentric weights of the pixel center; all >= 0 inside the triangle.
+        const wa = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area;
+        const wb = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
+        const wc = 1 - wa - wb;
+        if (wa < 0 || wb < 0 || wc < 0) continue;
+        const u = wa * TAIL_U[ia] + wb * TAIL_U[ib] + wc * TAIL_U[ic];
+        const vv = wa * TAIL_V[ia] + wb * TAIL_V[ib] + wc * TAIL_V[ic];
+        const tx = fx + Math.min(fw - 1, Math.max(0, Math.floor(u * fw)));
+        const ty = fy + Math.min(fh - 1, Math.max(0, Math.floor(vv * fh)));
+        const t = (ty * textureWidth + tx) * 4;
+        const alpha = Math.round(texels[t + 3] * tintA);
+        if (alpha === 0) continue;
+        // RGBA bytes in memory, read as one little-endian 32-bit number.
+        pixels[y * stride + x] = ((alpha << 24) |
+          (Math.round(texels[t + 2] * tintB) << 16) | (Math.round(texels[t + 1] * tintG) << 8) |
+          Math.round(texels[t] * tintR)) >>> 0;
       }
     }
   }
@@ -197,6 +274,14 @@ export function renderFrame(
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fill();
+          break;
+        }
+        case TEXTURED_TAIL: { // a skin's tail
+          const atlas = data[i++];
+          const fx = data[i++], fy = data[i++], fw = data[i++], fh = data[i++];
+          const argb = data[i++];
+          drawTexturedTail(ctx, atlases.pixels(atlas), fx, fy, fw, fh, argb, data, i);
+          i += 30;
           break;
         }
         case EMBED: {

@@ -3,9 +3,9 @@
 // Also web/extension/dist-firefox: the same files with Firefox's manifest
 // additions (an add-on ID and its data collection declaration); load it in
 // about:debugging -> This Firefox -> Load Temporary Add-on.
-//   - content.js, auto.js, background.js, popup.js and frame.js bundled from web/extension/src (with
+//   - content.js, auto.js, background.js, popup.js, options.js and frame.js bundled from web/extension/src (with
 //     the same engine as the website, from web/site/src/slugcat)
-//   - manifest.json, popup.html, frame.html and the icons
+//   - manifest.json, popup.html, options.html, frame.html and the icons
 //   - slugcat/: the .NET runtime, sprites, sounds and config.json, copied from
 //     public/slugcat (so run `npm run wasm` first), with maxSlugcats at 1000
 //
@@ -36,6 +36,7 @@ await build({
     auto: join(extension, "src", "auto.ts"),
     background: join(extension, "src", "background.ts"),
     popup: join(extension, "src", "popup.ts"),
+    options: join(extension, "src", "options.ts"),
     frame: join(extension, "src", "frame.ts"),
   },
   outdir: out,
@@ -49,6 +50,7 @@ await build({
 
 cpSync(join(extension, "manifest.json"), join(out, "manifest.json"));
 cpSync(join(extension, "src", "popup.html"), join(out, "popup.html"));
+cpSync(join(extension, "src", "options.html"), join(out, "options.html"));
 cpSync(join(extension, "src", "frame.html"), join(out, "frame.html"));
 cpSync(join(extension, "icons"), join(out, "icons"), { recursive: true });
 // The runtime folder also has .br/.gz copies of each file for web servers;

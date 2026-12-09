@@ -50,7 +50,8 @@ function isSlugcat(value: unknown): value is KeyedSlugcat {
   const pet = value as Partial<KeyedSlugcat> | null;
   return typeof pet === "object" && pet !== null && typeof pet.key === "string"
     && CHARACTERS.some(([id]) => id === pet.slugcat)
-    && SIZES.includes(pet.size as SlugcatSize) && typeof pet.pup === "boolean";
+    && SIZES.includes(pet.size as SlugcatSize) && typeof pet.pup === "boolean"
+    && (pet.skin === undefined || typeof pet.skin === "string");
 }
 
 export async function loadSettings(): Promise<Settings> {

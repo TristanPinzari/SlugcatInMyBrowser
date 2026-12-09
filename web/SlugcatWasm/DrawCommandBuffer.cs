@@ -25,6 +25,11 @@ namespace SlugcatWasm
     ///   5 CIRCLE    argb, x, y, radius
     ///   6 EMBED     on (1/0): while on, hide what falls inside terrain elements
     ///               (a spear lodged in a wall or the ground)
+    ///   7 TEXTURED_TAIL  atlas, fx, fy, fw, fh, argb, 15 * (x, y)
+    ///               the tail mesh (SlugcatSpriteComposer.TailTriangles) with a
+    ///               skin's TailTexture (atlas source fx,fy,fw,fh) stretched
+    ///               over it: vertex i < 14 at u = (i / 2) / 7, v = i % 2, the
+    ///               tip (14) at u = 1, v = 0.5; tinted (multiplied) by argb
     /// </summary>
     internal sealed class DrawCommandBuffer : ISlugcatSpriteSink
     {
@@ -34,6 +39,7 @@ namespace SlugcatWasm
         public const int OpPolyline = 4;
         public const int OpCircle = 5;
         public const int OpEmbed = 6;
+        public const int OpTexturedTail = 7;
 
         private readonly List<double> data = new List<double>(4096);
         private readonly WebSpriteCatalog catalog;
@@ -41,6 +47,10 @@ namespace SlugcatWasm
         private Vec2 viewOrigin;
         private double opacity = 1.0;
         private Color eyeColor;
+        // The current pet's DMS skin (null: the game's sprites) and the id its
+        // sprite names map from (WebSkin.TryGetSprite).
+        private WebSkin skin;
+        private string skinSlugcatId;
 
         public DrawCommandBuffer(WebSpriteCatalog catalog)
         {
@@ -56,8 +66,10 @@ namespace SlugcatWasm
             data.Add(petCount);
         }
 
-        public void BeginPet(SlugcatPose pose)
+        public void BeginPet(SlugcatPose pose, WebSkin petSkin)
         {
+            skin = petSkin;
+            skinSlugcatId = pose.RenderAsPup ? "Slugpup" : pose.OriginalSlugcatId;
             Vec2 offset = pose.CharacterRenderOffset - viewOrigin;
             opacity = Math.Max(0.0, Math.Min(1.0, pose.Opacity));
             eyeColor = pose.VisualEyeColor;
@@ -73,6 +85,7 @@ namespace SlugcatWasm
             data[petLengthIndex] = data.Count - petLengthIndex - 1;
             petLengthIndex = -1;
             opacity = 1.0;
+            skin = null;
         }
 
         /// <summary>
@@ -101,7 +114,14 @@ namespace SlugcatWasm
             // Futile allows zero-scale sprites; they draw nothing.
             if (Math.Abs(scaleX) < 0.000001 || Math.Abs(scaleY) < 0.000001) return;
             WebSpriteCatalog.Entry entry;
-            if (!catalog.TryGet(element, out entry)) return;
+            WebSkin.Sprite skinned;
+            string part;
+            if (skin != null && skin.TryGetSprite(element, skinSlugcatId, side, out skinned, out part))
+            {
+                entry = skinned.Entry;
+                tint = skin.ResolveTint(skinned, part, tint);
+            }
+            else if (!catalog.TryGet(element, out entry)) return;
             Rectangle frame = entry.Element.Frame;
             RectangleF local = entry.Element.GetLocalRectangle(anchorX, anchorY);
             data.Add(OpSprite);
@@ -123,6 +143,25 @@ namespace SlugcatWasm
         public void DrawTail(SlugcatPose pose, Color color)
         {
             Vec2[] vertices = SlugcatSpriteComposer.BuildOriginalTailMeshVertices(pose);
+            WebSkin.Sprite texture;
+            string part;
+            if (skin != null && skin.TryGetSprite("TailTexture", skinSlugcatId, DmsSpriteSide.None, out texture, out part))
+            {
+                Rectangle frame = texture.Entry.Element.Frame;
+                data.Add(OpTexturedTail);
+                data.Add(texture.Entry.AtlasIndex);
+                data.Add(frame.X);
+                data.Add(frame.Y);
+                data.Add(frame.Width);
+                data.Add(frame.Height);
+                data.Add(Argb(skin.ResolveTint(texture, part, color)));
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    data.Add(vertices[i].X);
+                    data.Add(vertices[i].Y);
+                }
+                return;
+            }
             int[,] triangles = SlugcatSpriteComposer.TailTriangles;
             int count = triangles.GetLength(0);
             data.Add(OpTriangles);
