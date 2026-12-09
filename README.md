@@ -72,6 +72,80 @@ Open http://localhost:3000.
 The .NET runtime loads once per page, so C# changes need a full reload (Ctrl+R);
 hot reload alone keeps the old simulation running.
 
+## Using your own sprites
+
+You can replace the Slugcats' sprites with your own art, or with sprites from a
+Rain World mod. You don't need Rain World installed, and nothing is changed for
+good: your sprites go into a separate file, and deleting it brings the game's
+back.
+
+**How it works:** the game's sprites are in `assets/ingested/`
+(`rainWorld.simmatlas` for the base game, `rainworldmsc.simmatlas` for
+Downpour). Each is a sprite sheet image plus a list of the sprites on it, in a
+format made for this project. Extra sheets in that folder are loaded after the
+game's, and a sprite in them replaces the game's sprite with the same name
+(`HeadA0`, `BodyA`, `LegsA3` and so on).
+
+Run the commands below from the repository's root folder (after
+[Getting started](#getting-started)).
+
+### Your own art
+
+1. Unpack the game's sheet into a normal image and sprite list:
+
+   ```powershell
+   dotnet run --project tools/Ingest -- unpack assets/ingested/rainWorld.simmatlas
+   ```
+
+   This writes `assets/unpacked/rainWorld.png` (the sheet) and
+   `assets/unpacked/rainWorld.txt` (where each sprite is: search it for a name
+   such as `"HeadA0.png"` to find its `frame`, the x, y, width and height).
+2. Open `rainWorld.png` in any image editor and paint over the sprites you
+   want to change. Keep each sprite in the same place and size, and draw the
+   parts that take the character's color in white and grays: the game tints
+   them by multiplying in each Slugcat's color.
+3. Pack it into your own sheet:
+
+   ```powershell
+   dotnet run --project tools/Ingest -- pack assets/unpacked/rainWorld.png assets/unpacked/rainWorld.txt
+   ```
+
+   This writes `assets/ingested/custom-rainWorld.simmatlas`. The game's sheet
+   stays as it was.
+4. See it: in `web/site`, run `npm run wasm`, then `npm run dev` and open
+   http://localhost:3000. (For the extension, `npm run extension` after
+   `npm run wasm`.)
+
+### A mod's sprites
+
+1. Convert the mod's sprite sheets. A mod keeps them as `.png` + `.txt` pairs,
+   usually in an `atlases` folder; Steam Workshop mods are in
+   `steamapps\workshop\content\312520\<id>`.
+
+   ```powershell
+   dotnet run --project tools/Ingest -- mod "<mod folder>"
+   ```
+
+   It only reads the mod's folder, and writes
+   `assets/ingested/mod-<mod id>-<sheet>.simmatlas` for each sheet it finds.
+2. See it, as in step 4 above.
+
+Mods whose sprites replace the game's by name work this way. Mods that add new
+sprite names or body parts, or Dress My Slugcat skins, convert without errors,
+but the Slugcats won't use their sprites. Sprites stored rotated in a sheet
+aren't supported; they're left out, with a warning.
+
+A mod's sprites belong to its author: check its terms before using them, and
+before publishing them anywhere (a site, a fork, a pull request).
+
+### Undoing it
+
+Delete the `custom-…` or `mod-…` files from `assets/ingested/` and run
+`npm run wasm` again. `git status` shows anything you've added. (To edit the
+game's own sheet instead of adding one, give `pack` an `--out`, such as
+`--out assets/ingested/rainWorld.simmatlas`; `git checkout
+assets/ingested/rainWorld.simmatlas` puts the original back.)
+
 ## Adding Slugcats to your own site
 
 Works on any site: plain HTML, React, Vue, WordPress and so on.
@@ -427,7 +501,7 @@ in `web/site` produces `web/site/out/`, which expects to be served under `/<repo
 | `web/site`             | Next.js demo site                                                                                                                                                               |
 | `web/site/src/slugcat` | The overlay: `engine.ts` (loads the runtime, measures terrain, replays draw commands on a canvas), `embed.ts` (the standalone `slugcat.js`), `SlugcatLayer.tsx` (React wrapper), `sound.ts` (optional sound effects) |
 | `web/extension`        | Browser extension: manifest, popup, content script, the simulation frame, the page terrain detector (`src/terrain.ts`) and Follow tabs (`src/auto.ts`, `src/handoff.ts`, `src/background.ts`); built into `dist/` and `dist-firefox/` by `npm run extension` in `web/site` |
-| `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle)                                                          |
+| `tools/Ingest`         | One-time extraction of the sprites (from `resources.assets`) and sound effects (from the `loadedsoundeffects` bundle), and the `unpack`, `pack` and `mod` sprite sheet commands ([Using your own sprites](#using-your-own-sprites)) |
 | `assets/ingested`      | Extracted sprites (`*.simmatlas`) and sounds (`sound/`: WAV clips + `sounds.json`), committed for the Pages build                                                               |
 
 ## License

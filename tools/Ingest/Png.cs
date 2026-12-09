@@ -12,6 +12,20 @@ namespace SlugcatIngest
     {
         private static readonly uint[] CrcTable = BuildCrcTable();
 
+        /// <summary>Width and height from a PNG file's header (IHDR), without decoding it.</summary>
+        public static void ReadSize(byte[] png, string source, out int width, out int height)
+        {
+            byte[] signature = { 137, 80, 78, 71, 13, 10, 26, 10 };
+            if (png.Length < 24) throw new InvalidDataException("Not a PNG image: " + source);
+            for (int i = 0; i < signature.Length; i++)
+                if (png[i] != signature[i]) throw new InvalidDataException("Not a PNG image: " + source);
+            if (Encoding.ASCII.GetString(png, 12, 4) != "IHDR")
+                throw new InvalidDataException("PNG image has no header: " + source);
+            width = (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];
+            height = (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
+            if (width <= 0 || height <= 0) throw new InvalidDataException("PNG image has no size: " + source);
+        }
+
         /// <param name="rgba">Top row first, 4 bytes per pixel (R, G, B, A).</param>
         public static byte[] Encode(int width, int height, byte[] rgba)
         {

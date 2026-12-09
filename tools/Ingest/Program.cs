@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
-using System.Text;
 using RainWorldDesktopPet.RainWorld;
 
 namespace SlugcatIngest
@@ -14,6 +12,11 @@ namespace SlugcatIngest
     ///   dotnet run --project tools/Ingest [-- --rain-world "path"] [--out dir] [--no-sound]
     ///     [--push-to-meow "mod folder"]  (found automatically when installed)
     /// Default output: assets/ingested in the repository.
+    ///
+    /// Sprite sheet commands (SpriteTools; no Rain World needed):
+    ///   dotnet run --project tools/Ingest -- unpack <file.simmatlas> [--out folder]
+    ///   dotnet run --project tools/Ingest -- pack <sheet.png> <sprites.txt> [--out file.simmatlas]
+    ///   dotnet run --project tools/Ingest -- mod "<mod folder>" [--out folder]
     /// </summary>
     internal static class Program
     {
@@ -24,6 +27,8 @@ namespace SlugcatIngest
         {
             try
             {
+                if (args.Length > 0 && !args[0].StartsWith("-", StringComparison.Ordinal))
+                    return RunCommand(args);
                 string explicitPath = Option(args, "--rain-world");
                 string output = Option(args, "--out") ?? Path.Combine(FindRepositoryRoot(), "assets", "ingested");
                 RainWorldInstallation installation = new RainWorldLocator().Locate(explicitPath);
@@ -66,50 +71,45 @@ namespace SlugcatIngest
                     List<AtlasElement> elements = AtlasJson.Parse(metadata.Text, name, texture.Width, texture.Height);
                     byte[] png = Png.Encode(texture.Width, texture.Height, rgba);
                     string path = Path.Combine(output, name + ".simmatlas");
-                    File.WriteAllBytes(path, Write(name, elements, png));
-
-                    // Self-check with the same reader the simulation uses.
-                    SimmAtlasFile check = SimmAtlasFile.Read(File.ReadAllBytes(path), path);
-                    if (check.Elements.Count != elements.Count || check.PngLength != png.Length)
-                        throw new InvalidDataException("Written atlas did not read back correctly: " + path);
+                    SimmAtlasWriter.WriteVerified(path, name, elements, png);
                     Console.WriteLine(name + ": " + texture.Width + "x" + texture.Height + ", " +
                         elements.Count + " sprites -> " + path + " (" + new FileInfo(path).Length + " bytes)");
                 }
             }
         }
 
-        // Layout documented in SimmAtlasFile (src/SlugcatCore/RainWorld).
-        private static byte[] Write(string name, List<AtlasElement> elements, byte[] png)
+        /// <summary>unpack / pack / mod (see the summary above).</summary>
+        private static int RunCommand(string[] args)
         {
-            elements.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
-            using (MemoryStream buffer = new MemoryStream())
+            string command = args[0].ToLowerInvariant();
+            string root = FindRepositoryRoot();
+            string ingested = Path.Combine(root, "assets", "ingested");
+            if (command == "unpack" && args.Length >= 2)
             {
-                using (BinaryWriter writer = new BinaryWriter(buffer, Encoding.UTF8, true))
-                {
-                    writer.Write(SimmAtlasFile.Magic.ToCharArray());
-                    writer.Write(name);
-                    writer.Write(elements.Count);
-                    foreach (AtlasElement element in elements)
-                    {
-                        writer.Write(element.Name);
-                        WriteRectangle(writer, element.Frame);
-                        WriteRectangle(writer, element.SpriteSource);
-                        writer.Write(element.SourceSize.Width);
-                        writer.Write(element.SourceSize.Height);
-                    }
-                    writer.Write(png.Length);
-                    writer.Write(png);
-                }
-                return buffer.ToArray();
+                SpriteTools.Unpack(args[1], Option(args, "--out") ?? Path.Combine(root, "assets", "unpacked"));
+                return 0;
             }
-        }
-
-        private static void WriteRectangle(BinaryWriter writer, Rectangle value)
-        {
-            writer.Write(value.X);
-            writer.Write(value.Y);
-            writer.Write(value.Width);
-            writer.Write(value.Height);
+            if (command == "pack" && args.Length >= 3)
+            {
+                // By default a separate custom-<name> sheet, which overrides the game's
+                // sprites without changing its sheets (delete it to undo).
+                string output = Option(args, "--out") ??
+                    Path.Combine(ingested, "custom-" + Path.GetFileNameWithoutExtension(args[2]) + ".simmatlas");
+                SpriteTools.Pack(args[1], args[2], output);
+                Console.WriteLine("Run `npm run wasm` in web/site to use it (delete " + Path.GetFileName(output) + " to undo).");
+                return 0;
+            }
+            if (command == "mod" && args.Length >= 2)
+            {
+                SpriteTools.ConvertMod(args[1], Option(args, "--out") ?? ingested);
+                Console.WriteLine("Run `npm run wasm` in web/site to use them.");
+                return 0;
+            }
+            Console.Error.WriteLine("Usage:");
+            Console.Error.WriteLine("  dotnet run --project tools/Ingest -- unpack <file.simmatlas> [--out folder]");
+            Console.Error.WriteLine("  dotnet run --project tools/Ingest -- pack <sheet.png> <sprites.txt> [--out file.simmatlas]");
+            Console.Error.WriteLine("  dotnet run --project tools/Ingest -- mod \"<mod folder>\" [--out folder]");
+            return 2;
         }
 
         private static string FindRepositoryRoot()

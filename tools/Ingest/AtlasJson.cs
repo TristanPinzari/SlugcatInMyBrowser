@@ -2,18 +2,44 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using RainWorldDesktopPet.RainWorld;
 
 namespace SlugcatIngest
 {
     /// <summary>
-    /// Parses a Futile/TexturePacker atlas description ("frames" object) into
-    /// atlas elements, with the same validation the original desktop loader used.
+    /// Reads and writes Futile/TexturePacker atlas descriptions ("frames"
+    /// object): the sprite lists of Rain World's sprite sheets and of mods'
+    /// (atlases/*.txt), with the same validation the original desktop loader used.
     /// </summary>
     internal static class AtlasJson
     {
-        public static List<AtlasElement> Parse(string json, string source, int imageWidth, int imageHeight)
+        /// <summary>Whether the text looks like an atlas description (a JSON object with "frames").</summary>
+        public static bool IsAtlas(string json)
+        {
+            try
+            {
+                using (JsonDocument document = JsonDocument.Parse(json))
+                {
+                    JsonElement frames;
+                    return document.RootElement.ValueKind == JsonValueKind.Object &&
+                        document.RootElement.TryGetProperty("frames", out frames) &&
+                        frames.ValueKind == JsonValueKind.Object;
+                }
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
+        /// <param name="skippedRotated">
+        /// If given, rotated sprites (which the simulation can't draw) are left
+        /// out and their names added here; otherwise they're an error.
+        /// </param>
+        public static List<AtlasElement> Parse(string json, string source, int imageWidth, int imageHeight,
+            ICollection<string> skippedRotated = null)
         {
             using (JsonDocument document = JsonDocument.Parse(json))
             {
@@ -39,7 +65,12 @@ namespace SlugcatIngest
                         ? new Size(ReadInt(value, "w"), ReadInt(value, "h"))
                         : element.Frame.Size;
                     if (record.TryGetProperty("rotated", out value) && value.ValueKind == JsonValueKind.True)
-                        throw new InvalidDataException("Rotated atlas elements are not supported: " + item.Name);
+                    {
+                        if (skippedRotated == null)
+                            throw new InvalidDataException("Rotated atlas elements are not supported: " + item.Name);
+                        skippedRotated.Add(item.Name);
+                        continue;
+                    }
                     Validate(element, imageWidth, imageHeight);
                     elements.Add(element);
                 }
@@ -47,6 +78,60 @@ namespace SlugcatIngest
                     throw new InvalidDataException("Atlas metadata contains no usable frames: " + source);
                 return elements;
             }
+        }
+
+        /// <summary>
+        /// The sprite list in the same format (what Rain World and its mods use),
+        /// sorted by name, for editing a sheet with ordinary tools and packing it again.
+        /// </summary>
+        public static string Serialize(List<AtlasElement> elements, string imageFile, int imageWidth, int imageHeight)
+        {
+            List<AtlasElement> sorted = new List<AtlasElement>(elements);
+            sorted.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+            using (MemoryStream buffer = new MemoryStream())
+            {
+                using (Utf8JsonWriter writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true }))
+                {
+                    writer.WriteStartObject();
+                    writer.WriteStartObject("frames");
+                    foreach (AtlasElement element in sorted)
+                    {
+                        writer.WriteStartObject(element.Name);
+                        WriteRectangle(writer, "frame", element.Frame);
+                        writer.WriteBoolean("rotated", false);
+                        writer.WriteBoolean("trimmed", element.SpriteSource.Size != element.SourceSize);
+                        WriteRectangle(writer, "spriteSourceSize", element.SpriteSource);
+                        writer.WriteStartObject("sourceSize");
+                        writer.WriteNumber("w", element.SourceSize.Width);
+                        writer.WriteNumber("h", element.SourceSize.Height);
+                        writer.WriteEndObject();
+                        writer.WriteEndObject();
+                    }
+                    writer.WriteEndObject();
+                    writer.WriteStartObject("meta");
+                    writer.WriteString("app", "SlugcatInMyWebsite tools/Ingest");
+                    writer.WriteString("image", imageFile);
+                    writer.WriteString("format", "RGBA8888");
+                    writer.WriteStartObject("size");
+                    writer.WriteNumber("w", imageWidth);
+                    writer.WriteNumber("h", imageHeight);
+                    writer.WriteEndObject();
+                    writer.WriteString("scale", "1");
+                    writer.WriteEndObject();
+                    writer.WriteEndObject();
+                }
+                return Encoding.UTF8.GetString(buffer.ToArray());
+            }
+        }
+
+        private static void WriteRectangle(Utf8JsonWriter writer, string key, Rectangle value)
+        {
+            writer.WriteStartObject(key);
+            writer.WriteNumber("x", value.X);
+            writer.WriteNumber("y", value.Y);
+            writer.WriteNumber("w", value.Width);
+            writer.WriteNumber("h", value.Height);
+            writer.WriteEndObject();
         }
 
         private static void Validate(AtlasElement element, int width, int height)

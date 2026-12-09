@@ -3,8 +3,11 @@
   install and writes assets/ingested/*.simmatlas, which `npm run wasm` copies
   into the web page. Run from the repo root (see README for the exact command):
   dotnet run, with project tools/Ingest; optional rain-world and out options.
+  Extraction is Windows-only (it finds the game through Steam's registry
+  entries).
 
-  Windows-only (finds the game through Steam's registry entries).
+  Also the sprite sheet commands unpack, pack and mod (README, "Using your own
+  sprites"), which work anywhere and don't need Rain World.
 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>

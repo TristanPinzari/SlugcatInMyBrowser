@@ -2,6 +2,9 @@
 # the GitHub Pages build needs them and cannot extract them itself. They are
 # Rain World's art, so they are public along with the site.
 
+# Sprite sheets unpacked for editing (tools/Ingest unpack's default output).
+assets/unpacked/
+
 # Never commit game files or decompiled game code.
 RainWorld_Data/
 resources.assets
