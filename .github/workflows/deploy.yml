@@ -1,7 +1,9 @@
 # Builds the site (C# simulation -> WebAssembly, Next.js static export) and
-# publishes it to GitHub Pages on every push to main. It also builds the browser
-# extension and, when its version changes, attaches its zip to the "extension"
-# release, replacing the last one, so it can always be downloaded from
+# publishes it to GitHub Pages on every push to main, except pushes that only
+# change documentation or the other workflows (nothing the site or extension is
+# built from). It also builds the browser extension and, when its version
+# changes, attaches its zip to the "extension" release, replacing the last one,
+# so it can always be downloaded from
 # releases/download/extension/slugcat-in-my-browser.zip without building.
 #
 # One-time setup on GitHub: Settings -> Pages -> Build and deployment ->
@@ -11,6 +13,13 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # (A push that also changes anything else still deploys.)
+    paths-ignore:
+      - "**.md"
+      - "**.gif"
+      - LICENSE
+      - .github/workflows/download-count.yml
+      - .github/workflows/firefox.yml
   workflow_dispatch:
 
 permissions:
