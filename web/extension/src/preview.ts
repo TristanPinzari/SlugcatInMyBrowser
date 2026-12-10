@@ -15,7 +15,7 @@ export interface Preview {
   /** Holds it in place: it still looks around and can be picked up. */
   setStill(still: boolean): void;
   /** T-poses it: arms held straight out (they're usually tucked out of sight). */
-  setTPose(raised: boolean): void;
+  setTPose(on: boolean): void;
   /** Wears this look in place of the saved one with its id (null: the saved ones); nothing is saved. */
   tryLook(look: Look | null): void;
 }

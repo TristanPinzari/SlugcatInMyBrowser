@@ -7,6 +7,8 @@
 // part, the skin's id, a color) and tail (CustomTail). This reads that format
 // (the .NET Remoting Binary Format, MS-NRBF) as plain data: nothing in the
 // file is run, and anything unexpected just stops the import.
+import type { SlugcatId } from "../../site/src/slugcat/engine";
+import { CHARACTERS } from "./settings";
 import { clampTail, COLOR_PARTS, PART_IDS, type Look, type TailShape } from "./skins";
 
 // --- MS-NRBF records, as plain values ---
@@ -218,10 +220,16 @@ export function readNrbf(bytes: Uint8Array): unknown {
 // --- DMS customizations → looks ---
 
 /** DMS's internal character names, as the game shows them. */
-const CHARACTER_NAMES: Record<string, string> = {
-  White: "Survivor", Yellow: "Monk", Red: "Hunter", Gourmand: "Gourmand", Artificer: "Artificer",
-  Rivulet: "Rivulet", Spear: "Spearmaster", Saint: "Saint", Inv: "Inv", Watcher: "Watcher", Slugpup: "Slugpup",
+const CHARACTER_IDS: Record<string, SlugcatId> = {
+  White: "white", Yellow: "yellow", Red: "red", Gourmand: "gourmand", Artificer: "artificer",
+  Rivulet: "rivulet", Spear: "spearmaster", Saint: "saint", Inv: "inv", Watcher: "watcher",
 };
+
+/** The character an imported look was made for, from its id (dms:<DMS's name>:<player>); none for other looks. */
+export function dmsLookCharacter(lookId: string): SlugcatId | undefined {
+  const name = /^dms:([^:]+):/.exec(lookId)?.[1];
+  return name ? CHARACTER_IDS[name] : undefined;
+}
 
 /** "#rrggbb" from DMS's ColorHex, or undefined for none (DMS treats black as none). */
 function colorOf(hex: unknown): string | undefined {
@@ -272,7 +280,8 @@ export function looksFromDms(bytes: Uint8Array): Look[] {
     if (Object.keys(look.parts).length === 0 && !look.tail && !look.asymmetricTail) continue;
     const slugcat = typeof entry.Slugcat === "string" ? entry.Slugcat : "Slugcat";
     const player = Number(entry.PlayerNumber) || 0;
-    const character = CHARACTER_NAMES[slugcat] ?? slugcat;
+    const id = CHARACTER_IDS[slugcat];
+    const character = CHARACTERS.find(([c]) => c === id)?.[1] ?? slugcat; // (e.g. "Slugpup" as it is)
     look.name = player > 0 ? `${character} (player ${player + 1})` : character;
     look.id = `dms:${slugcat}:${player}`;
     looks.push(look);
