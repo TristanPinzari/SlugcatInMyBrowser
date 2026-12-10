@@ -38,6 +38,8 @@ export interface SlugcatApi {
   SetPup(id: number, pup: boolean): void;
   /** Holds a Slugcat in place: it looks around and can be picked up, but doesn't walk about. */
   SetPetStill(id: number, still: boolean): void;
+  /** T-poses a Slugcat: arms held straight out, to show them off. */
+  SetPetTPose(id: number, raised: boolean): void;
   /** Flat [id, x, y, width, height, ...] in page pixels, front to back. */
   SetElements(data: number[]): void;
   SetPointer(x: number, y: number, left: boolean, right: boolean, pressedSinceLastFrame: boolean): void;

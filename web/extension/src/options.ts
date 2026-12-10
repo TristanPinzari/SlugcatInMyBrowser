@@ -32,6 +32,7 @@ const previewCharacter = $<HTMLSelectElement>("previewCharacter");
 const previewSize = $<HTMLSelectElement>("previewSize");
 const previewPup = $<HTMLButtonElement>("previewPup");
 const previewStill = $<HTMLButtonElement>("previewStill");
+const previewTPose = $<HTMLButtonElement>("previewTPose");
 const fields = $<HTMLDivElement>("editorFields");
 
 let skins: StoredSkin[] = [];
@@ -770,10 +771,14 @@ function renderEditor(): void {
       slider.max = String(max);
       slider.step = String(step);
       slider.value = String(look.tail[key]);
+      // (How far along it is, for the filled part of the line: options.html.)
+      const showFill = () => slider.style.setProperty("--fill", `${((Number(slider.value) - min) / (max - min)) * 100}%`);
+      showFill();
       const value = element("output", String(look.tail[key]));
       slider.addEventListener("input", () => {
         look.tail = clampTail({ ...look.tail!, [key]: Number(slider.value) });
         value.textContent = String(look.tail[key]);
+        showFill();
         saveSoon();
       });
       row.append(element("span", labels[key]), slider, value);
@@ -833,6 +838,7 @@ function showPreview(): void {
   if (!preview) {
     preview = createPreview($("stage"), $("ledge"));
     preview.setStill(holdStill);
+    preview.setTPose(tPose);
   }
   preview.show({
     slugcat: previewCharacter.value as SlugcatId,
@@ -857,6 +863,11 @@ let holdStill = true;
 previewStill.addEventListener("click", () => {
   holdStill = toggle(previewStill, "Hold still");
   preview?.setStill(holdStill);
+});
+let tPose = false;
+previewTPose.addEventListener("click", () => {
+  tPose = toggle(previewTPose, "T-pose");
+  preview?.setTPose(tPose);
 });
 
 function render(): void {

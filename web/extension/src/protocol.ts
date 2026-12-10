@@ -29,6 +29,8 @@ export type ToFrame =
   | { type: "collide"; enabled: boolean }
   /** Holds every Slugcat in place (the options page's dresser): it still looks around and can be picked up. */
   | { type: "still"; enabled: boolean }
+  /** T-poses every Slugcat (the options page's dresser): arms held out to show them off. */
+  | { type: "tPose"; enabled: boolean }
   /**
    * The options page's dresser: wear this look (a Look, see skins.ts) in place
    * of the saved one with its id, e.g. an option being hovered; null: the

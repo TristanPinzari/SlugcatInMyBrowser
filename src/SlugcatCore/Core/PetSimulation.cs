@@ -68,6 +68,13 @@ namespace RainWorldDesktopPet.Core
         /// around, and can be picked up, but it doesn't walk, run or jump.
         /// </summary>
         public bool StayPut { get; set; }
+
+        /// <summary>Holds both arms straight out to the sides (SlugcatGraphics.TPose).</summary>
+        public bool TPose
+        {
+            get { return Graphics.TPose; }
+            set { Graphics.TPose = value; }
+        }
         private int previousStayPutY;
         public double Interpolation { get { return fixedTimeStep.Alpha; } }
         public long SimulationTick { get { return simulationTick; } }

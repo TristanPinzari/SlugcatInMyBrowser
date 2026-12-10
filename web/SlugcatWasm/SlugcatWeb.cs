@@ -403,6 +403,14 @@ namespace SlugcatWasm
             if (petsById.TryGetValue(id, out pet)) pet.StayPut = still;
         }
 
+        /// <summary>T-poses a Slugcat (PetSimulation.TPose): arms held out to show them off.</summary>
+        [JSExport]
+        public static void SetPetTPose(int id, bool raised)
+        {
+            PetSimulation pet;
+            if (petsById.TryGetValue(id, out pet)) pet.TPose = raised;
+        }
+
         /// <param name="size">Small, Normal or Large</param>
         [JSExport]
         public static void SetSize(int id, string size)

@@ -14,6 +14,8 @@ export interface Preview {
   show(slugcat: Omit<KeyedSlugcat, "key">): void;
   /** Holds it in place: it still looks around and can be picked up. */
   setStill(still: boolean): void;
+  /** T-poses it: arms held straight out (they're usually tucked out of sight). */
+  setTPose(raised: boolean): void;
   /** Wears this look in place of the saved one with its id (null: the saved ones); nothing is saved. */
   tryLook(look: Look | null): void;
 }
@@ -119,6 +121,9 @@ export function createPreview(stage: HTMLElement, ledge: HTMLElement): Preview {
     },
     setStill(on) {
       send({ type: "still", enabled: on });
+    },
+    setTPose(on) {
+      send({ type: "tPose", enabled: on });
     },
     tryLook(look) {
       send({ type: "tryLook", look });

@@ -77,6 +77,13 @@ namespace RainWorldDesktopPet.Graphics
 
         public ProceduralTail Tail { get { return tail; } }
         public Limb[] Arms { get { return arms; } }
+
+        /// <summary>
+        /// A T-pose while standing: both arms held straight out to the sides
+        /// (they're usually tucked away out of sight), e.g. to show off a
+        /// skin's arms. A hand holding a spear keeps holding it.
+        /// </summary>
+        public bool TPose { get; set; }
         public BodyPart Legs { get { return legs; } }
         public BodyPart Head { get { return head; } }
         public SlugcatGraphicsProfile GraphicsProfile { get { return graphicsProfile; } }
@@ -411,6 +418,23 @@ namespace RainWorldDesktopPet.Graphics
                     ? lower : slugcat.BodyChunks[1].Position;
                 arms[i].Step(slugcat, armConnection, armRotationChunk, chestGraphicsVelocity,
                     world, i == 0 ? null : arms[0], airborneCounter);
+            }
+            if (TPose && slugcat.State.Conscious && slugcat.State.BodyMode == BodyModeIndex.Stand &&
+                slugcat.State.Animation != AnimationIndex.Sleep)
+            {
+                // Each hand reaches straight out from its shoulder, a full
+                // arm's length to its side (simulation Y points down, so the
+                // shoulders are a little above the chest's center). Only
+                // standing: on all fours, or climbing, the arms are in use.
+                Vec2 chest = slugcat.BodyChunks[0].Position;
+                for (int i = 0; i < 2; i++)
+                {
+                    arms[i].Mode = LimbMode.HuntAbsolutePosition;
+                    arms[i].AbsoluteHuntPosition = chest + new Vec2(arms[i].Side * arms[i].Length, -2.0);
+                    arms[i].GripSurfaceId = 0;
+                    arms[i].RetractCounter = 0;
+                    arms[i].Retract = false;
+                }
             }
             SpearmasterAbilityController spearAbility = extraction;
             if (spearAbility != null && spearAbility.HeldSpear != null)

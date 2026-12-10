@@ -31,6 +31,7 @@ let pressed = false;
 let sound = false;
 let collide = false;
 let still = false;
+let tPose = false;
 let wanted: KeyedSlugcat[] = [];
 // Slugcats in the simulation, by key (as in the website's engine).
 // (`dressed`: the look last given to the simulation, to skip unchanged ones.)
@@ -84,6 +85,7 @@ function reconcile(): void {
       api.SetSize(id, spec.size);
       if (spec.pup) api.SetPup(id, true);
       if (still) api.SetPetStill(id, true);
+      if (tPose) api.SetPetTPose(id, true);
       const added = { id, slugcat: spec.slugcat, size: spec.size, pup: spec.pup, skin: spec.skin };
       live.set(spec.key, added);
       dress(added);
@@ -167,6 +169,10 @@ function handle(message: ToFrame): void {
       tried = message.look ? parseLooks([message.look])[0] ?? null : null;
       for (const pet of live.values()) dress(pet);
       void loadSkins();
+      break;
+    case "tPose":
+      tPose = message.enabled;
+      for (const pet of live.values()) api?.SetPetTPose(pet.id, tPose);
       break;
     case "still":
       still = message.enabled;
