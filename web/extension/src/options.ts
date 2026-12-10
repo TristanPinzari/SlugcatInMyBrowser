@@ -8,7 +8,7 @@
 import type { SlugcatId, SlugcatSize } from "../../site/src/slugcat/engine";
 import { looksFromDms } from "./dmsImport";
 import { createPreview, type Preview } from "./preview";
-import { CHARACTERS, SIZES } from "./settings";
+import { CHARACTERS, loadSettings, SIZES } from "./settings";
 import {
   clampTail, COLOR_PARTS, EMPTY_SKIN, listLooks, listSkins, LOOK_PREFIX, lookFromCode, lookToCode, partName, PART_IDS, readSkinFolder,
   removeSkin, saveLooks, saveSkins, TAIL_DEFAULT, TAIL_RANGES, type Look, type StoredSkin, type TailShape,
@@ -577,7 +577,34 @@ function edit(id: string | null, isNew = false): void {
   render();
   showPreview();
   tryOn(null);
-  if (id) editor.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (id) {
+    editor.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Show it on the character it's for (parts without a color take the character's).
+    void characterFor(id).then((character) => {
+      if (!character || editing !== id || previewCharacter.value === character) return;
+      previewCharacter.value = character;
+      showPreview();
+    });
+  }
+}
+
+/** DMS's names for the characters, as in a DMS import's look ids (dms:<name>:<player>). */
+const DMS_CHARACTERS: Record<string, SlugcatId> = {
+  White: "white", Yellow: "yellow", Red: "red", Gourmand: "gourmand", Artificer: "artificer",
+  Spear: "spearmaster", Rivulet: "rivulet", Saint: "saint", Inv: "inv", Watcher: "watcher",
+};
+
+/**
+ * The character to show a look on in the dresser: one of the popup's Slugcats
+ * wearing it, else the one a DMS import made it for (else none: the dresser
+ * keeps the character it has).
+ */
+async function characterFor(id: string): Promise<SlugcatId | undefined> {
+  const { slugcats } = await loadSettings().catch(() => ({ slugcats: [] as Array<{ slugcat: SlugcatId; skin?: string }> }));
+  const wearer = slugcats.find((pet) => pet.skin === LOOK_PREFIX + id);
+  if (wearer) return wearer.slugcat;
+  const dms = /^dms:([^:]+):/.exec(id)?.[1];
+  return dms ? DMS_CHARACTERS[dms] : undefined;
 }
 
 /** Whether two values hold the same data, whatever order their keys are in. */
