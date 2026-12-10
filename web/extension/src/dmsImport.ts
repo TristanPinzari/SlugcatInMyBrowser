@@ -267,8 +267,9 @@ export function looksFromDms(bytes: Uint8Array): Look[] {
         };
         look.tail = clampTail(shape);
       }
+      if (tail.AsymTail === true) look.asymmetricTail = true;
     }
-    if (Object.keys(look.parts).length === 0 && !look.tail) continue;
+    if (Object.keys(look.parts).length === 0 && !look.tail && !look.asymmetricTail) continue;
     const slugcat = typeof entry.Slugcat === "string" ? entry.Slugcat : "Slugcat";
     const player = Number(entry.PlayerNumber) || 0;
     const character = CHARACTER_NAMES[slugcat] ?? slugcat;

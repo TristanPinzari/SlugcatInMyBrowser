@@ -49,13 +49,15 @@ export const TAIL_RANGES: Record<keyof TailShape, { min: number; max: number; st
  * A look: per body part (DMS names), the skin it's drawn from (none: the
  * game's) and its color (none: the skin's default, or the Slugcat's own); and
  * the tail's shape (none: the tail skin's default shape if it has one, else
- * the character's own tail).
+ * the character's own tail); and whether the tail skin's texture is drawn as
+ * DMS's asymmetric tail (WebLook.AsymmetricTail).
  */
 export interface Look {
   id: string;
   name: string;
   parts: Record<string, { skin?: string; color?: string }>;
   tail?: TailShape;
+  asymmetricTail?: boolean;
 }
 
 /** DMS's built-in empty sheet, as a part's skin: the part isn't drawn. */
@@ -345,7 +347,7 @@ export function parseLooks(stored: unknown[]): Look[] {
   const looks: Look[] = [];
   for (const item of stored) {
     if (!item || typeof item !== "object") continue;
-    const { id, name, parts, tail } = item as Record<string, unknown>;
+    const { id, name, parts, tail, asymmetricTail } = item as Record<string, unknown>;
     if (typeof id !== "string" || typeof name !== "string") continue;
     const look: Look = { id, name, parts: {} };
     if (parts && typeof parts === "object") {
@@ -359,6 +361,7 @@ export function parseLooks(stored: unknown[]): Look[] {
       }
     }
     if (tail && typeof tail === "object") look.tail = clampTail(tail as TailShape);
+    if (asymmetricTail === true) look.asymmetricTail = true;
     looks.push(look);
   }
   return looks.sort((a, b) => a.name.localeCompare(b.name));
@@ -378,7 +381,10 @@ const LOOK_CODE_PREFIX = "slugcat-look:";
  * whoever adds it needs the same skins.
  */
 export function lookToCode(look: Look): string {
-  const json = JSON.stringify({ name: look.name, parts: look.parts, ...(look.tail ? { tail: look.tail } : {}) });
+  const json = JSON.stringify({
+    name: look.name, parts: look.parts,
+    ...(look.tail ? { tail: look.tail } : {}), ...(look.asymmetricTail ? { asymmetricTail: true } : {}),
+  });
   let binary = "";
   for (const byte of new TextEncoder().encode(json)) binary += String.fromCharCode(byte);
   return LOOK_CODE_PREFIX + btoa(binary);
@@ -402,14 +408,17 @@ export function lookFromCode(text: string): Look | null {
 /**
  * What a Slugcat wears, for SlugcatWeb.SetPetLook: per part, the skin it's
  * drawn from ("": the game's) and its color (ARGB, 0: the default), and the
- * tail shape (length, wideness, roundness; empty: the character's). `choice`
+ * tail shape (length, wideness, roundness; empty: the character's), and
+ * whether it's an asymmetric tail. `choice`
  * is the Slugcat's `skin` setting: LOOK_PREFIX and a look's id; anything else
  * (nothing, or a whole skin's id from before looks) is the game's look.
  */
 export function lookFor(
   choice: string | undefined, skins: Array<Pick<StoredSkin, "id" | "parts" | "tail">>, looks: Look[],
-): { parts: string[]; skins: string[]; colors: number[]; tail: number[] } {
-  const result = { parts: [] as string[], skins: [] as string[], colors: [] as number[], tail: [] as number[] };
+): { parts: string[]; skins: string[]; colors: number[]; tail: number[]; asymmetricTail: boolean } {
+  const result = {
+    parts: [] as string[], skins: [] as string[], colors: [] as number[], tail: [] as number[], asymmetricTail: false,
+  };
   // (Only looks: a whole skin is worn through a look made from it.)
   if (!choice?.startsWith(LOOK_PREFIX)) return result;
   const look = looks.find((l) => l.id === choice.slice(LOOK_PREFIX.length));
@@ -425,6 +434,7 @@ export function lookFor(
   const tailSkin = skins.find((s) => s.id === look.parts.TAIL?.skin && s.parts.includes("TAIL"));
   const tail = look.tail ?? tailSkin?.tail;
   if (tail) result.tail = [tail.length, tail.wideness, tail.roundness];
+  result.asymmetricTail = look.asymmetricTail === true;
   return result;
 }
 

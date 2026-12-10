@@ -25,13 +25,15 @@ namespace SlugcatWasm
     ///   5 CIRCLE    argb, x, y, radius
     ///   6 EMBED     on (1/0): while on, hide what falls inside terrain elements
     ///               (a spear lodged in a wall or the ground)
-    ///   7 TEXTURED_TAIL  atlas, fx, fy, fw, fh, argb, n, n * (x, y)
+    ///   7 TEXTURED_TAIL  atlas, fx, fy, fw, fh, v0, v1, argb, n, n * (x, y)
     ///               the tail mesh (SlugcatSpriteComposer.TailTrianglesFor its
     ///               segment count, (n + 1) / 4; n is 15 for the game's four)
     ///               with a skin's TailTexture (atlas source fx,fy,fw,fh)
     ///               stretched over it: vertex i < n - 1 at
     ///               u = floor(i / 2) / ((n - 1) / 2), v = i % 2, the tip
-    ///               (n - 1) at u = 1, v = 0.5; tinted (multiplied) by argb
+    ///               (n - 1) at u = 1, v = 0.5; tinted (multiplied) by argb.
+    ///               v runs over the part of the source from v0 to v1 (0 to 1:
+    ///               all of it; a third of it for an asymmetric tail)
     /// </summary>
     internal sealed class DrawCommandBuffer : ISlugcatSpriteSink
     {
@@ -161,6 +163,17 @@ namespace SlugcatWasm
             }
             if (texture != null)
             {
+                // The part of the texture to use, top to bottom: all of it, or
+                // for an asymmetric tail the third that fits how far the tail's
+                // base is to one side of the legs (DMS's MapTailUV: -15 to 15
+                // units slides from the bottom band to the top one).
+                double v0 = 0.0, v1 = 1.0;
+                if (look.AsymmetricTail && pose.Tail.Length > 0)
+                {
+                    double side = Math.Max(0.0, Math.Min(1.0, (pose.Tail[0].X - pose.Legs.X + 15.0) / 30.0));
+                    v0 = (1.0 - side) * 2.0 / 3.0;
+                    v1 = v0 + 1.0 / 3.0;
+                }
                 Rectangle frame = texture.Entry.Element.Frame;
                 data.Add(OpTexturedTail);
                 data.Add(texture.Entry.AtlasIndex);
@@ -168,6 +181,8 @@ namespace SlugcatWasm
                 data.Add(frame.Y);
                 data.Add(frame.Width);
                 data.Add(frame.Height);
+                data.Add(v0);
+                data.Add(v1);
                 data.Add(Argb(color));
                 data.Add(vertices.Length);
                 for (int i = 0; i < vertices.Length; i++)

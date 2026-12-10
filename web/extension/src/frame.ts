@@ -59,7 +59,7 @@ function dress(pet: SlugcatSpec & { id: number; dressed?: string }): void {
   const key = JSON.stringify(look);
   if (key === pet.dressed) return;
   pet.dressed = key;
-  api.SetPetLook(pet.id, look.parts, look.skins, look.colors, look.tail);
+  api.SetPetLook(pet.id, look.parts, look.skins, look.colors, look.tail, look.asymmetricTail);
 }
 
 /**

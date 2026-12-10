@@ -330,14 +330,16 @@ namespace SlugcatWasm
         /// loaded skin it's drawn from ("" or an unknown id: the game's sprites;
         /// WebLook.EmptySkinId: not drawn) and its color (ARGB; 0: the default). tailShape is DMS's tail
         /// length (segments), wideness and roundness, or empty for the
-        /// character's own tail. All empty: the game's look.
+        /// character's own tail; asymmetricTail: see WebLook.AsymmetricTail.
+        /// All empty: the game's look.
         /// </summary>
         [JSExport]
         public static void SetPetLook(int id,
             [JSMarshalAs<JSType.Array<JSType.String>>] string[] parts,
             [JSMarshalAs<JSType.Array<JSType.String>>] string[] skinIds,
             [JSMarshalAs<JSType.Array<JSType.Number>>] int[] colors,
-            [JSMarshalAs<JSType.Array<JSType.Number>>] double[] tailShape)
+            [JSMarshalAs<JSType.Array<JSType.Number>>] double[] tailShape,
+            bool asymmetricTail)
         {
             PetSimulation pet;
             if (!petsById.TryGetValue(id, out pet)) return;
@@ -357,6 +359,7 @@ namespace SlugcatWasm
                 look.SetPart(parts[i], skin, color);
             }
             look.SetTailShape(tailShape, previous);
+            look.AsymmetricTail = asymmetricTail;
             pet.SetTailShape(look.Tail);
             if (look.IsEmpty) petLooks.Remove(pet);
             else petLooks[pet] = look;

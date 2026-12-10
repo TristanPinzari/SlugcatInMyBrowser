@@ -72,8 +72,11 @@ export interface SlugcatApi {
    * skin it's drawn from ("" or an unknown id: the game's sprites) and its
    * color (ARGB; 0: the default). tailShape: DMS's tail length (segments),
    * wideness and roundness, or empty for the character's own tail.
+   * asymmetricTail: draw the tail skin's texture as DMS's asymmetric tail.
    */
-  SetPetLook(id: number, parts: string[], skinIds: string[], colors: number[], tailShape: number[]): void;
+  SetPetLook(
+    id: number, parts: string[], skinIds: string[], colors: number[], tailShape: number[], asymmetricTail: boolean,
+  ): void;
 }
 
 /** Slugcat cap until public/config.json says otherwise ("maxSlugcats"). */

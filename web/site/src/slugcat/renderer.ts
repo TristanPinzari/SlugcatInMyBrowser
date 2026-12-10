@@ -146,11 +146,13 @@ function tailMesh(count: number): TailMesh {
  * over it, rasterized at 1 pixel per character-space unit like the plain tail
  * (each pixel takes the texture's pixel at its spot, nearest), tinted
  * (multiplied) by argb. `vertices` holds `count` vertices (15 for the game's
- * tail) as x, y from `start`; the texture is the atlas's region fx, fy, fw, fh.
+ * tail) as x, y from `start`; the texture is the atlas's region fx, fy, fw, fh,
+ * of which the part from v0 to v1 down it is used (a third, for DMS's
+ * asymmetric tails).
  */
 function drawTexturedTail(
   ctx: CanvasRenderingContext2D, texture: ImageData | undefined, fx: number, fy: number, fw: number, fh: number,
-  argb: number, count: number, vertices: ArrayLike<number>, start: number,
+  v0: number, v1: number, argb: number, count: number, vertices: ArrayLike<number>, start: number,
 ): void {
   if (!texture || fw < 1 || fh < 1 || count < 7 || (count + 1) % 4 !== 0) return;
   const { triangles, u: texU, v: texV } = tailMesh(count);
@@ -186,7 +188,7 @@ function drawTexturedTail(
         const wc = 1 - wa - wb;
         if (wa < 0 || wb < 0 || wc < 0) continue;
         const u = wa * texU[ia] + wb * texU[ib] + wc * texU[ic];
-        const vv = wa * texV[ia] + wb * texV[ib] + wc * texV[ic];
+        const vv = v0 + (wa * texV[ia] + wb * texV[ib] + wc * texV[ic]) * (v1 - v0);
         const tx = fx + Math.min(fw - 1, Math.max(0, Math.floor(u * fw)));
         const ty = fy + Math.min(fh - 1, Math.max(0, Math.floor(vv * fh)));
         const t = (ty * textureWidth + tx) * 4;
@@ -308,8 +310,9 @@ export function renderFrame(
         case TEXTURED_TAIL: { // a skin's tail
           const atlas = data[i++];
           const fx = data[i++], fy = data[i++], fw = data[i++], fh = data[i++];
+          const v0 = data[i++], v1 = data[i++];
           const argb = data[i++], count = data[i++];
-          drawTexturedTail(ctx, atlases.pixels(atlas), fx, fy, fw, fh, argb, count, data, i);
+          drawTexturedTail(ctx, atlases.pixels(atlas), fx, fy, fw, fh, v0, v1, argb, count, data, i);
           i += count * 2;
           break;
         }

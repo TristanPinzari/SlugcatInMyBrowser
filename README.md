@@ -125,7 +125,8 @@ need DMS; it only reads files in the same format.
    The page shows your system's path, with a button to copy it.
 3. Under **Looks**, click **New look**: choose the skin each body part comes
    from (or hide it), recolor parts, and shape the tail (length, wideness and
-   roundness). **Use a skin for every part it has…** wears a whole skin. A
+   roundness; **Asymmetric tail** is for tail skins drawn with a band per
+   side). **Use a skin for every part it has…** wears a whole skin. A
    Slugcat beside the editor wears the look as you change it, and tries on any
    skin you point at in a list before you pick it.
 4. In the popup, choose **Default** (the game's look) or a look for each
@@ -149,15 +150,15 @@ A skin is a folder with a `metadata.json` and sprite sheets (`.png` + `.txt`)
 using the game's sprite names; a folder of sprite sheets without one works as a
 skin too. A skin provides only the body parts it has every sprite of,
 left/right variants (`LeftHeadA0`, `RightHeadA0`) follow the way the Slugcat
-faces, and the tail uses the skin's `TailTexture`. A part's color is the look's
+faces, and the tail uses the skin's `TailTexture` (with **Asymmetric tail**, the
+texture is three bands stacked top to bottom, and the tail shows the third that
+fits which way it's swung, as in DMS). A part's color is the look's
 if set, else the skin's default (from `metadata.json`), else the character's;
 sprites drawn in color keep their own. A page loads only the skins its
 Slugcats' looks use. Reading skins and looks: `src/skins.ts` (and
 `src/dmsImport.ts`); drawing them: `web/SlugcatWasm/WebSkin.cs` and `WebLook.cs`.
 
-Not supported from the format yet: asymmetric tails (a tail texture with a band
-for each side, of which DMS shows the one facing you; here the whole texture is
-stretched across the tail), and the tail "lift" setting, which DMS itself
+Not supported from the format: the tail "lift" setting, which DMS itself
 doesn't use.
 
 ## Adding Slugcats to your own site

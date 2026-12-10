@@ -337,6 +337,7 @@ function describe(look: Look): string {
     return bits.length ? [`${partName(part)} ${bits.join(", ")}`] : [];
   });
   if (look.tail) parts.push(`${look.tail.length}-segment tail`);
+  if (look.asymmetricTail) parts.push("asymmetric tail");
   return parts.join(" · ") || "Default (nothing changed yet)";
 }
 
@@ -595,7 +596,7 @@ function updateEditorActions(): void {
   if (!look || !undoButton || !resetButton) return;
   const before = beforeEditing ?? { id: look.id, name: look.name, parts: {} };
   undoButton.disabled = sameJson(look, before);
-  resetButton.disabled = Object.keys(look.parts).length === 0 && !look.tail;
+  resetButton.disabled = Object.keys(look.parts).length === 0 && !look.tail && !look.asymmetricTail;
 }
 
 /** Save keeps the changes; Cancel puts the look back as it was (or removes a new one). */
@@ -779,6 +780,20 @@ function renderEditor(): void {
       tail.append(row);
     }
   }
+  // DMS's asymmetric tail: for tail skins drawn with a band per side (WebLook.AsymmetricTail).
+  const asymmetric = element("label");
+  asymmetric.className = "asymmetricTail";
+  asymmetric.title = "For tail skins drawn as three stacked bands, one per side: the tail shows the one facing you";
+  const asymmetricBox = element("input");
+  asymmetricBox.type = "checkbox";
+  asymmetricBox.checked = look.asymmetricTail === true;
+  asymmetricBox.addEventListener("change", () => {
+    if (asymmetricBox.checked) look.asymmetricTail = true;
+    else delete look.asymmetricTail;
+    saveSoon();
+  });
+  asymmetric.append(asymmetricBox, "Asymmetric tail");
+  tail.append(asymmetric);
 
   // Undo changes: back to how the look was when editing began (a new look:
   // empty). Reset to default: every part the game's, no colors, the

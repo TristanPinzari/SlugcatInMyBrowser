@@ -26,7 +26,15 @@ namespace SlugcatWasm
         public SlugcatTailProfile Tail { get; private set; }
         private double[] tailShape = new double[0];
 
-        public bool IsEmpty { get { return partSkins.Count == 0 && colors.Count == 0 && hidden.Count == 0 && Tail == null; } }
+        public bool IsEmpty { get { return partSkins.Count == 0 && colors.Count == 0 && hidden.Count == 0 && Tail == null && !AsymmetricTail; } }
+
+        /// <summary>
+        /// DMS's asymmetric tail: the tail skin's TailTexture holds three bands
+        /// (stacked, for the tail seen from one side, the middle and the other
+        /// side), and the tail shows the third that fits which way it's swung
+        /// (DrawCommandBuffer.DrawTail).
+        /// </summary>
+        public bool AsymmetricTail { get; set; }
 
         /// <summary>Whether the part isn't drawn (DMS's empty sheet).</summary>
         public bool IsHidden(string part) { return part != null && hidden.Contains(part); }
