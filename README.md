@@ -18,7 +18,7 @@ code alike. See [Contributing](#contributing).
 
 ## Contents
 
-- [Browser extension](#browser-extension): [install](#install-no-building-needed),
+- [Browser extension](#browser-extension): [install & update](#install--update),
   [using it](#using-it), [customization](#customization)
 - [Adding Slugcats to your own site](#adding-slugcats-to-your-own-site) and its
   [settings](#settings-configjson)
@@ -46,31 +46,42 @@ It only runs where you ask: clicking its icon grants access to that one tab
 (`activeTab`), and nothing runs anywhere else, unless you turn on
 [Follow tabs](#using-it), which asks for access to all sites.
 
-### Install (no building needed)
+### Install & update
 
-Chrome, Edge or another Chromium browser:
+No building needed: both come ready-made from this repo's releases.
+
+#### Chrome, Edge, Opera and other Chromium browsers
+
+To install:
 
 1. Download
    [slugcat-in-my-browser.zip](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/extension/slugcat-in-my-browser.zip)
    (always the latest version) and extract it.
-2. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on
-   **Developer mode**.
+2. Open `chrome://extensions` (`edge://extensions` in Edge, `opera://extensions`
+   in Opera) and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the extracted folder.
 4. Click the extension's icon on any page. Pin it from the puzzle-piece menu
    to keep it in the toolbar.
 
-To update, download the zip again, replace the folder's contents, and press the
-reload icon on the extension in `chrome://extensions` (or **Load unpacked** the
-new folder: it replaces the old copy). Your looks, skins and settings are kept
-either way, unless you remove the extension: removing it deletes them. (Copies
-from before 0.3.2 lose them once on this update, since the extension's ID was
-made permanent then: Share your looks first to bring them over.)
+To update, download the zip again, then either replace the old folder's files
+with the new ones and press the reload icon on the extension, or **Load
+unpacked** the new folder (it replaces the old copy). The browser doesn't
+update it by itself. Your looks, skins and settings are kept either way;
+removing the extension deletes them. (Copies from before 0.3.2 lose them once,
+on the update to it, when the extension's ID became permanent: Share your looks
+first to bring them over.)
 
-Firefox (140 or later): open
+#### Firefox (140 or later)
+
+To install, open
 [slugcat-in-my-browser.xpi](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/firefox/slugcat-in-my-browser.xpi)
 in Firefox and click **Add**. It's signed by Mozilla, so it stays installed.
 Click its icon on any page; pin it from the puzzle-piece menu to keep it in the
 toolbar.
+
+It updates itself: Firefox checks about once a day and installs new versions in
+the background, keeping your looks, skins and settings. To update straight
+away: `about:addons` → the gear menu → **Check for Updates**.
 
 ### Using it
 
