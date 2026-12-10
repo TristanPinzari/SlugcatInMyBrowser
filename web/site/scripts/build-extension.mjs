@@ -88,6 +88,9 @@ delete chromeManifest.background.scripts;
 writeFileSync(join(out, "manifest.json"), JSON.stringify(chromeManifest, null, 2) + "\n");
 // Firefox runs it from "scripts" (it has no background service workers).
 delete manifest.background.service_worker;
+// "key" fixes the extension's ID in Chrome, Edge and Opera (so a copy loaded
+// from another folder keeps its looks and settings); Firefox has its own ID.
+delete manifest.key;
 manifest.browser_specific_settings = {
   gecko: {
     // Never delete the add-on on addons.mozilla.org: a deleted add-on's ID can't

@@ -60,7 +60,11 @@ Chrome, Edge or another Chromium browser:
    to keep it in the toolbar.
 
 To update, download the zip again, replace the folder's contents, and press the
-reload icon on the extension in `chrome://extensions`.
+reload icon on the extension in `chrome://extensions` (or **Load unpacked** the
+new folder: it replaces the old copy). Your looks, skins and settings are kept
+either way, unless you remove the extension: removing it deletes them. (Copies
+from before 0.3.2 lose them once on this update, since the extension's ID was
+made permanent then: Share your looks first to bring them over.)
 
 Firefox (140 or later): open
 [slugcat-in-my-browser.xpi](https://github.com/TristanPinzari/SlugcatInMyWebsite/releases/download/firefox/slugcat-in-my-browser.xpi)

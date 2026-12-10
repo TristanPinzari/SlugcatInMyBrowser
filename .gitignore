@@ -36,3 +36,6 @@ obj/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Private keys (e.g. the extension's, which fixes its ID): never commit them.
+*.pem
