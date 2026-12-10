@@ -1,10 +1,11 @@
 # Builds the site (C# simulation -> WebAssembly, Next.js static export) and
-# publishes it to GitHub Pages on every push to main, except pushes that only
-# change documentation or the other workflows (nothing the site or extension is
-# built from). It also builds the browser extension and, when its version
-# changes, attaches its zip to the "extension" release, replacing the last one,
-# so it can always be downloaded from
-# releases/download/extension/slugcat-in-my-browser.zip without building.
+# publishes it to GitHub Pages when a push to main changes what the site is
+# built from, or the extension's manifest (a new version). It also builds the
+# browser extension and, when its version changes, attaches its zip to the
+# "extension" release, replacing the last one, so it can always be downloaded
+# from releases/download/extension/slugcat-in-my-browser.zip without building.
+# (Other extension changes need no deploy of their own: the next version's
+# release is built from the code as it is then.)
 #
 # One-time setup on GitHub: Settings -> Pages -> Build and deployment ->
 # Source: "GitHub Actions".
@@ -13,13 +14,20 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    # (A push that also changes anything else still deploys.)
-    paths-ignore:
-      - "**.md"
-      - "**.gif"
-      - LICENSE
-      - .github/workflows/download-count.yml
-      - .github/workflows/firefox.yml
+    paths:
+      # The site: the simulation, its WebAssembly host, the sprites and
+      # sounds, and the Next.js site (but not its extension-only scripts).
+      - src/**
+      - web/SlugcatWasm/**
+      - assets/**
+      - web/site/**
+      - "!web/site/scripts/build-extension.mjs"
+      - "!web/site/scripts/zip-extension.mjs"
+      - "!web/site/scripts/sign-firefox.mjs"
+      - "!web/site/**/*.md"
+      # Releases: a new version (and Firefox's updates.json, written from it).
+      - web/extension/manifest.json
+      - .github/workflows/deploy.yml
   workflow_dispatch:
 
 permissions:
